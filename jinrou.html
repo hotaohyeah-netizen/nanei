@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ナンザン人狼（なんざん vs フランス兵・平民 vs ナンエイ／タイマー付き）</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #090d16;
+    color: #f8fafc;
+    font-family: "Yu Gothic", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px;
+    gap: 12px;
+  }
+  .card {
+    width: min(900px, 100%);
+    background: #121a2b;
+    border: 1px solid #2b3a55;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.5);
+  }
+  h1 {
+    margin: 0 0 10px;
+    font-size: 20px;
+    color: #fbbf24;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  input, select {
+    background: #090d16;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-family: "Yu Gothic", sans-serif;
+  }
+  input.room { width: 120px; text-transform: uppercase; }
+  input.name { width: 150px; }
+  input.sec-input { width: 76px; }
+  button {
+    background: #eab308;
+    color: #090d16;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: "Yu Gothic", sans-serif;
+  }
+  button:hover:not(:disabled) { background: #facc15; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.secondary {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+  }
+  button.secondary:hover:not(:disabled) { background: #334155; }
+
+  .banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #090d16;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+  .phase-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: bold;
+    font-size: 12px;
+  }
+  .phase-lobby { background: #334155; color: #f8fafc; }
+  .phase-day { background: #fef08a; color: #422006; }
+  .phase-night { background: #312e81; color: #e0e7ff; }
+  .phase-ended { background: #14532d; color: #dcfce7; }
+
+  .timer-pill {
+    background: #1e293b;
+    border: 1px solid #fbbf24;
+    color: #fde047;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: bold;
+    font-size: 13px;
+  }
+  .timer-pill.urgent {
+    background: #7f1d1d;
+    border-color: #f87171;
+    color: #fecaca;
+  }
+
+  .my-role-box {
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 12px;
+  }
+  @media (max-width: 720px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .panel-title {
+    font-size: 13px;
+    font-weight: bold;
+    color: #fde68a;
+    margin-bottom: 8px;
+  }
+  .player-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .player-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #090d16;
+    border: 1px solid #2b3a55;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .player-card.dead {
+    opacity: 0.52;
+    text-decoration: line-through;
+  }
+  .player-card.me {
+    border-color: #fbbf24;
+  }
+  .tag-dead {
+    background: #7f1d1d;
+    color: #fecaca;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    text-decoration: none;
+  }
+
+  .chat-log {
+    background: #090d16;
+    border: 1px solid #2b3a55;
+    border-radius: 10px;
+    padding: 10px;
+    height: 215px;
+    overflow-y: auto;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .msg-sys { color: #93c5fd; font-weight: bold; }
+  .msg-wolf { color: #fca5a5; }
+  .msg-chat { color: #f8fafc; }
+
+  .action-box {
+    margin-top: 12px;
+    background: #090d16;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>ナンザン人狼（なんざん vs フランス兵・平民 vs ナンエイ）</h1>
+  <div class="row">
+    <input id="nameInput" class="name" type="text" maxlength="12" placeholder="プレイヤー名">
+    <input id="roomInput" class="room" type="text" maxlength="10" value="NANZAN" placeholder="ルームID">
+    <label style="font-size:12px; color:#cbd5e1;">
+      昼(秒): <input id="daySecInput" class="sec-input" type="number" min="15" max="600" value="90">
+    </label>
+    <label style="font-size:12px; color:#cbd5e1;">
+      夜(秒): <input id="nightSecInput" class="sec-input" type="number" min="10" max="300" value="45">
+    </label>
+    <button id="joinBtn" type="button">入室する</button>
+    <button id="leaveBtn" type="button" class="secondary" disabled>退出</button>
+  </div>
+  <div id="statusText" style="margin-top:8px; font-size:12px; color:#93c5fd;">
+    未接続：同じルームIDで3人以上集まるとゲームを開始できます。
+  </div>
+</div>
+
+<div class="card" id="gameCard">
+  <div class="banner">
+    <div class="row">
+      <span id="phaseBadge" class="phase-badge phase-lobby">ロビー待機中</span>
+      <strong id="dayText">0日目</strong>
+      <span id="timerPill" class="timer-pill">残り --:--</span>
+    </div>
+    <div class="row">
+      <button id="startGameBtn" type="button" disabled>ゲーム開始（3人〜）</button>
+      <button id="advancePhaseBtn" type="button" class="secondary" disabled>次のフェーズへ進める</button>
+      <button id="resetRoomBtn" type="button" class="secondary" disabled>ロビーに戻す</button>
+    </div>
+  </div>
+
+  <div id="myRoleBox" class="my-role-box">
+    あなたの役職：<strong>未割り当て</strong>（ゲーム開始後に表示されます）
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <div class="panel-title">参加者一覧</div>
+      <div id="playerList" class="player-list">
+        <div class="player-card">ルームに入室してください</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-title">議論・ログチャット</div>
+      <div id="chatLog" class="chat-log"></div>
+      <div class="row">
+        <input id="chatInput" type="text" maxlength="120" style="flex:1; min-width:160px;" placeholder="メッセージを入力（夜のなんざんはなんざん密談）" disabled>
+        <button id="sendChatBtn" type="button" disabled>送信</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-box" id="actionBox">
+    <span id="actionHint" style="font-size:13px; color:#cbd5e1;">
+      昼は処刑投票、夜は役職アクション（なんざん：襲撃／フランス兵（占い師）：占い／フランス兵（騎士）：護衛）を実行できます。
+    </span>
+    <select id="targetSelect" disabled>
+      <option value="">対象を選択...</option>
+    </select>
+    <button id="doActionBtn" type="button" disabled>投票・アクション決定</button>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getDatabase, ref, set, update, onValue, push, remove, onDisconnect
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA7C2Vz4IHK0OvF-tpDfxtkKxURHrQIJ4g",
+    authDomain: "q-pool.firebaseapp.com",
+    databaseURL: "https://q-pool-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "q-pool",
+    storageBucket: "q-pool.firebasestorage.app",
+    messagingSenderId: "737918955662",
+    appId: "1:737918955662:web:4b10aeb13986bcd39199df",
+    measurementId: "G-7SVS8JJ0BJ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const ROLE_META = {
+    nanzan: {
+      label: "なんざん（人狼陣営）",
+      desc: "夜に1人を襲撃できます。フランス兵＆平民勢力を減らし、生存者が「なんざん ≥ フランス兵・平民」で勝利！"
+    },
+    french_seer: {
+      label: "フランス兵（占い師）",
+      desc: "夜に1人を占い、「なんざん」か「なんざんでないか」を知れます。（フランス兵＆平民陣営）"
+    },
+    french_knight: {
+      label: "フランス兵（騎士）",
+      desc: "夜に1人を護衛し、なんざんの襲撃から守れます。（フランス兵＆平民陣営）"
+    },
+    commoner: {
+      label: "平民（あまり）",
+      desc: "能力はありません。昼の議論と投票でフランス兵とともに戦います。（フランス兵＆平民陣営）"
+    },
+    nanei: {
+      label: "ナンエイ（第三陣営）",
+      desc: "夜のなんざんの襲撃で殺されると即【ナンエイ単独勝利】！※昼の処刑投票で処刑されても勝利にはなりません。"
+    }
+  };
+
+  const clientId = "u_" + Math.random().toString(36).slice(2, 9);
+  let roomId = "";
+  let myPlayerRef = null;
+  let roomUnsub = null;
+  let playersUnsub = null;
+  let rolesUnsub = null;
+  let chatUnsub = null;
+  let tickerId = null;
+  let isAdvancing = false;
+  let lastAutoExpiredEndsAt = 0;
+
+  let roomState = {
+    phase: "lobby",
+    day: 0,
+    winner: "",
+    votes: {},
+    nightActions: {},
+    dayDurationSec: 90,
+    nightDurationSec: 45,
+    phaseEndsAt: 0
+  };
+  let playersMap = {};
+  let rolesMap = {};
+  let myRole = "commoner";
+  let myAlive = true;
+  let myName = "";
+
+  const nameInput = document.getElementById("nameInput");
+  const roomInput = document.getElementById("roomInput");
+  const daySecInput = document.getElementById("daySecInput");
+  const nightSecInput = document.getElementById("nightSecInput");
+  const joinBtn = document.getElementById("joinBtn");
+  const leaveBtn = document.getElementById("leaveBtn");
+  const startGameBtn = document.getElementById("startGameBtn");
+  const advancePhaseBtn = document.getElementById("advancePhaseBtn");
+  const resetRoomBtn = document.getElementById("resetRoomBtn");
+  const chatInput = document.getElementById("chatInput");
+  const sendChatBtn = document.getElementById("sendChatBtn");
+  const targetSelect = document.getElementById("targetSelect");
+  const doActionBtn = document.getElementById("doActionBtn");
+  const timerPill = document.getElementById("timerPill");
+
+  function esc(s) {
+    return String(s || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function formatSec(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  }
+
+  function getConfiguredDurations() {
+    const d = Math.max(15, Math.min(600, Number(daySecInput.value) || 90));
+    const n = Math.max(10, Math.min(300, Number(nightSecInput.value) || 45));
+    return { dayDurationSec: d, nightDurationSec: n };
+  }
+
+  async function addSysMsg(text) {
+    if (!roomId) return;
+    await push(ref(db, `wolfRooms/${roomId}/chats`), {
+      type: "sys",
+      sender: "システム",
+      text,
+      at: Date.now()
+    });
+  }
+
+  function startTimerLoop() {
+    if (tickerId) clearInterval(tickerId);
+    tickerId = setInterval(() => {
+      updateTimerDisplay();
+    }, 250);
+    updateTimerDisplay();
+  }
+
+  function stopTimerLoop() {
+    if (tickerId) {
+      clearInterval(tickerId);
+      tickerId = null;
+    }
+    timerPill.textContent = "残り --:--";
+    timerPill.classList.remove("urgent");
+  }
+
+  function updateTimerDisplay() {
+    const phase = roomState.phase || "lobby";
+    const endsAt = Number(roomState.phaseEndsAt || 0);
+    if (!roomId || (phase !== "day" && phase !== "night") || !endsAt) {
+      timerPill.textContent = "残り --:--";
+      timerPill.classList.remove("urgent");
+      return;
+    }
+
+    const remSec = (endsAt - Date.now()) / 1000;
+    timerPill.textContent = `残り ${formatSec(remSec)}`;
+    timerPill.classList.toggle("urgent", remSec <= 10);
+
+    if (remSec <= 0 && !isAdvancing && lastAutoExpiredEndsAt !== endsAt) {
+      lastAutoExpiredEndsAt = endsAt;
+      advancePhase(true);
+    }
+  }
+
+  async function joinRoom() {
+    const r = (roomInput.value || "NANZAN").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    const n = (nameInput.value || "").trim() || "参加者";
+    if (!r) return;
+    await leaveRoom();
+
+    roomId = r;
+    myName = n;
+    myAlive = true;
+    myRole = "commoner";
+    myPlayerRef = ref(db, `wolfRooms/${roomId}/players/${clientId}`);
+
+    await set(myPlayerRef, {
+      name: myName,
+      alive: true,
+      joinedAt: Date.now()
+    });
+    await onDisconnect(myPlayerRef).remove();
+
+    const { dayDurationSec, nightDurationSec } = getConfiguredDurations();
+    const rRef = ref(db, `wolfRooms/${roomId}/state`);
+    const snap = await new Promise((resolve) => onValue(rRef, resolve, { onlyOnce: true }));
+    if (!snap.exists()) {
+      await set(rRef, {
+        phase: "lobby",
+        day: 0,
+        winner: "",
+        votes: {},
+        nightActions: {},
+        dayDurationSec,
+        nightDurationSec,
+        phaseEndsAt: 0
+      });
+    }
+
+    await addSysMsg(`${myName} が入室しました。`);
+
+    joinBtn.disabled = true;
+    leaveBtn.disabled = false;
+    chatInput.disabled = false;
+    sendChatBtn.disabled = false;
+    document.getElementById("statusText").textContent = `接続中：ルーム「${roomId}」`;
+
+    startTimerLoop();
+
+    roomUnsub = onValue(rRef, (s) => {
+      roomState = s.val() || {
+        phase: "lobby",
+        day: 0,
+        winner: "",
+        votes: {},
+        nightActions: {},
+        dayDurationSec: 90,
+        nightDurationSec: 45,
+        phaseEndsAt: 0
+      };
+      updateTimerDisplay();
+      renderUI();
+    });
+
+    playersUnsub = onValue(ref(db, `wolfRooms/${roomId}/players`), (s) => {
+      playersMap = s.val() || {};
+      renderUI();
+    });
+
+    rolesUnsub = onValue(ref(db, `wolfRooms/${roomId}/roles`), (s) => {
+      rolesMap = s.val() || {};
+      renderUI();
+    });
+
+    chatUnsub = onValue(ref(db, `wolfRooms/${roomId}/chats`), (s) => {
+      const list = Object.values(s.val() || {}).slice(-60);
+      const box = document.getElementById("chatLog");
+      box.innerHTML = list.map((m) => {
+        if (m.type === "sys") return `<div class="msg-sys">【進行】${esc(m.text)}</div>`;
+        if (m.type === "wolf") {
+          if (myRole !== "nanzan" && roomState.phase !== "ended") return "";
+          return `<div class="msg-wolf">🐺 [なんざん密談] ${esc(m.sender)}: ${esc(m.text)}</div>`;
+        }
+        return `<div class="msg-chat"><b>${esc(m.sender)}:</b> ${esc(m.text)}</div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    });
+  }
+
+  async function leaveRoom() {
+    stopTimerLoop();
+    if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+    if (playersUnsub) { playersUnsub(); playersUnsub = null; }
+    if (rolesUnsub) { rolesUnsub(); rolesUnsub = null; }
+    if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+    if (myPlayerRef) {
+      try {
+        await addSysMsg(`${myName || "参加者"} が退出しました。`);
+        await remove(myPlayerRef);
+      } catch (_) {}
+      myPlayerRef = null;
+    }
+    roomId = "";
+    joinBtn.disabled = false;
+    leaveBtn.disabled = true;
+    startGameBtn.disabled = true;
+    advancePhaseBtn.disabled = true;
+    resetRoomBtn.disabled = true;
+    chatInput.disabled = true;
+    sendChatBtn.disabled = true;
+    targetSelect.disabled = true;
+    doActionBtn.disabled = true;
+  }
+
+  function assignRoles(ids) {
+    const shuffled = [...ids].sort(() => Math.random() - 0.5);
+    const roles = {};
+    const nanzanCount = shuffled.length >= 6 ? 2 : 1;
+    for (let i = 0; i < nanzanCount; i++) {
+      roles[shuffled[i]] = "nanzan";
+    }
+    let idx = nanzanCount;
+
+    if (shuffled.length >= 3 && idx < shuffled.length && Math.random() < 0.8) {
+      roles[shuffled[idx++]] = "nanei";
+    }
+
+    if (idx < shuffled.length) roles[shuffled[idx++]] = "french_seer";
+    if (idx < shuffled.length) roles[shuffled[idx++]] = "french_knight";
+
+    while (idx < shuffled.length) {
+      roles[shuffled[idx++]] = "commoner";
+    }
+    return roles;
+  }
+
+  async function startGame() {
+    const ids = Object.keys(playersMap);
+    if (ids.length < 3 || !roomId) return;
+
+    const { dayDurationSec, nightDurationSec } = getConfiguredDurations();
+    const roles = assignRoles(ids);
+    await set(ref(db, `wolfRooms/${roomId}/roles`), roles);
+
+    const pUpdates = {};
+    ids.forEach((id) => { pUpdates[`${id}/alive`] = true; });
+    await update(ref(db, `wolfRooms/${roomId}/players`), pUpdates);
+
+    const phaseEndsAt = Date.now() + dayDurationSec * 1000;
+    await set(ref(db, `wolfRooms/${roomId}/state`), {
+      phase: "day",
+      day: 1,
+      winner: "",
+      votes: {},
+      nightActions: {},
+      dayDurationSec,
+      nightDurationSec,
+      phaseEndsAt
+    });
+    await addSysMsg(`ゲーム開始！1日目の昼（${dayDurationSec}秒）になりました。議論して処刑投票を行ってください。`);
+  }
+
+  function evaluateWinCondition(currentPlayers, currentRoles, killedByNightIds = []) {
+    for (const kid of killedByNightIds) {
+      if (currentRoles[kid] === "nanei") {
+        return `ナンエイ陣営の勝利！（${playersMap[kid]?.name || "ナンエイ"} が夜の襲撃を受けて目的達成！）`;
+      }
+    }
+
+    const aliveIds = Object.entries(currentPlayers || {})
+      .filter(([, p]) => p.alive !== false)
+      .map(([id]) => id);
+
+    const aliveNanzan = aliveIds.filter((id) => currentRoles[id] === "nanzan").length;
+    const aliveTown = aliveIds.filter((id) => {
+      const r = currentRoles[id];
+      return r === "french_seer" || r === "french_knight" || r === "commoner";
+    }).length;
+
+    if (aliveNanzan <= 0) {
+      return "フランス兵・平民陣営の勝利！（なんざんを全滅させました）";
+    }
+    if (aliveNanzan >= aliveTown) {
+      return "なんざん陣営の勝利！（なんざん勢力がフランス兵・平民と同数以上になりました）";
+    }
+    return "";
+  }
+
+  async function advancePhase(isAutoTimeout = false) {
+    if (!roomId || isAdvancing) return;
+    isAdvancing = true;
+    try {
+      const rolesSnap = await new Promise((resolve) =>
+        onValue(ref(db, `wolfRooms/${roomId}/roles`), resolve, { onlyOnce: true })
+      );
+      const roles = rolesSnap.val() || {};
+      const daySec = Number(roomState.dayDurationSec) || 90;
+      const nightSec = Number(roomState.nightDurationSec) || 45;
+
+      if (roomState.phase === "day") {
+        if (isAutoTimeout) {
+          await addSysMsg("昼の制限時間が終了しました。投票を集計します。");
+        }
+        const votes = roomState.votes || {};
+        const tally = {};
+        Object.values(votes).forEach((tid) => {
+          if (tid) tally[tid] = (tally[tid] || 0) + 1;
+        });
+
+        let executedId = "";
+        let maxVotes = 0;
+        let tie = false;
+        for (const [tid, count] of Object.entries(tally)) {
+          if (count > maxVotes) {
+            maxVotes = count;
+            executedId = tid;
+            tie = false;
+          } else if (count === maxVotes) {
+            tie = true;
+          }
+        }
+
+        if (executedId && !tie && playersMap[executedId]) {
+          await update(ref(db, `wolfRooms/${roomId}/players/${executedId}`), { alive: false });
+          playersMap[executedId].alive = false;
+          await addSysMsg(`投票の結果、${playersMap[executedId].name} さんが処刑されました。`);
+        } else {
+          await addSysMsg("投票は同数または未投票のため、本日の処刑はありませんでした。");
+        }
+
+        const winText = evaluateWinCondition(playersMap, roles, []);
+        if (winText) {
+          await update(ref(db, `wolfRooms/${roomId}/state`), { phase: "ended", winner: winText, phaseEndsAt: 0 });
+          await addSysMsg(`決着！${winText}`);
+          return;
+        }
+
+        const nextEndsAt = Date.now() + nightSec * 1000;
+        await update(ref(db, `wolfRooms/${roomId}/state`), {
+          phase: "night",
+          votes: {},
+          nightActions: {},
+          phaseEndsAt: nextEndsAt
+        });
+        await addSysMsg(`${roomState.day}日目の夜（${nightSec}秒）になりました。なんざん・フランス兵は行動してください。`);
+      } else if (roomState.phase === "night") {
+        if (isAutoTimeout) {
+          await addSysMsg("夜の制限時間が終了しました。夜が明けます。");
+        }
+        const acts = roomState.nightActions || {};
+        const guardTarget = acts.guard || "";
+        const attackTarget = acts.attack || "";
+        const killedIds = [];
+
+        if (attackTarget && playersMap[attackTarget] && playersMap[attackTarget].alive !== false) {
+          if (attackTarget === guardTarget) {
+            await addSysMsg(`夜が明けました。${playersMap[attackTarget].name} さんはフランス兵（騎士）の護衛で生き残りました！`);
+          } else {
+            await update(ref(db, `wolfRooms/${roomId}/players/${attackTarget}`), { alive: false });
+            playersMap[attackTarget].alive = false;
+            killedIds.push(attackTarget);
+            await addSysMsg(`夜が明けました。${playersMap[attackTarget].name} さんが襲撃されました…`);
+          }
+        } else {
+          await addSysMsg("夜が明けました。昨夜は誰も襲撃されませんでした。");
+        }
+
+        const winText = evaluateWinCondition(playersMap, roles, killedIds);
+        if (winText) {
+          await update(ref(db, `wolfRooms/${roomId}/state`), { phase: "ended", winner: winText, phaseEndsAt: 0 });
+          await addSysMsg(`決着！${winText}`);
+          return;
+        }
+
+        const nextDay = (roomState.day || 1) + 1;
+        const nextEndsAt = Date.now() + daySec * 1000;
+        await update(ref(db, `wolfRooms/${roomId}/state`), {
+          phase: "day",
+          day: nextDay,
+          votes: {},
+          nightActions: {},
+          phaseEndsAt: nextEndsAt
+        });
+        await addSysMsg(`${nextDay}日目の昼（${daySec}秒）になりました。議論と投票を行ってください。`);
+      }
+    } finally {
+      isAdvancing = false;
+    }
+  }
+
+  async function resetToLobby() {
+    if (!roomId) return;
+    lastAutoExpiredEndsAt = 0;
+    const { dayDurationSec, nightDurationSec } = getConfiguredDurations();
+    await set(ref(db, `wolfRooms/${roomId}/state`), {
+      phase: "lobby",
+      day: 0,
+      winner: "",
+      votes: {},
+      nightActions: {},
+      dayDurationSec,
+      nightDurationSec,
+      phaseEndsAt: 0
+    });
+    await addSysMsg("ロビーに戻りました。");
+  }
+
+  function renderUI() {
+    if (!roomId) return;
+    const entries = Object.entries(playersMap);
+    const meData = playersMap[clientId];
+    myAlive = meData ? meData.alive !== false : false;
+    myRole = rolesMap[clientId] || "commoner";
+
+    const meta = ROLE_META[myRole] || ROLE_META.commoner;
+    const roleBox = document.getElementById("myRoleBox");
+    if (roomState.phase === "lobby") {
+      roleBox.innerHTML = `あなたの役職：<strong>未割り当て</strong>（ゲーム開始後に決定します）`;
+    } else {
+      roleBox.innerHTML =
+        `あなたの役職：<strong>${meta.label}</strong> ／ 状態：<strong>${myAlive ? "生存" : "死亡"}</strong><br>` +
+        `<span style="color:#cbd5e1; font-size:12px;">${meta.desc}</span>`;
+    }
+
+    const badge = document.getElementById("phaseBadge");
+    const phase = roomState.phase || "lobby";
+    badge.className = "phase-badge phase-" + phase;
+    badge.textContent =
+      phase === "lobby" ? "ロビー待機中" :
+      phase === "day" ? "昼フェーズ（議論・投票）" :
+      phase === "night" ? "夜フェーズ（役職アクション）" : "ゲーム終了";
+    document.getElementById("dayText").textContent =
+      phase === "ended" ? (roomState.winner || "決着") : `${roomState.day || 0}日目`;
+
+    startGameBtn.disabled = !(phase === "lobby" && entries.length >= 3);
+    advancePhaseBtn.disabled = !(phase === "day" || phase === "night");
+    resetRoomBtn.disabled = false;
+
+    const listEl = document.getElementById("playerList");
+    listEl.innerHTML = entries.map(([pid, p]) => {
+      const alive = p.alive !== false;
+      const roleSuffix = phase === "ended" && rolesMap[pid]
+        ? ` [${ROLE_META[rolesMap[pid]]?.label || rolesMap[pid]}]`
+        : "";
+      return `
+        <div class="player-card ${alive ? "" : "dead"} ${pid === clientId ? "me" : ""}">
+          <span>${esc(p.name)} ${pid === clientId ? "(あなた)" : ""}${esc(roleSuffix)}</span>
+          <span>${alive ? "生存" : `<span class="tag-dead">死亡</span>`}</span>
+        </div>
+      `;
+    }).join("") || `<div class="player-card">参加者なし</div>`;
+
+    const aliveTargets = entries.filter(([pid, p]) => p.alive !== false && pid !== clientId);
+    targetSelect.innerHTML = `<option value="">対象を選択...</option>` +
+      aliveTargets.map(([pid, p]) => `<option value="${pid}">${esc(p.name)}</option>`).join("");
+
+    let canAct = false;
+    let hint = "現在のフェーズで実行できるアクションはありません。";
+
+    if (phase === "day" && myAlive) {
+      canAct = true;
+      hint = "【昼の投票】処刑したいプレイヤーを選んで決定してください：";
+    } else if (phase === "night" && myAlive) {
+      if (myRole === "nanzan") {
+        canAct = true;
+        hint = "【なんざん（夜）】襲撃する相手を選んでください：";
+      } else if (myRole === "french_seer") {
+        canAct = true;
+        hint = "【フランス兵・占い師（夜）】占う相手を選んでください：";
+      } else if (myRole === "french_knight") {
+        canAct = true;
+        hint = "【フランス兵・騎士（夜）】なんざんの襲撃から護衛する相手を選んでください：";
+      } else {
+        hint = "【平民・ナンエイ（夜）】夜が明けるのを待っています。";
+      }
+    }
+
+    document.getElementById("actionHint").textContent = hint;
+    targetSelect.disabled = !canAct;
+    doActionBtn.disabled = !canAct;
+  }
+
+  doActionBtn.addEventListener("click", async () => {
+    const tid = targetSelect.value;
+    if (!tid || !roomId || !myAlive) return;
+    const targetName = playersMap[tid]?.name || "対象";
+
+    if (roomState.phase === "day") {
+      await set(ref(db, `wolfRooms/${roomId}/votes/${clientId}`), tid);
+      await addSysMsg(`${myName} が ${targetName} さんに投票しました。`);
+    } else if (roomState.phase === "night") {
+      if (myRole === "nanzan") {
+        await set(ref(db, `wolfRooms/${roomId}/nightActions/attack`), tid);
+        await addSysMsg("なんざんが夜の襲撃対象を決定しました。");
+      } else if (myRole === "french_knight") {
+        await set(ref(db, `wolfRooms/${roomId}/nightActions/guard`), tid);
+        await addSysMsg("フランス兵（騎士）が護衛対象を決定しました。");
+      } else if (myRole === "french_seer") {
+        const isNanzan = rolesMap[tid] === "nanzan";
+        alert(`占い結果：${targetName} さんは「${isNanzan ? "なんざん" : "なんざんではない"}」です！`);
+        await addSysMsg("フランス兵（占い師）が夜の占いを終えました。");
+      }
+    }
+  });
+
+  async function sendChat() {
+    const text = chatInput.value.trim();
+    if (!text || !roomId) return;
+    const isWolfChat = roomState.phase === "night" && myRole === "nanzan" && myAlive;
+    await push(ref(db, `wolfRooms/${roomId}/chats`), {
+      type: isWolfChat ? "wolf" : "chat",
+      sender: myName || "参加者",
+      text,
+      at: Date.now()
+    });
+    chatInput.value = "";
+  }
+
+  joinBtn.addEventListener("click", joinRoom);
+  leaveBtn.addEventListener("click", leaveRoom);
+  startGameBtn.addEventListener("click", startGame);
+  advancePhaseBtn.addEventListener("click", () => advancePhase(false));
+  resetRoomBtn.addEventListener("click", resetToLobby);
+  sendChatBtn.addEventListener("click", sendChat);
+  chatInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") sendChat();
+  });
+</script>
+</body>
+</html>
