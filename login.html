@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ログイン</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -13,24 +14,62 @@
 
 <div class="card">
 
-<input type="password" id="pass" placeholder="パスコードを入力">
+<input type="password" id="pass" placeholder="パスコードを入力" autocomplete="current-password">
 
-<button onclick="login()">
+<button type="button" id="loginBtn" onclick="login()">
 ログイン
 </button>
+
+<p id="statusMsg" style="margin-top: 10px; font-size: 13px;"></p>
 
 </div>
 
 <script>
-function login() {
-  const inputPass = document.getElementById("pass").value;
+// 認証用Cloudflare WorkerのURLに書き換えてください
+const AUTH_WORKER_URL = "https://nanei-ai.hotaohyeah.workers.dev/auth";
 
-  if (inputPass === "moriyama1-22-1") {
-    // ログイン成功の印を保存
-    sessionStorage.setItem("nanei_login", "ok");
-    location.href = "menu.html";
-  } else {
-    alert("パスコードが違います");
+let isLoggingIn = false;
+
+async function login() {
+  if (isLoggingIn) return;
+
+  const passInput = document.getElementById("pass");
+  const loginBtn = document.getElementById("loginBtn");
+  const statusMsg = document.getElementById("statusMsg");
+  const inputPass = passInput.value;
+
+  if (!inputPass) {
+    statusMsg.textContent = "パスコードを入力してください";
+    return;
+  }
+
+  isLoggingIn = true;
+  loginBtn.disabled = true;
+  statusMsg.textContent = "確認中...";
+
+  try {
+    const res = await fetch(AUTH_WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ passcode: inputPass })
+    });
+
+    const data = await res.json();
+
+    if (res.ok && data.ok) {
+      sessionStorage.setItem("nanei_login", data.token || "ok");
+      location.href = "menu.html";
+    } else {
+      passInput.value = "";
+      statusMsg.textContent = "";
+      alert("パスコードが違います");
+    }
+  } catch (err) {
+    statusMsg.textContent = "";
+    alert("通信エラーが発生しました");
+  } finally {
+    isLoggingIn = false;
+    loginBtn.disabled = false;
   }
 }
 
