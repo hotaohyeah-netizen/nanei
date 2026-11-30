@@ -25,7 +25,6 @@
 </div>
 
 <script>
-// ここを passwprd のURLに変更
 const AUTH_WORKER_URL = "https://passwprd.hotaohyeah.workers.dev";
 
 let isLoggingIn = false;
@@ -57,7 +56,7 @@ async function login() {
     const data = await res.json();
 
     if (res.ok && data.ok) {
-      sessionStorage.setItem("nanei_login", data.token || "ok");
+      sessionStorage.setItem("nanei_login", "ok");
       location.href = "menu.html";
     } else {
       passInput.value = "";
