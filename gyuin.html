@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ギュイーン弾丸吸い込み × Dino AI Quiz（Firebase連携版）</title>
+<title>ギュイーン弾丸吸い込み × Dino（クールダウンなし・ハイスコア表示版）</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -50,47 +50,41 @@
     max-width: 760px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
     margin-top: 52px;
   }
 
-  /* 量産・スコア・教科カウントバー */
-  .farm-bar {
+  .score-panel {
+    background: rgba(255, 215, 0, 0.08);
+    border: 1px solid rgba(255, 215, 0, 0.35);
+    border-radius: 12px;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    background: rgba(255, 215, 0, 0.08);
-    border: 1px solid rgba(255, 215, 0, 0.32);
-    border-radius: 10px;
-    padding: 8px 12px;
-    font-size: 12px;
+    gap: 8px;
   }
-  .farm-top-row {
+  .highscore-main {
+    font-size: 16px;
+    font-weight: bold;
+    color: #86efac;
+  }
+  .profile-row {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
-    justify-content: space-between;
-  }
-  .highscore-row {
-    color: #86efac;
-    font-weight: bold;
     font-size: 12px;
+    color: #cbd5e1;
   }
-  .farm-counts-row {
-    color: #fde68a;
-    font-weight: bold;
-    font-size: 11px;
-  }
-  .wrong-counts-row {
-    color: #fca5a5;
-    font-weight: bold;
-    font-size: 11px;
-  }
-  .farm-buttons {
-    display: flex;
-    gap: 6px;
-    align-items: center;
+  .player-name-input {
+    background: rgba(15, 23, 42, 0.9);
+    color: #fff;
+    border: 1px solid rgba(255, 215, 0, 0.45);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    width: 140px;
+    font-family: "Yu Gothic", sans-serif;
   }
   .small-btn {
     background: gold;
@@ -103,158 +97,12 @@
     cursor: pointer;
     font-family: "Yu Gothic", sans-serif;
   }
-  .small-btn:hover:not(:disabled) { background: #ffe45c; }
-  .small-btn.active { background: #4ade80; color: #052e16; }
-  .small-btn:disabled { opacity: 0.5; cursor: default; }
+  .small-btn:hover { background: #ffe45c; }
 
-  /* クイズエリア */
-  #quiz-area {
-    background: rgba(15, 23, 42, 0.72);
-    border: 1px solid rgba(255, 215, 0, 0.35);
-    padding: 14px 16px;
-    border-radius: 12px;
-    min-height: 196px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    position: relative;
-    overflow: hidden;
-    transition: background-color 0.15s;
-  }
-  #quiz-area.correct-flash { background-color: rgba(34, 197, 94, 0.28); }
-  #quiz-area.wrong-flash { background-color: rgba(239, 68, 68, 0.28); }
-
-  #timer-bar-container {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 5px;
-    background: rgba(255, 255, 255, 0.15);
-  }
-  #timer-bar {
-    width: 100%;
-    height: 100%;
-    background: gold;
-    transition: width 0.1s linear;
-  }
-  #timer-bar.warning { background: #ef4444; }
-
-  .quiz-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 4px;
-    margin-bottom: 6px;
-    font-size: 12px;
-    color: #cbd5e1;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .subject-badge {
-    background: gold;
-    color: black;
-    padding: 2px 10px;
-    border-radius: 999px;
-    font-weight: bold;
-    font-size: 11px;
-  }
-  #ai-status {
-    font-size: 11px;
-    color: #4ade80;
-    font-weight: bold;
-  }
-  #question-text {
-    font-size: 15.5px;
-    font-weight: bold;
-    color: white;
-    margin: 0 0 10px 0;
-    min-height: 38px;
-    display: flex;
-    align-items: center;
-  }
-
-  .choices-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .choice-btn {
-    background: rgba(255, 255, 255, 0.1);
-    border: 2px solid rgba(255, 215, 0, 0.4);
-    color: white;
-    text-align: left;
-    display: flex;
-    align-items: center;
-    padding: 10px;
-    font-size: 14px;
-    border-radius: 10px;
-    font-weight: bold;
-    cursor: pointer;
-    font-family: "Yu Gothic", sans-serif;
-  }
-  .choice-btn:hover:not(:disabled) {
-    background: rgba(255, 215, 0, 0.2);
-    border-color: gold;
-  }
-  .choice-btn:disabled { opacity: 0.5; cursor: default; }
-  .choice-num {
-    display: inline-block;
-    width: 20px;
-    height: 20px;
-    line-height: 20px;
-    text-align: center;
-    background: gold;
-    color: black;
-    border-radius: 4px;
-    font-size: 11px;
-    margin-right: 8px;
-    flex-shrink: 0;
-  }
-
-  #explanation-box {
-    background: rgba(0, 0, 0, 0.72);
-    border: 2px solid gold;
-    border-radius: 10px;
-    padding: 10px 12px;
-  }
-  #explanation-box.gameover-exp {
-    border-color: #f87171;
-    background: rgba(69, 10, 10, 0.6);
-  }
-  .exp-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 4px;
-    font-size: 12px;
-    font-weight: bold;
-    color: gold;
-  }
-  #explanation-box.gameover-exp .exp-header { color: #fca5a5; }
-  #exp-timer {
-    background: rgba(255, 215, 0, 0.2);
-    color: gold;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 11px;
-  }
-  #explanation-box.gameover-exp #exp-timer {
-    background: rgba(248, 113, 113, 0.25);
-    color: #fecaca;
-  }
-  #explanation-text {
-    margin: 0;
-    font-size: 13px;
-    color: #e2e8f0;
-    line-height: 1.45;
-  }
-
-  /* ギュイーン弾丸吸い込みゲームエリア */
   #canvas-container {
     position: relative;
     width: 100%;
-    height: 215px;
+    height: 250px;
     background: linear-gradient(180deg, #0f1c33 0%, #1b2f4d 74%, #14532d 74%, #052e16 100%);
     border: 2px solid rgba(255, 215, 0, 0.45);
     border-radius: 12px;
@@ -271,7 +119,7 @@
   #overlay-msg {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.86);
+    background: rgba(0, 0, 0, 0.85);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -290,22 +138,6 @@
     font-size: 13px;
     line-height: 1.5;
   }
-  .cooldown-badge {
-    display: inline-block;
-    margin-top: 8px;
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-weight: bold;
-    font-size: 12px;
-    background: rgba(248, 113, 113, 0.25);
-    border: 1px solid #f87171;
-    color: #fecaca;
-  }
-  .cooldown-badge.ready {
-    background: rgba(74, 222, 128, 0.25);
-    border-color: #4ade80;
-    color: #bbf7d0;
-  }
 
   .action-row {
     display: flex;
@@ -318,7 +150,7 @@
     color: #f8fafc;
     border: 1px solid #64748b;
     border-radius: 9px;
-    padding: 8px 14px;
+    padding: 9px 16px;
     font-size: 13px;
     font-weight: bold;
     cursor: pointer;
@@ -331,80 +163,35 @@
     color: #fffbeb;
   }
   .action-btn.inhale-btn:hover { background: #d97706; }
-
-  .hidden { display: none !important; }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>ギュイーン吸い込み × Dino AI Quiz（3000問Firebaseプール）</h1>
+  <h1>ギュイーン弾丸吸い込み × Dino（ハイスコア表示版）</h1>
 </header>
 
-<div class="card" id="game-wrapper">
-  <div class="farm-bar">
-    <div class="farm-top-row">
-      <span id="pool-goal-text">プール: 確認中... / 目標 3,000問</span>
-      <div class="farm-buttons">
-        <button type="button" class="small-btn" id="btn-gen-now">+5問 生成</button>
-        <button type="button" class="small-btn" id="btn-auto-farm">自動量産: OFF</button>
-      </div>
+<div class="card">
+  <div class="score-panel">
+    <div class="highscore-main" id="dino-highscore-text">
+      ハイスコア: 0（最大コンボ: 0）
     </div>
-    <div class="highscore-row" id="dino-highscore-text">
-      最高スコア (Firebase): 0 (最大正解: 0問)
-    </div>
-    <div class="farm-counts-row" id="subject-counts-text">
-      ストック → 英: 0 / 数: 0 / 国: 0 / 理: 0 / 社: 0
-    </div>
-    <div class="wrong-counts-row" id="wrong-counts-text">
-      間違えた数 (計0問) → 英: 0 / 数: 0 / 国: 0 / 理: 0 / 社: 0
+    <div class="profile-row">
+      <span>専用枠: <b id="player-id-label">-</b></span>
+      <label>表示名: <input id="player-name-input" class="player-name-input" type="text" maxlength="12" placeholder="プレイヤー名"></label>
+      <button type="button" class="small-btn" id="btn-save-name">名前保存</button>
     </div>
   </div>
 
-  <!-- 4択クイズ＆解説エリア -->
-  <div id="quiz-area">
-    <div id="timer-bar-container">
-      <div id="timer-bar"></div>
-    </div>
-
-    <div>
-      <div class="quiz-header">
-        <div>
-          <span id="subject-badge" class="subject-badge">5教科ランダム</span>
-          <span id="quiz-stats" style="margin-left: 8px;">正解数: 0問 ／ コンボ: 0</span>
-        </div>
-        <span id="ai-status">Firebase 接続中...</span>
-      </div>
-      <p id="question-text">準備完了！下のゲーム画面をタップしてスタート</p>
-    </div>
-
-    <div class="choices-grid" id="choices-container">
-      <button class="choice-btn" data-index="0"><span class="choice-num">1</span><span class="choice-text">-</span></button>
-      <button class="choice-btn" data-index="1"><span class="choice-num">2</span><span class="choice-text">-</span></button>
-      <button class="choice-btn" data-index="2"><span class="choice-num">3</span><span class="choice-text">-</span></button>
-      <button class="choice-btn" data-index="3"><span class="choice-num">4</span><span class="choice-text">-</span></button>
-    </div>
-
-    <div id="explanation-box" class="hidden">
-      <div class="exp-header">
-        <span id="exp-title">⭕ 正解！ポイント解説</span>
-        <span id="exp-timer">次の問題まで 5秒</span>
-      </div>
-      <p id="explanation-text">ここに解説が表示されます。</p>
-    </div>
-  </div>
-
-  <!-- ギュイーン弾丸吸い込み＆ジャンプゲーム画面 -->
   <div id="canvas-container">
-    <canvas id="gameCanvas" width="760" height="215"></canvas>
+    <canvas id="gameCanvas" width="760" height="250"></canvas>
     <div id="overlay-msg">
-      <h2 id="overlay-title">GYUIN INHALE × DINO QUIZ</h2>
+      <h2 id="overlay-title">GYUIN INHALE × DINO</h2>
       <p id="overlay-sub">
-        赤弾は「ギュイーン！」で吸い込んでボーナス！緑トゲは単一ジャンプで回避！<br>
-        1問制限時間: 10秒。時間切れ・クイズ不正解・トゲ/未吸収赤弾でゲームオーバー。<br><br>
+        赤弾は「ギュイーン！」で吸い込んでコンボ＆スコアUP！<br>
+        緑トゲは単一ジャンプ（↑ / W / 画面タップ）で回避！<br><br>
         <b>[ 画面タップ または Spaceキー でスタート ]</b>
       </p>
-      <div id="retry-cooldown-badge" class="cooldown-badge hidden"></div>
     </div>
   </div>
 
@@ -414,27 +201,9 @@
   </div>
 </div>
 
-<!-- 内蔵の初期問題JSONデータ -->
-<script type="application/json" id="embedded-quiz-json">
-{
-  "questions": [
-    { "subject": "数学", "q": "一次関数 y = 2x + 3 の傾きはどれ？", "choices": ["3", "2", "-2", "1"], "ans": 1, "explanation": "xの係数である「2」が傾きです。" },
-    { "subject": "数学", "q": "(-3)² - (-2) × 4 の計算結果は？", "choices": ["1", "17", "-1", "-17"], "ans": 1, "explanation": "9 - (-8) = 17 になります。" },
-    { "subject": "数学", "q": "三角形の内角の和は何度？", "choices": ["90度", "180度", "270度", "360度"], "ans": 1, "explanation": "三角形の内角の和は常に180度です。" },
-    { "subject": "理科", "q": "水が水蒸気に状態変化するとき、熱はどうなる？", "choices": ["熱を放出する", "熱を吸収する", "温度は変化しない", "質量が増える"], "ans": 1, "explanation": "気化するときはまわりから熱を吸収します。" },
-    { "subject": "理科", "q": "植物の葉で光合成が行われる細胞内の粒は？", "choices": ["ミトコンドリア", "葉緑体", "液胞", "核"], "ans": 1, "explanation": "光合成を行うのは葉緑体です。" },
-    { "subject": "英語", "q": "「環境」を意味する英単語はどれ？", "choices": ["government", "environment", "development", "movement"], "ans": 1, "explanation": "environment は「環境」です。" },
-    { "subject": "英語", "q": "「〜するつもりだ（予定）」を表す表現は？", "choices": ["be going to", "have to", "used to", "look forward to"], "ans": 0, "explanation": "be going to で予定を表します。" },
-    { "subject": "社会", "q": "鎌倉幕府が開かれた年として中学歴史でよく扱われる年は？", "choices": ["1185年", "1192年", "1333年", "1603年"], "ans": 1, "explanation": "源頼朝が征夷大将軍に任じられた1192年（1185年説も併記）が定番です。" },
-    { "subject": "社会", "q": "日本国憲法の三原則に含まれないものは？", "choices": ["国民主権", "基本的人権の尊重", "平和主義", "三権分立"], "ans": 3, "explanation": "三原則は主権・人権・平和の3つです。" },
-    { "subject": "国語", "q": "「走る」「美しい」のように活用がある自立語は？", "choices": ["体言", "用言", "副詞", "連体詞"], "ans": 1, "explanation": "動詞・形容詞・形容動詞を用言と呼びます。" }
-  ]
-}
-</script>
-
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getDatabase, ref, get, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyA7C2Vz4IHK0OvF-tpDfxtkKxURHrQIJ4g",
@@ -449,402 +218,130 @@
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
-  const questionsRef = ref(db, "questions");
-  const dinoScoreRef = ref(db, "dinoScores");
 
-  const WORKER_URL = "https://nanei-ai.hotaohyeah.workers.dev";
-  const TARGET_QUESTIONS = 3000;
-  const SUBJECTS = ["英語", "数学", "国語", "理科", "社会"];
-  const RETRY_COOLDOWN_SECONDS = 10;
+  const STORAGE_ID_KEY = "gyuinDinoPlayerId";
+  const STORAGE_NAME_KEY = "gyuinDinoPlayerName";
+  const STORAGE_HIGH_KEY = "gyuinDinoHighScore";
+  const STORAGE_COMBO_KEY = "gyuinDinoBestCombo";
+  const DB_SCORE_ROOT = "gyuinDinoScores";
 
-  let allQuestionsPool = [];
-  let seenQuestionTexts = new Set();
-  let lastQuestionText = "";
-  let isGenerating = false;
-  let autoFarmTimer = null;
+  let playerId = localStorage.getItem(STORAGE_ID_KEY);
+  if (!playerId) {
+    playerId = "gyuin_" + Math.random().toString(36).slice(2, 9);
+    localStorage.setItem(STORAGE_ID_KEY, playerId);
+  }
+  let playerName = localStorage.getItem(STORAGE_NAME_KEY) || "ギュイーン勢";
+  const myScoreRef = ref(db, `${DB_SCORE_ROOT}/${playerId}`);
 
-  let wrongCounts = { "英語": 0, "数学": 0, "国語": 0, "理科": 0, "社会": 0, "他": 0 };
-  let totalWrongCount = 0;
+  let highScore = Number(localStorage.getItem(STORAGE_HIGH_KEY) || 0);
+  let bestCombo = Number(localStorage.getItem(STORAGE_COMBO_KEY) || 0);
 
-  let highScore = Number(localStorage.getItem("dinoHighScore") || 0);
-  let bestCorrect = Number(localStorage.getItem("dinoBestCorrect") || 0);
-
-  const poolGoalText = document.getElementById("pool-goal-text");
+  const playerIdLabel = document.getElementById("player-id-label");
+  const playerNameInput = document.getElementById("player-name-input");
+  const btnSaveName = document.getElementById("btn-save-name");
   const dinoHighscoreText = document.getElementById("dino-highscore-text");
-  const subjectCountsText = document.getElementById("subject-counts-text");
-  const wrongCountsText = document.getElementById("wrong-counts-text");
-  const btnGenNow = document.getElementById("btn-gen-now");
-  const btnAutoFarm = document.getElementById("btn-auto-farm");
+
+  playerIdLabel.textContent = playerId;
+  playerNameInput.value = playerName;
 
   function updateHighScoreDisplay() {
-    dinoHighscoreText.textContent = `最高スコア (Firebase): ${highScore} (最大正解: ${bestCorrect}問)`;
+    dinoHighscoreText.textContent =
+      `ハイスコア: ${highScore}（最大コンボ: ${bestCombo}）— ${playerName}`;
   }
 
-  async function loadDinoHighScoreFromFirebase() {
+  async function loadMyScoreFromFirebase() {
     try {
-      const snap = await get(dinoScoreRef);
+      const snap = await get(myScoreRef);
       if (snap.exists()) {
         const data = snap.val() || {};
         const cloudHigh = Number(data.highScore || 0);
-        const cloudCorrect = Number(data.bestCorrect || 0);
+        const cloudCombo = Number(data.bestCombo || 0);
+        if (data.name && !localStorage.getItem(STORAGE_NAME_KEY)) {
+          playerName = String(data.name);
+          playerNameInput.value = playerName;
+        }
         if (cloudHigh > highScore) {
           highScore = cloudHigh;
-          localStorage.setItem("dinoHighScore", highScore);
+          localStorage.setItem(STORAGE_HIGH_KEY, String(highScore));
         }
-        if (cloudCorrect > bestCorrect) {
-          bestCorrect = cloudCorrect;
-          localStorage.setItem("dinoBestCorrect", bestCorrect);
+        if (cloudCombo > bestCombo) {
+          bestCombo = cloudCombo;
+          localStorage.setItem(STORAGE_COMBO_KEY, String(bestCombo));
         }
-      } else {
-        await set(dinoScoreRef, {
-          highScore,
-          bestCorrect,
-          updatedAt: Date.now()
-        });
       }
     } catch (e) {
-      console.warn("Firebase ハイスコア読み込みエラー:", e);
+      console.warn("Firebaseスコア読み込みエラー:", e);
     }
     updateHighScoreDisplay();
   }
 
-  async function saveDinoHighScoreIfNeeded(finalScore, finalCorrect) {
+  async function saveMyScoreToFirebase(finalScore, finalCombo) {
     const flooredScore = Math.floor(finalScore);
-    let updated = false;
     if (flooredScore > highScore) {
       highScore = flooredScore;
-      localStorage.setItem("dinoHighScore", highScore);
-      updated = true;
+      localStorage.setItem(STORAGE_HIGH_KEY, String(highScore));
     }
-    if (finalCorrect > bestCorrect) {
-      bestCorrect = finalCorrect;
-      localStorage.setItem("dinoBestCorrect", bestCorrect);
-      updated = true;
+    if (finalCombo > bestCombo) {
+      bestCombo = finalCombo;
+      localStorage.setItem(STORAGE_COMBO_KEY, String(bestCombo));
     }
     updateHighScoreDisplay();
-    if (updated) {
-      try {
-        await set(dinoScoreRef, {
-          highScore,
-          bestCorrect,
-          updatedAt: Date.now()
-        });
-      } catch (e) {
-        console.warn("Firebase ハイスコア保存エラー:", e);
-      }
+
+    try {
+      await set(myScoreRef, {
+        gameType: "gyuin_dino_highscore_only",
+        playerId,
+        name: playerName,
+        highScore,
+        bestCombo,
+        updatedAt: Date.now()
+      });
+    } catch (e) {
+      console.warn("Firebaseスコア保存エラー:", e);
     }
   }
+
+  btnSaveName.addEventListener("pointerdown", async (e) => {
+    e.stopPropagation();
+    playerName = (playerNameInput.value || "").trim() || "ギュイーン勢";
+    localStorage.setItem(STORAGE_NAME_KEY, playerName);
+    updateHighScoreDisplay();
+    try {
+      await set(myScoreRef, {
+        gameType: "gyuin_dino_highscore_only",
+        playerId,
+        name: playerName,
+        highScore,
+        bestCombo,
+        updatedAt: Date.now()
+      });
+    } catch (_) {}
+  });
 
   updateHighScoreDisplay();
-  loadDinoHighScoreFromFirebase();
+  loadMyScoreFromFirebase();
 
-  function updateWrongCountsDisplay() {
-    const extraText = wrongCounts["他"] > 0 ? ` / 他: ${wrongCounts["他"]}` : "";
-    wrongCountsText.textContent =
-      `間違えた数 (計${totalWrongCount}問) → 英: ${wrongCounts["英語"]} / 数: ${wrongCounts["数学"]} / 国: ${wrongCounts["国語"]} / 理: ${wrongCounts["理科"]} / 社: ${wrongCounts["社会"]}${extraText}`;
-  }
-
-  function recordWrongAnswer(subject) {
-    totalWrongCount++;
-    if (SUBJECTS.includes(subject)) wrongCounts[subject]++;
-    else wrongCounts["他"]++;
-    updateWrongCountsDisplay();
-  }
-
-  function getSubjectBreakdownText() {
-    const counts = { "英語": 0, "数学": 0, "国語": 0, "理科": 0, "社会": 0 };
-    for (const q of allQuestionsPool) {
-      if (SUBJECTS.includes(q.subject)) counts[q.subject]++;
-    }
-    return SUBJECTS.map((subj) => `・${subj}: ${counts[subj]}問`).join("\n");
-  }
-
-  function updateSubjectCounts() {
-    const counts = { "英語": 0, "数学": 0, "国語": 0, "理科": 0, "社会": 0, "他": 0 };
-    for (const q of allQuestionsPool) {
-      if (SUBJECTS.includes(q.subject)) counts[q.subject]++;
-      else counts["他"]++;
-    }
-    const extraText = counts["他"] > 0 ? ` / 他: ${counts["他"]}` : "";
-    subjectCountsText.textContent =
-      `ストック → 英: ${counts["英語"]} / 数: ${counts["数学"]} / 国: ${counts["国語"]} / 理: ${counts["理科"]} / 社: ${counts["社会"]}${extraText}`;
-  }
-
-  function updatePoolCounter() {
-    const count = allQuestionsPool.length;
-    const rem = Math.max(0, TARGET_QUESTIONS - count);
-    poolGoalText.textContent = `プール: ${count}問 / 目標 ${TARGET_QUESTIONS}問 (あと${rem}問)`;
-    updateSubjectCounts();
-  }
-
-  function addQuestionToPool(qObj) {
-    if (!qObj || typeof qObj.q !== "string") return false;
-    const trimmedQ = qObj.q.trim();
-    if (!trimmedQ || seenQuestionTexts.has(trimmedQ)) return false;
-
-    seenQuestionTexts.add(trimmedQ);
-    allQuestionsPool.push({
-      subject: SUBJECTS.includes(qObj.subject) ? qObj.subject : (qObj.subject || "中学5教科"),
-      q: trimmedQ,
-      choices: qObj.choices,
-      ans: qObj.ans,
-      explanation: qObj.explanation || ""
-    });
-    return true;
-  }
-
-  function getRecentQuestionsSample(limit = 40) {
-    return allQuestionsPool
-      .slice(-limit)
-      .map((item, idx) => `${idx + 1}. [${item.subject}] ${item.q}`)
-      .join("\n");
-  }
-
-  function loadEmbeddedJSON() {
-    try {
-      const jsonElement = document.getElementById("embedded-quiz-json");
-      const parsedData = JSON.parse(jsonElement.textContent);
-      if (parsedData && Array.isArray(parsedData.questions)) {
-        parsedData.questions.forEach(addQuestionToPool);
-      }
-    } catch (e) {
-      console.error("内蔵JSONのパースに失敗:", e);
-    }
-    updatePoolCounter();
-    updateWrongCountsDisplay();
-  }
-
-  function shuffleQuestionChoices(qObj) {
-    if (!qObj || !Array.isArray(qObj.choices)) return qObj;
-    const paired = qObj.choices.map((text, idx) => ({
-      text,
-      isCorrect: idx === qObj.ans
-    }));
-    for (let i = paired.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [paired[i], paired[j]] = [paired[j], paired[i]];
-    }
-    const newAns = paired.findIndex((item) => item.isCorrect);
-    return {
-      ...qObj,
-      choices: paired.map((item) => item.text),
-      ans: newAns >= 0 ? newAns : 0
-    };
-  }
-
-  function pickRandomQuestion() {
-    if (allQuestionsPool.length === 0) return null;
-    if (allQuestionsPool.length === 1) return shuffleQuestionChoices(allQuestionsPool[0]);
-
-    let candidate;
-    let attempts = 0;
-    do {
-      const randomIndex = Math.floor(Math.random() * allQuestionsPool.length);
-      candidate = allQuestionsPool[randomIndex];
-      attempts++;
-    } while (candidate.q === lastQuestionText && attempts < 10);
-
-    lastQuestionText = candidate.q;
-    return shuffleQuestionChoices(candidate);
-  }
-
-  loadEmbeddedJSON();
-
-  async function loadFromFirebaseDB() {
-    try {
-      const snapshot = await get(questionsRef);
-      if (snapshot.exists()) {
-        const dataObj = snapshot.val();
-        Object.values(dataObj).forEach((item) => addQuestionToPool(item));
-        updatePoolCounter();
-        document.getElementById("ai-status").textContent = `DB接続完了 (${allQuestionsPool.length}問)`;
-      } else {
-        document.getElementById("ai-status").textContent = `DB接続完了 (初期${allQuestionsPool.length}問)`;
-      }
-    } catch (err) {
-      console.warn("Firebase読み込みエラー:", err);
-      document.getElementById("ai-status").textContent = `ローカルモード (${allQuestionsPool.length}問)`;
-    }
-  }
-
-  async function generateAndSaveToFirebase() {
-    if (isGenerating) return;
-    isGenerating = true;
-    btnGenNow.disabled = true;
-
-    try {
-      const shuffledSubjects = [...SUBJECTS].sort(() => Math.random() - 0.5);
-      const totalCount = allQuestionsPool.length;
-      const subjectBreakdown = getSubjectBreakdownText();
-      const recentSample = getRecentQuestionsSample(40);
-
-      document.getElementById("ai-status").textContent = `AI生成中 (${totalCount}問参照)...`;
-
-      const prompt = `
-中学レベルの4択学習クイズを合計5問作成してください。
-次の5教科をそれぞれ1問ずつ、合計5問作ってください: ${shuffledSubjects.join("、")}。
-
-【現在の生成・ストック状況】
-・合計問題数: ${totalCount}問（目標: ${TARGET_QUESTIONS}問）
-・各教科の現在の問題数:
-${subjectBreakdown}
-
-【既存の問題（これらと重複・酷似しない新しい問題を作ってください）】
-${recentSample || "（まだありません）"}
-
-【ルール】
-・現在の各教科の問題数も踏まえ、5教科のバランスと新規性を意識して作成してください。
-・上の「既存の問題」と同じ問題や、単なる数字・単語の差し替えだけの似た問題は作らないでください。
-・これまでに出題されていない別の単元・視点・表現から5問作ってください。
-・正解の位置（ans）は 0〜3 で偏らないようランダムに配置してください。
-・必ず次のJSON形式のみを出力し、前後に余分な文章やコードブロック記号は付けないでください。
-
-{
-  "questions": [
-    {
-      "subject": "英語",
-      "q": "問題文",
-      "choices": ["選択肢1", "選択肢2", "選択肢3", "選択肢4"],
-      "ans": 0,
-      "explanation": "簡潔な解説"
-    }
-  ]
-}
-※ subject は「英語」「数学」「国語」「理科」「社会」のいずれかにしてください。
-※ ans は正解の選択肢のインデックス（0〜3の整数）にしてください。
-`;
-
-      const response = await fetch(WORKER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }]
-        })
-      });
-
-      if (!response.ok) throw new Error(`Worker HTTP ${response.status}`);
-      const geminiData = await response.json();
-      const rawText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      const cleanedText = rawText.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
-      const parsed = JSON.parse(cleanedText);
-
-      if (parsed && Array.isArray(parsed.questions)) {
-        let addedCount = 0;
-        for (const newQ of parsed.questions) {
-          if (
-            newQ &&
-            typeof newQ.q === "string" &&
-            Array.isArray(newQ.choices) &&
-            newQ.choices.length === 4 &&
-            typeof newQ.ans === "number"
-          ) {
-            const cleanQ = {
-              subject: SUBJECTS.includes(newQ.subject) ? newQ.subject : (newQ.subject || "中学5教科"),
-              q: newQ.q.trim(),
-              choices: newQ.choices,
-              ans: newQ.ans,
-              explanation: newQ.explanation || ""
-            };
-            if (!seenQuestionTexts.has(cleanQ.q)) {
-              await push(questionsRef, cleanQ);
-              addQuestionToPool(cleanQ);
-              addedCount++;
-            }
-          }
-        }
-        updatePoolCounter();
-        document.getElementById("ai-status").textContent =
-          `AI追加+${addedCount}問 (計${allQuestionsPool.length}問)`;
-      }
-    } catch (err) {
-      console.warn("AI生成・保存エラー:", err);
-      document.getElementById("ai-status").textContent =
-        `待機中 (${allQuestionsPool.length}問)`;
-    } finally {
-      isGenerating = false;
-      btnGenNow.disabled = false;
-    }
-  }
-
-  btnGenNow.addEventListener("pointerdown", (e) => {
-    e.stopPropagation();
-    generateAndSaveToFirebase();
-  });
-
-  btnAutoFarm.addEventListener("pointerdown", (e) => {
-    e.stopPropagation();
-    if (autoFarmTimer) {
-      clearInterval(autoFarmTimer);
-      autoFarmTimer = null;
-      btnAutoFarm.textContent = "自動量産: OFF";
-      btnAutoFarm.classList.remove("active");
-    } else {
-      btnAutoFarm.textContent = "自動量産: ON (10秒毎)";
-      btnAutoFarm.classList.add("active");
-      generateAndSaveToFirebase();
-      autoFarmTimer = setInterval(() => {
-        if (allQuestionsPool.length >= TARGET_QUESTIONS) {
-          clearInterval(autoFarmTimer);
-          autoFarmTimer = null;
-          btnAutoFarm.textContent = "目標達成! OFF";
-          btnAutoFarm.classList.remove("active");
-          return;
-        }
-        generateAndSaveToFirebase();
-      }, 10000);
-    }
-  });
-
-  loadFromFirebaseDB().then(() => {
-    generateAndSaveToFirebase();
-  });
-
-  // ==========================================
-  // ゲーム＆クイズ本体（ギュイーン吸い込み＋単一ジャンプ＋4択）
-  // ==========================================
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
   const canvasContainer = document.getElementById("canvas-container");
   const overlayMsg = document.getElementById("overlay-msg");
   const overlayTitle = document.getElementById("overlay-title");
   const overlaySub = document.getElementById("overlay-sub");
-  const retryCooldownBadge = document.getElementById("retry-cooldown-badge");
-
-  const quizArea = document.getElementById("quiz-area");
-  const subjectBadge = document.getElementById("subject-badge");
-  const quizStats = document.getElementById("quiz-stats");
-  const questionText = document.getElementById("question-text");
-  const choicesContainer = document.getElementById("choices-container");
-  const choiceBtns = document.querySelectorAll(".choice-btn");
-  const explanationBox = document.getElementById("explanation-box");
-  const expTitle = document.getElementById("exp-title");
-  const explanationText = document.getElementById("explanation-text");
-  const expTimerDisplay = document.getElementById("exp-timer");
-  const timerBar = document.getElementById("timer-bar");
 
   let isPlaying = false;
   let isGameOver = false;
-  let isShowingExplanation = false;
-  let isRetryLocked = false;
-  let expCountdownTimer = null;
-  let retryCooldownTimer = null;
   let animFrameId = null;
 
-  const QUESTION_TIME_LIMIT = 10.0;
-  let timeLeft = QUESTION_TIME_LIMIT;
-  let quizTimerInterval = null;
-
   let score = 0;
-  let correctCount = 0;
   let inhaleCombo = 0;
+  let maxRunCombo = 0;
   let gameSpeed = 5.2;
   let maxGameSpeed = 14.5;
   let frameCount = 0;
   let inhaling = false;
   let shoutTimer = 0;
-  let currentQuestion = null;
 
-  const GROUND_Y = 160;
+  const GROUND_Y = 192;
   const dino = {
     x: 68,
     y: GROUND_Y,
@@ -860,169 +357,6 @@ ${recentSample || "（まだありません）"}
   let spikes = [];
   let particles = [];
 
-  function updateStatsLabel() {
-    quizStats.textContent = `正解数: ${correctCount}問 ／ 吸い込みコンボ: ${inhaleCombo}`;
-  }
-
-  function clearAllTimers() {
-    if (expCountdownTimer) {
-      clearInterval(expCountdownTimer);
-      expCountdownTimer = null;
-    }
-    if (quizTimerInterval) {
-      clearInterval(quizTimerInterval);
-      quizTimerInterval = null;
-    }
-    isShowingExplanation = false;
-  }
-
-  function clearRetryCooldownTimer() {
-    if (retryCooldownTimer) {
-      clearInterval(retryCooldownTimer);
-      retryCooldownTimer = null;
-    }
-    isRetryLocked = false;
-  }
-
-  function loadNextQuestion() {
-    clearAllTimers();
-    quizArea.classList.remove("correct-flash", "wrong-flash");
-    explanationBox.classList.remove("gameover-exp");
-    explanationBox.classList.add("hidden");
-    choicesContainer.classList.remove("hidden");
-
-    currentQuestion = pickRandomQuestion();
-    if (!currentQuestion) return;
-
-    subjectBadge.textContent = currentQuestion.subject || "問題";
-    questionText.textContent = currentQuestion.q;
-    choiceBtns.forEach((btn, i) => {
-      btn.disabled = false;
-      btn.querySelector(".choice-text").textContent = currentQuestion.choices[i] || "";
-    });
-
-    startQuizTimer();
-  }
-
-  function startQuizTimer() {
-    timeLeft = QUESTION_TIME_LIMIT;
-    timerBar.style.width = "100%";
-    timerBar.classList.remove("warning");
-
-    const intervalMs = 50;
-    quizTimerInterval = setInterval(() => {
-      if (!isPlaying || isGameOver || isShowingExplanation) return;
-
-      timeLeft -= intervalMs / 1000;
-      const percentage = Math.max(0, (timeLeft / QUESTION_TIME_LIMIT) * 100);
-      timerBar.style.width = `${percentage}%`;
-
-      if (timeLeft <= 3.0) {
-        timerBar.classList.add("warning");
-      }
-
-      if (timeLeft <= 0) {
-        clearInterval(quizTimerInterval);
-        quizArea.classList.add("wrong-flash");
-        if (currentQuestion) recordWrongAnswer(currentQuestion.subject);
-        gameOver("タイムアップ！時間切れです");
-      }
-    }, intervalMs);
-  }
-
-  function showExplanationAndNext() {
-    clearAllTimers();
-    isShowingExplanation = true;
-    let remainingSeconds = 5;
-
-    timerBar.style.width = "100%";
-    choicesContainer.classList.add("hidden");
-    explanationBox.classList.remove("hidden", "gameover-exp");
-    expTitle.textContent = "⭕ 正解！ポイント解説";
-    explanationText.textContent = currentQuestion.explanation || "正解です！この調子で走り続けよう！";
-    expTimerDisplay.textContent = `次の問題まで ${remainingSeconds}秒`;
-
-    expCountdownTimer = setInterval(() => {
-      if (!isPlaying || isGameOver) {
-        clearAllTimers();
-        return;
-      }
-      remainingSeconds--;
-      if (remainingSeconds > 0) {
-        expTimerDisplay.textContent = `次の問題まで ${remainingSeconds}秒`;
-      } else {
-        loadNextQuestion();
-      }
-    }, 1000);
-  }
-
-  function showGameOverExplanation(cooldownSec) {
-    choicesContainer.classList.add("hidden");
-    explanationBox.classList.remove("hidden");
-    explanationBox.classList.add("gameover-exp");
-
-    if (currentQuestion) {
-      const correctChoice = currentQuestion.choices?.[currentQuestion.ans] ?? "";
-      const expBody = currentQuestion.explanation || "この問題のポイントを確認して、次の挑戦に活かしましょう！";
-      expTitle.textContent = `❌ 解説 [${currentQuestion.subject || "問題"}]（正解: ${correctChoice}）`;
-      explanationText.textContent = `${currentQuestion.q} ／ ${expBody}`;
-    } else {
-      expTitle.textContent = "❌ 復習ポイント";
-      explanationText.textContent = "制限時間・トゲ・赤弾の吸い込みを意識して再挑戦しましょう！";
-    }
-    expTimerDisplay.textContent = `再挑戦まで ${cooldownSec}秒`;
-  }
-
-  function startRetryCooldown(seconds) {
-    clearRetryCooldownTimer();
-    let remaining = seconds;
-    isRetryLocked = remaining > 0;
-
-    retryCooldownBadge.classList.remove("hidden");
-    if (remaining > 0) {
-      retryCooldownBadge.classList.remove("ready");
-      retryCooldownBadge.textContent = `解説確認中… 再挑戦まであと ${remaining}秒`;
-      expTimerDisplay.textContent = `再挑戦まで ${remaining}秒`;
-
-      retryCooldownTimer = setInterval(() => {
-        remaining--;
-        if (remaining > 0) {
-          retryCooldownBadge.textContent = `解説確認中… 再挑戦まであと ${remaining}秒`;
-          expTimerDisplay.textContent = `再挑戦まで ${remaining}秒`;
-        } else {
-          clearRetryCooldownTimer();
-          retryCooldownBadge.classList.add("ready");
-          retryCooldownBadge.textContent = "準備OK！タップ または Spaceキー でリトライ";
-          expTimerDisplay.textContent = "リトライ可能！";
-        }
-      }, 1000);
-    } else {
-      retryCooldownBadge.classList.add("ready");
-      retryCooldownBadge.textContent = "タップ または Spaceキー でリトライ";
-      expTimerDisplay.textContent = "リトライ可能！";
-    }
-  }
-
-  function handleAnswer(selectedIndex) {
-    if (!isPlaying || isGameOver || isShowingExplanation || !currentQuestion) return;
-
-    quizArea.classList.remove("correct-flash", "wrong-flash");
-    void quizArea.offsetWidth;
-
-    if (selectedIndex === currentQuestion.ans) {
-      correctCount++;
-      score += 50;
-      updateStatsLabel();
-      quizArea.classList.add("correct-flash");
-      showExplanationAndNext();
-    } else {
-      clearAllTimers();
-      recordWrongAnswer(currentQuestion.subject);
-      quizArea.classList.add("wrong-flash");
-      gameOver(`クイズ不正解！（正解は「${currentQuestion.choices[currentQuestion.ans]}」）`);
-    }
-  }
-
   function spawnParticles(x, y, color, count = 8) {
     for (let i = 0; i < count; i++) {
       particles.push({
@@ -1037,16 +371,13 @@ ${recentSample || "（まだありません）"}
   }
 
   function startGame() {
-    if (isRetryLocked) return;
-    clearAllTimers();
-    clearRetryCooldownTimer();
     if (animFrameId) cancelAnimationFrame(animFrameId);
 
     isPlaying = true;
     isGameOver = false;
     score = 0;
-    correctCount = 0;
     inhaleCombo = 0;
+    maxRunCombo = 0;
     gameSpeed = 5.2;
     frameCount = 0;
     inhaling = false;
@@ -1058,10 +389,7 @@ ${recentSample || "（まだありません）"}
     dino.dy = 0;
     dino.grounded = true;
 
-    updateStatsLabel();
     overlayMsg.classList.add("hidden");
-    retryCooldownBadge.classList.add("hidden");
-    loadNextQuestion();
     animFrameId = requestAnimationFrame(update);
   }
 
@@ -1070,28 +398,25 @@ ${recentSample || "（まだありません）"}
     isGameOver = true;
     isPlaying = false;
     inhaling = false;
-    clearAllTimers();
     if (animFrameId) {
       cancelAnimationFrame(animFrameId);
       animFrameId = null;
     }
 
     const finalScore = Math.floor(score);
-    saveDinoHighScoreIfNeeded(finalScore, correctCount);
+    saveMyScoreToFirebase(finalScore, maxRunCombo);
 
     overlayTitle.textContent = "GAME OVER";
     overlaySub.innerHTML =
       `${reason}<br>` +
-      `スコア: <b>${finalScore}</b> ／ 正解数: <b>${correctCount}問</b> ／ 最大コンボ: <b>${inhaleCombo}</b>`;
+      `スコア: <b>${finalScore}</b> ／ 最大コンボ: <b>${maxRunCombo}</b> ／ ハイスコア: <b>${highScore}</b><br><br>` +
+      `<b>[ 画面タップ または Spaceキー で即リトライ ]</b>`;
     overlayMsg.classList.remove("hidden");
-
-    showGameOverExplanation(RETRY_COOLDOWN_SECONDS);
-    startRetryCooldown(RETRY_COOLDOWN_SECONDS);
   }
 
   function jump() {
     if (!isPlaying || isGameOver) {
-      if (!isRetryLocked) startGame();
+      startGame();
       return;
     }
     if (dino.grounded) {
@@ -1197,7 +522,7 @@ ${recentSample || "（まだありません）"}
 
     ctx.fillStyle = "#f8fafc";
     ctx.font = "bold 13px 'Yu Gothic', sans-serif";
-    ctx.fillText(`SCORE: ${Math.floor(score)}  COMBO: ${inhaleCombo}`, canvas.width - 210, 22);
+    ctx.fillText(`SCORE: ${Math.floor(score)}  COMBO: ${inhaleCombo}  HI: ${highScore}`, canvas.width - 275, 22);
   }
 
   function update() {
@@ -1236,14 +561,13 @@ ${recentSample || "（まだありません）"}
       if (dist < b.r + 20) {
         if (inhaling) {
           inhaleCombo++;
+          if (inhaleCombo > maxRunCombo) maxRunCombo = inhaleCombo;
           score += 25 + inhaleCombo * 5;
-          updateStatsLabel();
           spawnParticles(b.x, b.y, "#fbbf24", 10);
           bullets.splice(i, 1);
           continue;
         } else {
           drawScene();
-          if (currentQuestion) recordWrongAnswer(currentQuestion.subject);
           gameOver("赤弾を吸い込めず被弾しました！（Space / ギュイーンボタンで吸収）");
           return;
         }
@@ -1259,7 +583,6 @@ ${recentSample || "（まだありません）"}
       const hitY = dino.y + dino.height > s.y - s.h + 4;
       if (hitX && hitY) {
         drawScene();
-        if (currentQuestion) recordWrongAnswer(currentQuestion.subject);
         gameOver("緑トゲに衝突しました！");
         return;
       }
@@ -1280,13 +603,6 @@ ${recentSample || "（まだありません）"}
     drawScene();
     animFrameId = requestAnimationFrame(update);
   }
-
-  choiceBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const idx = Number(btn.getAttribute("data-index"));
-      handleAnswer(idx);
-    });
-  });
 
   canvasContainer.addEventListener("pointerdown", () => {
     jump();
@@ -1316,9 +632,6 @@ ${recentSample || "（まだありません）"}
       } else {
         startInhale();
       }
-    } else if (["Digit1", "Digit2", "Digit3", "Digit4"].includes(e.code)) {
-      const idx = Number(e.code.replace("Digit", "")) - 1;
-      handleAnswer(idx);
     }
   });
 
