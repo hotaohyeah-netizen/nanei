@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ギュイーン弾丸吸い込み × Dino（クールダウンなし・ハイスコア表示版）</title>
+<title>ギュイーン弾丸吸い込み × Dino（幕消去修正版）</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -126,6 +126,10 @@
     justify-content: center;
     text-align: center;
     padding: 14px 18px;
+    z-index: 10;
+  }
+  #overlay-msg.hidden {
+    display: none !important;
   }
   #overlay-msg h2 {
     margin: 0 0 6px 0;
@@ -168,7 +172,7 @@
 <body>
 
 <header>
-  <h1>ギュイーン弾丸吸い込み × Dino（ハイスコア表示版）</h1>
+  <h1>ギュイーン弾丸吸い込み × Dino（幕消去修正版）</h1>
 </header>
 
 <div class="card">
@@ -196,7 +200,7 @@
   </div>
 
   <div class="action-row">
-    <button type="button" class="action-btn" id="btn-jump-ui">単一ジャンプ（↑ / W / タップ）</button>
+    <button type="button" class="action-btn" id="btn-jump-ui">単一ジャンプ / スタート（↑ / W / タップ）</button>
     <button type="button" class="action-btn inhale-btn" id="btn-inhale-ui">ギュイーン！吸い込み（Space / 押下）</button>
   </div>
 </div>
@@ -357,6 +361,16 @@
   let spikes = [];
   let particles = [];
 
+  function setOverlayVisible(visible) {
+    if (visible) {
+      overlayMsg.classList.remove("hidden");
+      overlayMsg.style.display = "flex";
+    } else {
+      overlayMsg.classList.add("hidden");
+      overlayMsg.style.display = "none";
+    }
+  }
+
   function spawnParticles(x, y, color, count = 8) {
     for (let i = 0; i < count; i++) {
       particles.push({
@@ -389,7 +403,7 @@
     dino.dy = 0;
     dino.grounded = true;
 
-    overlayMsg.classList.add("hidden");
+    setOverlayVisible(false);
     animFrameId = requestAnimationFrame(update);
   }
 
@@ -411,7 +425,7 @@
       `${reason}<br>` +
       `スコア: <b>${finalScore}</b> ／ 最大コンボ: <b>${maxRunCombo}</b> ／ ハイスコア: <b>${highScore}</b><br><br>` +
       `<b>[ 画面タップ または Spaceキー で即リトライ ]</b>`;
-    overlayMsg.classList.remove("hidden");
+    setOverlayVisible(true);
   }
 
   function jump() {

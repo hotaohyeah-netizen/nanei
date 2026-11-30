@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ナンザン人狼（GM配分・全員合意進行・CO機能付き）</title>
+<title>ナンザン人狼（昼のなんざん密談対応版）</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -19,15 +19,23 @@
     gap: 12px;
   }
   .card {
-    width: min(940px, 100%);
+    width: min(1040px, 100%);
     background: #121a2b;
     border: 1px solid #2b3a55;
     border-radius: 14px;
     padding: 16px;
     box-shadow: 0 0 24px rgba(0, 0, 0, 0.5);
   }
+  .top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
   h1 {
-    margin: 0 0 10px;
+    margin: 0;
     font-size: 20px;
     color: #fbbf24;
   }
@@ -42,20 +50,20 @@
     color: #f8fafc;
     border: 1px solid #475569;
     border-radius: 8px;
-    padding: 7px 10px;
-    font-size: 13px;
+    padding: 6px 9px;
+    font-size: 12.5px;
     font-family: "Yu Gothic", sans-serif;
   }
   input.room { width: 115px; text-transform: uppercase; }
-  input.name { width: 145px; }
-  input.num-role { width: 62px; }
+  input.name { width: 140px; }
+  input.num-role { width: 54px; }
   button {
     background: #eab308;
     color: #090d16;
     border: none;
     border-radius: 8px;
-    padding: 8px 13px;
-    font-size: 12.5px;
+    padding: 8px 12px;
+    font-size: 12px;
     font-weight: bold;
     cursor: pointer;
     font-family: "Yu Gothic", sans-serif;
@@ -73,6 +81,12 @@
     color: #f0f9ff;
   }
   button.co-btn:hover:not(:disabled) { background: #0ea5e9; }
+  button.manual-btn {
+    background: #0f766e;
+    color: #f0fdfa;
+    border: 1px solid #2dd4bf;
+  }
+  button.manual-btn:hover { background: #0d9488; }
 
   .banner {
     display: flex;
@@ -118,7 +132,7 @@
     border-radius: 10px;
     padding: 10px 14px;
     margin-bottom: 12px;
-    font-size: 12.5px;
+    font-size: 12px;
   }
   .gm-title {
     font-weight: bold;
@@ -126,15 +140,21 @@
     margin-bottom: 6px;
   }
   .role-counts-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 8px;
     align-items: center;
+    margin-bottom: 8px;
   }
   .role-counts-grid label {
-    display: inline-flex;
+    display: flex;
+    justify-content: space-between;
     align-items: center;
     gap: 4px;
+    background: rgba(9, 13, 22, 0.75);
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid #2b3a55;
     color: #e2e8f0;
   }
 
@@ -150,10 +170,10 @@
 
   .grid-2 {
     display: grid;
-    grid-template-columns: 1fr 1.3fr;
+    grid-template-columns: 1fr 1.35fr;
     gap: 12px;
   }
-  @media (max-width: 740px) {
+  @media (max-width: 780px) {
     .grid-2 { grid-template-columns: 1fr; }
   }
 
@@ -167,6 +187,8 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
+    max-height: 330px;
+    overflow-y: auto;
   }
   .player-card {
     display: flex;
@@ -175,8 +197,8 @@
     background: #090d16;
     border: 1px solid #2b3a55;
     border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 12.5px;
+    padding: 7px 10px;
+    font-size: 12px;
     gap: 6px;
   }
   .player-card.dead {
@@ -189,18 +211,29 @@
   .tag-gm {
     background: #0369a1;
     color: #e0f2fe;
-    font-size: 10.5px;
-    padding: 2px 6px;
-    border-radius: 6px;
+    font-size: 10px;
+    padding: 2px 5px;
+    border-radius: 5px;
     text-decoration: none;
+    margin-left: 4px;
   }
   .tag-co {
     background: #1e3a8a;
     color: #bfdbfe;
-    font-size: 10.5px;
-    padding: 2px 6px;
-    border-radius: 6px;
+    font-size: 10px;
+    padding: 2px 5px;
+    border-radius: 5px;
     text-decoration: none;
+    margin-left: 4px;
+  }
+  .tag-status {
+    background: #78350f;
+    color: #fef3c7;
+    font-size: 10px;
+    padding: 2px 5px;
+    border-radius: 5px;
+    text-decoration: none;
+    margin-left: 4px;
   }
   .tag-dead {
     background: #7f1d1d;
@@ -216,9 +249,9 @@
     border: 1px solid #2b3a55;
     border-radius: 10px;
     padding: 10px;
-    height: 210px;
+    height: 215px;
     overflow-y: auto;
-    font-size: 13px;
+    font-size: 12.5px;
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -228,6 +261,20 @@
   .msg-co { color: #67e8f9; font-weight: bold; }
   .msg-wolf { color: #fca5a5; }
   .msg-chat { color: #f8fafc; }
+
+  .wolf-whisper-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: #fca5a5;
+    background: rgba(127, 29, 29, 0.35);
+    border: 1px solid rgba(248, 113, 113, 0.5);
+    border-radius: 8px;
+    padding: 5px 9px;
+    cursor: pointer;
+    user-select: none;
+  }
 
   .action-box {
     margin-top: 12px;
@@ -243,17 +290,72 @@
   .consensus-note {
     font-size: 12px;
     color: #cbd5e1;
-    margin-top: 6px;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.hidden { display: none; }
+  .modal-box {
+    width: min(760px, 100%);
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #121a2b;
+    border: 2px solid #fbbf24;
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 0 32px rgba(251, 191, 36, 0.25);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #2b3a55;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .modal-header h2 {
+    margin: 0;
+    font-size: 18px;
+    color: #fbbf24;
+  }
+  .manual-section {
+    margin-bottom: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #e2e8f0;
+  }
+  .manual-section h3 {
+    margin: 0 0 6px;
+    font-size: 14.5px;
+    color: #7dd3fc;
+  }
+  .manual-section ul {
+    margin: 4px 0;
+    padding-left: 20px;
+  }
+  .manual-section li {
+    margin-bottom: 4px;
   }
 </style>
 </head>
 <body>
 
 <div class="card">
-  <h1>ナンザン人狼（GM役職設定・全員合意進行・CO機能付き）</h1>
+  <div class="top-header">
+    <h1>ナンザン人狼（昼のなんざん密談対応版）</h1>
+    <button id="openManualBtn" type="button" class="manual-btn">📖 説明書を開く</button>
+  </div>
   <div class="row">
     <input id="nameInput" class="name" type="text" maxlength="12" placeholder="プレイヤー名">
-    <input id="roomInput" class="room" type="text" maxlength="10" value="NANZAN" placeholder="ルームID">
+    <input id="roomInput" class="room" type="text" maxlength="10" value="NANZAN10" placeholder="ルームID">
     <label style="font-size:12px; color:#cbd5e1;">
       昼(秒): <input id="daySecInput" class="num-role" type="number" min="15" max="600" value="90">
     </label>
@@ -264,7 +366,7 @@
     <button id="leaveBtn" type="button" class="secondary" disabled>退出</button>
   </div>
   <div id="statusText" style="margin-top:8px; font-size:12px; color:#93c5fd;">
-    未接続：最初に入ったプレイヤーがGM（ゲームマスター）になります。3人以上で開始できます。
+    未接続：最初に入ったプレイヤーがGMになります。なんざん陣営は昼でも密談可能！
   </div>
 </div>
 
@@ -284,18 +386,26 @@
   </div>
 
   <div id="gmBox" class="gm-box">
-    <div class="gm-title" id="gmHeaderText">GM（ゲームマスター）役職人数設定</div>
+    <div class="gm-title" id="gmHeaderText">GM（ゲームマスター）役職人数設定（10人以上推奨プリセットあり）</div>
     <div class="role-counts-grid">
-      <label>なんざん: <input id="cntNanzan" class="num-role" type="number" min="1" max="10" value="1"></label>
-      <label>フランス兵(占): <input id="cntSeer" class="num-role" type="number" min="0" max="10" value="0"></label>
-      <label>フランス兵(騎): <input id="cntKnight" class="num-role" type="number" min="0" max="10" value="0"></label>
-      <label>平民(あまり): <input id="cntCommoner" class="num-role" type="number" min="0" max="20" value="1"></label>
-      <label>ナンエイ: <input id="cntNanei" class="num-role" type="number" min="0" max="10" value="1"></label>
-      <button id="saveRoleConfigBtn" type="button" class="secondary" disabled>配分を保存</button>
-      <span id="roleSumText" style="font-size:12px; color:#fde68a;">合計: 3人（現在 0人）</span>
+      <label>なんざん <input id="cnt_nanzan" class="num-role" type="number" min="1" max="10" value="2"></label>
+      <label>ギュイーン吸い込み兵 <input id="cnt_gyuin_wolf" class="num-role" type="number" min="0" max="6" value="1"></label>
+      <label>ブーイング扇動者 <input id="cnt_booing_wolf" class="num-role" type="number" min="0" max="6" value="1"></label>
+      <label>ワオキツネザル偵察 <input id="cnt_lemur_scout" class="num-role" type="number" min="0" max="6" value="1"></label>
+      <label>マダガスカル親衛隊 <input id="cnt_madagascar_guard" class="num-role" type="number" min="0" max="6" value="1"></label>
+      <label>王国参謀 <input id="cnt_royal_strategist" class="num-role" type="number" min="0" max="6" value="1"></label>
+      <label>密約の使者 <input id="cnt_pact_messenger" class="num-role" type="number" min="0" max="6" value="1"></label>
+      <label>フランス兵(占) <input id="cnt_french_seer" class="num-role" type="number" min="0" max="6" value="1"></label>
+      <label>フランス兵(騎) <input id="cnt_french_knight" class="num-role" type="number" min="0" max="6" value="1"></label>
+      <label>平民(あまり) <input id="cnt_commoner" class="num-role" type="number" min="0" max="20" value="1"></label>
+      <label>ナンエイ(第三) <input id="cnt_nanei" class="num-role" type="number" min="0" max="4" value="1"></label>
+      <label>王国亡命者(第三) <input id="cnt_exile" class="num-role" type="number" min="0" max="4" value="1"></label>
     </div>
-    <div class="consensus-note" id="consensusStatusText">
-      合意状況：ロビー待機中
+    <div class="row">
+      <button id="preset12Btn" type="button" class="secondary" disabled>12人戦プリセット適用</button>
+      <button id="saveRoleConfigBtn" type="button" class="secondary" disabled>配分を保存</button>
+      <span id="roleSumText" style="font-size:12px; color:#fde68a;">合計: 12人（現在 0人）</span>
+      <span class="consensus-note" id="consensusStatusText">｜ 合意状況：ロビー待機中</span>
     </div>
   </div>
 
@@ -305,7 +415,7 @@
 
   <div class="grid-2">
     <div>
-      <div class="panel-title">参加者一覧（GM・CO表示）</div>
+      <div class="panel-title">参加者一覧（GM・CO・状態表示）</div>
       <div id="playerList" class="player-list">
         <div class="player-card">ルームに入室してください</div>
       </div>
@@ -317,15 +427,26 @@
       <div class="row" style="margin-bottom:6px;">
         <select id="coSelect" disabled>
           <option value="なんざん">なんざん CO</option>
+          <option value="ギュイーン吸い込み兵">ギュイーン吸い込み兵 CO</option>
+          <option value="ブーイング扇動者">ブーイング扇動者 CO</option>
+          <option value="ワオキツネザル偵察兵">ワオキツネザル偵察兵 CO</option>
+          <option value="マダガスカル親衛隊">マダガスカル親衛隊 CO</option>
+          <option value="王国参謀">王国参謀 CO</option>
+          <option value="密約の使者">密約の使者 CO</option>
           <option value="フランス兵（占い師）">フランス兵（占い師） CO</option>
           <option value="フランス兵（騎士）">フランス兵（騎士） CO</option>
           <option value="平民（あまり）">平民（あまり） CO</option>
           <option value="ナンエイ">ナンエイ CO</option>
+          <option value="王国亡命者">王国亡命者 CO</option>
         </select>
         <button id="doCoBtn" type="button" class="co-btn" disabled>カミングアウト宣言</button>
+        <label class="wolf-whisper-toggle" title="なんざん陣営（生存中）は昼でも密談を送れます">
+          <input id="dayWolfWhisperChk" type="checkbox" disabled>
+          🐺 昼なんざん密談
+        </label>
       </div>
       <div class="row">
-        <input id="chatInput" type="text" maxlength="120" style="flex:1; min-width:160px;" placeholder="メッセージを入力（夜のなんざんはなんざん密談）" disabled>
+        <input id="chatInput" type="text" maxlength="120" style="flex:1; min-width:160px;" placeholder="メッセージを入力（なんざん陣営は昼でも密談可）" disabled>
         <button id="sendChatBtn" type="button" disabled>送信</button>
       </div>
     </div>
@@ -333,12 +454,70 @@
 
   <div class="action-box" id="actionBox">
     <span id="actionHint" style="font-size:13px; color:#cbd5e1;">
-      昼は処刑投票、夜は役職アクション（なんざん：襲撃／フランス兵（占い師）：占い／フランス兵（騎士）：護衛）を実行できます。
+      昼は処刑投票、夜は各役職アクションを実行できます。
     </span>
     <select id="targetSelect" disabled>
       <option value="">対象を選択...</option>
     </select>
     <button id="doActionBtn" type="button" disabled>投票・アクション決定</button>
+  </div>
+</div>
+
+<!-- サイト内説明書モーダル -->
+<div id="manualModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="manualTitle">📖 ナンザン人狼 ルール＆遊び方説明書</h2>
+      <button id="closeManualBtn" type="button" class="secondary">閉じる</button>
+    </div>
+
+    <div class="manual-section">
+      <h3>1. 基本の進め方（3人〜10人以上）</h3>
+      <ul>
+        <li>名前とルームIDを入れて<strong>「入室する」</strong>を押します。最初に入った人が<strong>GM（ゲームマスター）</strong>になります。</li>
+        <li><strong>3人戦</strong>は「なんざん1・ナンエイ1・平民1」が基本配分です。<strong>10人以上</strong>はGMが人数を調整するか「12人戦プリセット適用」を押して<strong>「ゲーム開始」</strong>します。</li>
+        <li><strong>昼</strong>はチャットとCOで推理し、処刑したい相手を選んで<strong>「投票・アクション決定」</strong>を押します。最多得票の1人が処刑されます（同票・無投票は処刑なし）。</li>
+        <li><strong>夜</strong>は各役職が能力を実行し、なんざんの襲撃対象が護衛されていなければ脱落します。</li>
+        <li>生存者全員が<strong>「次フェーズ合意」</strong>を押すか、タイマー切れ・GM強制進行で次のフェーズへ進みます。参加者全員の合意で<strong>「ロビー帰還」</strong>も可能です。</li>
+      </ul>
+    </div>
+
+    <div class="manual-section">
+      <h3>2. なんざん密談＆CO（カミングアウト）のルール</h3>
+      <ul>
+        <li><strong>昼のなんざん密談：</strong>生存中の「なんざん陣営（なんざん・ギュイーン吸い込み兵・ブーイング扇動者）」は、<strong>「🐺 昼なんざん密談」</strong>にチェックを入れて送信すると、昼でも仲間だけに密談を送れます。</li>
+        <li><strong>村陣営（フランス兵・マダガスカル・平民）は嘘のCOができません。</strong>自分の本当の役職以外のCOはブロックされます。</li>
+        <li><strong>なんざん陣営・第三陣営</strong>はブラフ（嘘）COが可能です。</li>
+      </ul>
+    </div>
+
+    <div class="manual-section">
+      <h3>3. 陣営と役職一覧</h3>
+      <ul>
+        <li><strong>【なんざん陣営】</strong>なんざん陣営の生存数が他の合計以上になると勝利。
+          <ul>
+            <li><strong>なんざん：</strong>夜に1人を襲撃。昼夜問わず密談可能。</li>
+            <li><strong>ギュイーン吸い込み兵：</strong>夜に1人を拘束し、次の昼の投票権を奪う。昼夜問わず密談可能。</li>
+            <li><strong>ブーイング扇動者：</strong>夜に1人にブーイングし、次の昼のCOを封じる。昼夜問わず密談可能。</li>
+          </ul>
+        </li>
+        <li><strong>【村陣営（嘘CO不可）】</strong>なんざん陣営を全滅させると勝利。
+          <ul>
+            <li><strong>フランス兵（占い師）／ワオキツネザル偵察兵：</strong>夜に1人が「なんざん陣営か」を調査。</li>
+            <li><strong>フランス兵（騎士）／マダガスカル親衛隊：</strong>夜に1人をなんざんの襲撃から護衛。</li>
+            <li><strong>王国参謀：</strong>夜に1人をマークし、次の昼にその人への投票を「2票分」として集計。</li>
+            <li><strong>密約の使者：</strong>1ゲーム1回だけ夜に1人が「村側（嘘CO不可役職）か」を調査。</li>
+            <li><strong>平民（あまり）：</strong>能力なし。議論・正規CO・投票で戦う。</li>
+          </ul>
+        </li>
+        <li><strong>【第三陣営】</strong>
+          <ul>
+            <li><strong>ナンエイ：</strong><strong>夜のなんざんの襲撃で殺された場合のみ</strong>即勝利（＋王国亡命者も勝利）。昼処刑では勝てません。</li>
+            <li><strong>王国亡命者：</strong>ナンエイが夜襲撃で勝利したときに一緒に勝利できます。</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
   </div>
 </div>
 
@@ -362,37 +541,132 @@
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
 
+  const manualModal = document.getElementById("manualModal");
+  document.getElementById("openManualBtn").addEventListener("click", () => {
+    manualModal.classList.remove("hidden");
+  });
+  document.getElementById("closeManualBtn").addEventListener("click", () => {
+    manualModal.classList.add("hidden");
+  });
+  manualModal.addEventListener("click", (e) => {
+    if (e.target === manualModal) manualModal.classList.add("hidden");
+  });
+
+  const ROLE_KEYS = [
+    "nanzan",
+    "gyuin_wolf",
+    "booing_wolf",
+    "lemur_scout",
+    "madagascar_guard",
+    "royal_strategist",
+    "pact_messenger",
+    "french_seer",
+    "french_knight",
+    "commoner",
+    "nanei",
+    "exile"
+  ];
+
   const ROLE_META = {
     nanzan: {
-      label: "なんざん（人狼陣営）",
+      label: "なんざん（なんざん陣営）",
       coName: "なんざん",
+      side: "wolf",
       isVillageSide: false,
-      desc: "夜に1人を襲撃できます。昼投票でも夜襲撃でも人を確実に減らし、なんざん優勢で勝利！"
+      desc: "夜に1人を襲撃できます。昼夜問わずなんざん陣営密談が可能！"
+    },
+    gyuin_wolf: {
+      label: "ギュイーン吸い込み兵（なんざん陣営）",
+      coName: "ギュイーン吸い込み兵",
+      side: "wolf",
+      isVillageSide: false,
+      desc: "夜に1人を「ギュイーン吸い込み」で拘束し、次の昼の投票権を奪います！昼夜問わず密談可能。"
+    },
+    booing_wolf: {
+      label: "ブーイング扇動者（なんざん陣営）",
+      coName: "ブーイング扇動者",
+      side: "wolf",
+      isVillageSide: false,
+      desc: "夜に1人にブーイングを浴びせ、次の昼のCOを封じます！昼夜問わず密談可能。"
+    },
+    lemur_scout: {
+      label: "ワオキツネザル偵察兵（マダガスカル・村陣営）",
+      coName: "ワオキツネザル偵察兵",
+      side: "village",
+      isVillageSide: true,
+      desc: "夜に1人を偵察し、「なんざん陣営」か「それ以外」かを見抜けます。（嘘CO不可）"
+    },
+    madagascar_guard: {
+      label: "マダガスカル親衛隊（マダガスカル・村陣営）",
+      coName: "マダガスカル親衛隊",
+      side: "village",
+      isVillageSide: true,
+      desc: "夜に1人を護衛し、なんざんの襲撃から守れます。（嘘CO不可）"
+    },
+    royal_strategist: {
+      label: "王国参謀（マダガスカル・村陣営）",
+      coName: "王国参謀",
+      side: "village",
+      isVillageSide: true,
+      desc: "夜に1人をマークし、次の昼にその人への投票を「2票分」として集計させます。（嘘CO不可）"
+    },
+    pact_messenger: {
+      label: "密約の使者（マダガスカル・村陣営）",
+      coName: "密約の使者",
+      side: "village",
+      isVillageSide: true,
+      desc: "1ゲームに1回だけ夜に1人の「村側（嘘CO不可役職）かどうか」を確認できます。（嘘CO不可）"
     },
     french_seer: {
-      label: "フランス兵（占い師）",
+      label: "フランス兵（占い師）（村陣営）",
       coName: "フランス兵（占い師）",
+      side: "village",
       isVillageSide: true,
-      desc: "夜に1人を占い、「なんざん」か「なんざんでないか」を知れます。（村陣営・COは自分の役職のみ可）"
+      desc: "夜に1人を占い、「なんざん陣営か」を知れます。（嘘CO不可）"
     },
     french_knight: {
-      label: "フランス兵（騎士）",
+      label: "フランス兵（騎士）（村陣営）",
       coName: "フランス兵（騎士）",
+      side: "village",
       isVillageSide: true,
-      desc: "夜に1人を護衛し、なんざんの襲撃から守れます。（村陣営・COは自分の役職のみ可）"
+      desc: "夜に1人を襲撃から護衛できます。（嘘CO不可）"
     },
     commoner: {
-      label: "平民（あまり）",
+      label: "平民（あまり）（村陣営）",
       coName: "平民（あまり）",
+      side: "village",
       isVillageSide: true,
-      desc: "能力はありません。昼の議論・CO・投票で戦います。（村陣営・COは自分の役職のみ可）"
+      desc: "能力はありません。議論・正規CO・投票で戦います。（嘘CO不可）"
     },
     nanei: {
       label: "ナンエイ（第三陣営）",
       coName: "ナンエイ",
+      side: "third",
       isVillageSide: false,
-      desc: "夜のなんざんの襲撃で殺されると即【ナンエイ単独勝利】！※昼の処刑投票では勝利になりません。"
+      desc: "夜のなんざんの襲撃で殺された場合のみ即【ナンエイ単独勝利】（＋王国亡命者も勝利）！昼処刑では勝てません。"
+    },
+    exile: {
+      label: "王国亡命者（第三陣営）",
+      coName: "王国亡命者",
+      side: "third",
+      isVillageSide: false,
+      desc: "ナンエイが夜襲撃で勝利したときに一緒に勝利できます。襲撃されても単独勝利はしません。"
     }
+  };
+
+  const DEFAULT_12_CONFIG = {
+    nanzan: 2,
+    gyuin_wolf: 1,
+    booing_wolf: 1,
+    lemur_scout: 1,
+    madagascar_guard: 1,
+    royal_strategist: 1,
+    pact_messenger: 1,
+    french_seer: 1,
+    french_knight: 1,
+    commoner: 1,
+    nanei: 1,
+    exile: 0
   };
 
   const clientId = "u_" + Math.random().toString(36).slice(2, 9);
@@ -416,7 +690,11 @@
     nextPhaseVotes: {},
     returnLobbyVotes: {},
     coMap: {},
-    roleConfig: { nanzan: 1, french_seer: 0, french_knight: 0, commoner: 1, nanei: 1 },
+    silencedIds: {},
+    blockedVoteIds: {},
+    boostedVoteTarget: "",
+    usedPactIds: {},
+    roleConfig: { ...DEFAULT_12_CONFIG },
     dayDurationSec: 90,
     nightDurationSec: 45,
     phaseEndsAt: 0
@@ -437,16 +715,17 @@
   const agreeNextBtn = document.getElementById("agreeNextBtn");
   const gmForceNextBtn = document.getElementById("gmForceNextBtn");
   const agreeLobbyBtn = document.getElementById("agreeLobbyBtn");
+  const preset12Btn = document.getElementById("preset12Btn");
   const saveRoleConfigBtn = document.getElementById("saveRoleConfigBtn");
 
-  const cntNanzan = document.getElementById("cntNanzan");
-  const cntSeer = document.getElementById("cntSeer");
-  const cntKnight = document.getElementById("cntKnight");
-  const cntCommoner = document.getElementById("cntCommoner");
-  const cntNanei = document.getElementById("cntNanei");
+  const cntInputs = {};
+  ROLE_KEYS.forEach((k) => {
+    cntInputs[k] = document.getElementById(`cnt_${k}`);
+  });
 
   const coSelect = document.getElementById("coSelect");
   const doCoBtn = document.getElementById("doCoBtn");
+  const dayWolfWhisperChk = document.getElementById("dayWolfWhisperChk");
   const chatInput = document.getElementById("chatInput");
   const sendChatBtn = document.getElementById("sendChatBtn");
   const targetSelect = document.getElementById("targetSelect");
@@ -471,21 +750,29 @@
   }
 
   function getRoleConfigFromInputs() {
-    return {
-      nanzan: Math.max(1, Math.min(10, Number(cntNanzan.value) || 1)),
-      french_seer: Math.max(0, Math.min(10, Number(cntSeer.value) || 0)),
-      french_knight: Math.max(0, Math.min(10, Number(cntKnight.value) || 0)),
-      commoner: Math.max(0, Math.min(20, Number(cntCommoner.value) || 0)),
-      nanei: Math.max(0, Math.min(10, Number(cntNanei.value) || 0))
-    };
+    const cfg = {};
+    ROLE_KEYS.forEach((k) => {
+      const minVal = k === "nanzan" ? 1 : 0;
+      cfg[k] = Math.max(minVal, Math.min(20, Number(cntInputs[k]?.value) || 0));
+    });
+    return cfg;
   }
 
-  async function addChatMsg(type, sender, text) {
+  function applyConfigToInputs(cfg) {
+    ROLE_KEYS.forEach((k) => {
+      if (cntInputs[k] && cfg[k] !== undefined) {
+        cntInputs[k].value = cfg[k];
+      }
+    });
+  }
+
+  async function addChatMsg(type, sender, text, extra = {}) {
     if (!roomId) return;
     await push(ref(db, `wolfRooms/${roomId}/chats`), {
       type,
       sender,
       text,
+      ...extra,
       at: Date.now()
     });
   }
@@ -494,7 +781,6 @@
     await addChatMsg("sys", "システム", text);
   }
 
-  // GMが抜けた場合、残りの最古参プレイヤーがGMを引き継ぐ
   async function ensureValidGm(currentPlayers, currentGmId) {
     if (!roomId) return;
     const entries = Object.entries(currentPlayers || {});
@@ -542,7 +828,7 @@
   }
 
   async function joinRoom() {
-    const r = (roomInput.value || "NANZAN").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    const r = (roomInput.value || "NANZAN10").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
     const n = (nameInput.value || "").trim() || "参加者";
     if (!r) return;
     await leaveRoom();
@@ -575,7 +861,11 @@
         nextPhaseVotes: {},
         returnLobbyVotes: {},
         coMap: {},
-        roleConfig: { nanzan: 1, french_seer: 0, french_knight: 0, commoner: 1, nanei: 1 },
+        silencedIds: {},
+        blockedVoteIds: {},
+        boostedVoteTarget: "",
+        usedPactIds: {},
+        roleConfig: { ...DEFAULT_12_CONFIG },
         dayDurationSec,
         nightDurationSec,
         phaseEndsAt: 0
@@ -604,17 +894,17 @@
         nextPhaseVotes: {},
         returnLobbyVotes: {},
         coMap: {},
-        roleConfig: { nanzan: 1, french_seer: 0, french_knight: 0, commoner: 1, nanei: 1 },
+        silencedIds: {},
+        blockedVoteIds: {},
+        boostedVoteTarget: "",
+        usedPactIds: {},
+        roleConfig: { ...DEFAULT_12_CONFIG },
         dayDurationSec: 90,
         nightDurationSec: 45,
         phaseEndsAt: 0
       };
       if (roomState.roleConfig && prevPhase === "lobby") {
-        cntNanzan.value = roomState.roleConfig.nanzan ?? 1;
-        cntSeer.value = roomState.roleConfig.french_seer ?? 0;
-        cntKnight.value = roomState.roleConfig.french_knight ?? 0;
-        cntCommoner.value = roomState.roleConfig.commoner ?? 1;
-        cntNanei.value = roomState.roleConfig.nanei ?? 1;
+        applyConfigToInputs(roomState.roleConfig);
       }
       ensureValidGm(playersMap, roomState.gmId);
       updateTimerDisplay();
@@ -634,14 +924,16 @@
     });
 
     chatUnsub = onValue(ref(db, `wolfRooms/${roomId}/chats`), (s) => {
-      const list = Object.values(s.val() || {}).slice(-70);
+      const list = Object.values(s.val() || {}).slice(-80);
       const box = document.getElementById("chatLog");
       box.innerHTML = list.map((m) => {
         if (m.type === "sys") return `<div class="msg-sys">【進行】${esc(m.text)}</div>`;
         if (m.type === "co") return `<div class="msg-co">📣 [CO] ${esc(m.sender)}: ${esc(m.text)}</div>`;
         if (m.type === "wolf") {
-          if (myRole !== "nanzan" && roomState.phase !== "ended") return "";
-          return `<div class="msg-wolf">🐺 [なんざん密談] ${esc(m.sender)}: ${esc(m.text)}</div>`;
+          const canSeeWolf = (ROLE_META[myRole]?.side === "wolf") || roomState.phase === "ended";
+          if (!canSeeWolf) return "";
+          const timeLabel = m.timeOfDay === "day" ? "昼・なんざん密談" : "夜・なんざん密談";
+          return `<div class="msg-wolf">🐺 [${timeLabel}] ${esc(m.sender)}: ${esc(m.text)}</div>`;
         }
         return `<div class="msg-chat"><b>${esc(m.sender)}:</b> ${esc(m.text)}</div>`;
       }).join("");
@@ -669,34 +961,56 @@
     agreeNextBtn.disabled = true;
     gmForceNextBtn.disabled = true;
     agreeLobbyBtn.disabled = true;
+    preset12Btn.disabled = true;
     saveRoleConfigBtn.disabled = true;
     doCoBtn.disabled = true;
     coSelect.disabled = true;
+    dayWolfWhisperChk.disabled = true;
+    dayWolfWhisperChk.checked = false;
     chatInput.disabled = true;
     sendChatBtn.disabled = true;
     targetSelect.disabled = true;
     doActionBtn.disabled = true;
   }
 
-  // GM設定を反映しつつ、3人時は「なんざん1・ナンエイ1・平民1」を基本にする
   function buildRolePool(playerCount, cfg) {
     if (playerCount === 3) {
       return ["nanzan", "nanei", "commoner"];
     }
     const pool = [];
-    for (let i = 0; i < (cfg.nanzan || 1); i++) pool.push("nanzan");
-    for (let i = 0; i < (cfg.french_seer || 0); i++) pool.push("french_seer");
-    for (let i = 0; i < (cfg.french_knight || 0); i++) pool.push("french_knight");
-    for (let i = 0; i < (cfg.nanei || 0); i++) pool.push("nanei");
-    for (let i = 0; i < (cfg.commoner || 0); i++) pool.push("commoner");
+    ROLE_KEYS.forEach((k) => {
+      const n = Number(cfg[k] || 0);
+      for (let i = 0; i < n; i++) pool.push(k);
+    });
+    if (!pool.includes("nanzan")) pool.push("nanzan");
 
     while (pool.length < playerCount) {
       pool.push("commoner");
     }
     while (pool.length > playerCount) {
-      const idx = pool.lastIndexOf("commoner");
-      if (idx >= 0) pool.splice(idx, 1);
-      else pool.pop();
+      const removeOrder = [
+        "commoner",
+        "exile",
+        "nanei",
+        "pact_messenger",
+        "royal_strategist",
+        "madagascar_guard",
+        "lemur_scout",
+        "french_knight",
+        "french_seer",
+        "booing_wolf",
+        "gyuin_wolf"
+      ];
+      let removed = false;
+      for (const rk of removeOrder) {
+        const idx = pool.lastIndexOf(rk);
+        if (idx >= 0) {
+          pool.splice(idx, 1);
+          removed = true;
+          break;
+        }
+      }
+      if (!removed) pool.pop();
     }
     return pool;
   }
@@ -711,14 +1025,19 @@
     return roles;
   }
 
-  async function saveRoleConfig() {
+  preset12Btn.addEventListener("click", async () => {
+    if (!roomId || roomState.gmId !== clientId) return;
+    applyConfigToInputs(DEFAULT_12_CONFIG);
+    await update(ref(db, `wolfRooms/${roomId}/state`), { roleConfig: { ...DEFAULT_12_CONFIG } });
+    await addSysMsg("GMが12人戦世界観プリセットを適用しました。");
+  });
+
+  saveRoleConfigBtn.addEventListener("click", async () => {
     if (!roomId || roomState.gmId !== clientId) return;
     const cfg = getRoleConfigFromInputs();
     await update(ref(db, `wolfRooms/${roomId}/state`), { roleConfig: cfg });
-    await addSysMsg(
-      `GMが役職人数を更新しました（なんざん:${cfg.nanzan} / フランス兵占:${cfg.french_seer} / フランス兵騎:${cfg.french_knight} / 平民:${cfg.commoner} / ナンエイ:${cfg.nanei}）。`
-    );
-  }
+    await addSysMsg("GMが役職人数配分を更新しました。");
+  });
 
   async function startGame() {
     const ids = Object.keys(playersMap);
@@ -745,6 +1064,10 @@
       nextPhaseVotes: {},
       returnLobbyVotes: {},
       coMap: {},
+      silencedIds: {},
+      blockedVoteIds: {},
+      boostedVoteTarget: "",
+      usedPactIds: {},
       roleConfig: cfg,
       dayDurationSec,
       nightDurationSec,
@@ -753,12 +1076,15 @@
     await addSysMsg(`ゲーム開始！1日目の昼（${dayDurationSec}秒）になりました。CO・議論・投票を行ってください。`);
   }
 
-  // ナンエイは夜の襲撃で殺された場合のみ勝利
-  // 3人戦（なんざん1・ナンエイ1・平民1）で開始直後に即人狼勝利にならないよう生存カウントを調整
   function evaluateWinCondition(currentPlayers, currentRoles, killedByNightIds = []) {
     for (const kid of killedByNightIds) {
       if (currentRoles[kid] === "nanei") {
-        return `ナンエイ陣営の勝利！（${playersMap[kid]?.name || "ナンエイ"} が夜の襲撃を受けて目的達成！）`;
+        const hasExile = Object.entries(currentPlayers || {}).some(
+          ([pid, p]) => p.alive !== false && currentRoles[pid] === "exile"
+        );
+        return hasExile
+          ? `ナンエイ＆王国亡命者の勝利！（${playersMap[kid]?.name || "ナンエイ"} が夜の襲撃を受けて目的達成！）`
+          : `ナンエイ陣営の勝利！（${playersMap[kid]?.name || "ナンエイ"} が夜の襲撃を受けて目的達成！）`;
       }
     }
 
@@ -766,14 +1092,14 @@
       .filter(([, p]) => p.alive !== false)
       .map(([id]) => id);
 
-    const aliveNanzan = aliveIds.filter((id) => currentRoles[id] === "nanzan").length;
-    const aliveNonNanzan = aliveIds.filter((id) => currentRoles[id] !== "nanzan").length;
+    const aliveWolfSide = aliveIds.filter((id) => ROLE_META[currentRoles[id]]?.side === "wolf").length;
+    const aliveOtherSide = aliveIds.filter((id) => ROLE_META[currentRoles[id]]?.side !== "wolf").length;
 
-    if (aliveNanzan <= 0) {
-      return "村（フランス兵・平民）陣営の勝利！（なんざんを排除しました）";
+    if (aliveWolfSide <= 0) {
+      return "村（フランス兵・マダガスカル・平民）陣営の勝利！";
     }
-    if (aliveNanzan >= aliveNonNanzan) {
-      return "なんざん陣営の勝利！（なんざん勢力が村側と同数以上になりました）";
+    if (aliveWolfSide >= aliveOtherSide) {
+      return "なんざん陣営の勝利！（なんざん陣営勢力が優位になりました）";
     }
     return "";
   }
@@ -798,16 +1124,21 @@
           .map(([id]) => id);
 
         const votes = roomState.votes || {};
+        const blockedVoteIds = roomState.blockedVoteIds || {};
+        const boostedTarget = roomState.boostedVoteTarget || "";
+
         const tally = {};
         aliveIds.forEach((id) => { tally[id] = 0; });
         Object.entries(votes).forEach(([voterId, tid]) => {
+          if (blockedVoteIds[voterId]) return;
           if (playersMap[voterId]?.alive !== false && tid && playersMap[tid]?.alive !== false) {
-            tally[tid] = (tally[tid] || 0) + 1;
+            const weight = (tid === boostedTarget) ? 2 : 1;
+            tally[tid] = (tally[tid] || 0) + weight;
           }
         });
 
         let executedId = "";
-        let maxVotes = -1;
+        let maxVotes = 0;
         let topCandidates = [];
         for (const [tid, count] of Object.entries(tally)) {
           if (count > maxVotes) {
@@ -818,17 +1149,18 @@
           }
         }
 
-        if (topCandidates.length > 0 && maxVotes > 0) {
-          executedId = topCandidates[Math.floor(Math.random() * topCandidates.length)];
-        } else if (aliveIds.length > 0) {
-          // 誰も投票していなくても会議処刑で進行できるよう最先頭生存者を処刑対象にする
-          executedId = aliveIds[0];
+        if (topCandidates.length === 1 && maxVotes > 0) {
+          executedId = topCandidates[0];
         }
 
         if (executedId && playersMap[executedId]) {
           await update(ref(db, `wolfRooms/${roomId}/players/${executedId}`), { alive: false });
           playersMap[executedId].alive = false;
           await addSysMsg(`会議の投票により、${playersMap[executedId].name} さんが処刑されました。`);
+        } else if (topCandidates.length > 1) {
+          await addSysMsg("投票が同数だったため、本日の処刑はありませんでした。");
+        } else {
+          await addSysMsg("投票が行われなかったため、本日の処刑はありませんでした。");
         }
 
         const winText = evaluateWinCondition(playersMap, roles, []);
@@ -849,39 +1181,55 @@
           votes: {},
           nightActions: {},
           nextPhaseVotes: {},
+          silencedIds: {},
+          blockedVoteIds: {},
+          boostedVoteTarget: "",
           phaseEndsAt: nextEndsAt
         });
-        await addSysMsg(`${roomState.day}日目の夜（${nightSec}秒）になりました。なんざんは襲撃対象を選んでください。`);
+        await addSysMsg(`${roomState.day}日目の夜（${nightSec}秒）になりました。各役職は行動してください。`);
       } else if (roomState.phase === "night") {
         if (isAutoTimeout) {
           await addSysMsg("夜の制限時間が終了しました。夜が明けます。");
         }
         const acts = roomState.nightActions || {};
-        const guardTarget = acts.guard || "";
-        let attackTarget = acts.attack || "";
+        const guardSet = new Set([acts.guard || "", acts.royalGuard || ""].filter(Boolean));
+        const attackTarget = acts.attack || "";
+        const gyuinTarget = acts.gyuin || "";
+        const booingTarget = acts.booing || "";
+        const boostTarget = acts.boost || "";
         const killedIds = [];
 
-        const aliveTargets = Object.entries(playersMap)
-          .filter(([pid, p]) => p.alive !== false && roles[pid] !== "nanzan")
-          .map(([pid]) => pid);
+        const nextBlockedVoteIds = {};
+        if (gyuinTarget && playersMap[gyuinTarget]?.alive !== false) {
+          nextBlockedVoteIds[gyuinTarget] = true;
+        }
 
-        if (!attackTarget || playersMap[attackTarget]?.alive === false) {
-          if (aliveTargets.length > 0) {
-            attackTarget = aliveTargets[0];
-          }
+        const nextSilencedIds = {};
+        if (booingTarget && playersMap[booingTarget]?.alive !== false) {
+          nextSilencedIds[booingTarget] = true;
         }
 
         if (attackTarget && playersMap[attackTarget] && playersMap[attackTarget].alive !== false) {
-          if (attackTarget === guardTarget) {
-            await addSysMsg(`夜が明けました。${playersMap[attackTarget].name} さんはフランス兵（騎士）の護衛で生き残りました！`);
+          if (guardSet.has(attackTarget)) {
+            await addSysMsg(`夜が明けました。${playersMap[attackTarget].name} さんは護衛によって生き残りました！`);
           } else {
             await update(ref(db, `wolfRooms/${roomId}/players/${attackTarget}`), { alive: false });
             playersMap[attackTarget].alive = false;
             killedIds.push(attackTarget);
-            await addSysMsg(`夜が明けました。${playersMap[attackTarget].name} さんがなんざんに襲撃されました…`);
+            await addSysMsg(`夜が明けました。${playersMap[attackTarget].name} さんが襲撃されました…`);
           }
         } else {
-          await addSysMsg("夜が明けました。昨夜は襲撃対象がありませんでした。");
+          await addSysMsg("夜が明けました。昨夜は誰も襲撃されませんでした。");
+        }
+
+        if (gyuinTarget && playersMap[gyuinTarget]?.alive !== false) {
+          await addSysMsg(`「ギュイーン！」の吸い込みにより、${playersMap[gyuinTarget].name} さんの本日の投票権が奪われました。`);
+        }
+        if (booingTarget && playersMap[booingTarget]?.alive !== false) {
+          await addSysMsg(`ブーイングの嵐により、${playersMap[booingTarget].name} さんの本日のCOが封じられました。`);
+        }
+        if (boostTarget && playersMap[boostTarget]?.alive !== false) {
+          await addSysMsg(`王国参謀の采配により、${playersMap[boostTarget].name} さんへの投票が2票分として扱われます。`);
         }
 
         const winText = evaluateWinCondition(playersMap, roles, killedIds);
@@ -904,6 +1252,9 @@
           votes: {},
           nightActions: {},
           nextPhaseVotes: {},
+          silencedIds: nextSilencedIds,
+          blockedVoteIds: nextBlockedVoteIds,
+          boostedVoteTarget: boostTarget || "",
           phaseEndsAt: nextEndsAt
         });
         await addSysMsg(`${nextDay}日目の昼（${daySec}秒）になりました。CO・議論・投票を行ってください。`);
@@ -936,6 +1287,10 @@
       nextPhaseVotes: {},
       returnLobbyVotes: {},
       coMap: {},
+      silencedIds: {},
+      blockedVoteIds: {},
+      boostedVoteTarget: "",
+      usedPactIds: {},
       roleConfig: cfg,
       dayDurationSec,
       nightDurationSec,
@@ -944,7 +1299,6 @@
     await addSysMsg("全員の合意によりロビーに戻りました。");
   }
 
-  // 全員の一致で次フェーズ／ロビーへ戻す
   async function checkConsensusAutoTransition() {
     if (!roomId || isAdvancing) return;
     const phase = roomState.phase || "lobby";
@@ -989,16 +1343,17 @@
     await checkConsensusAutoTransition();
   });
 
-  saveRoleConfigBtn.addEventListener("click", saveRoleConfig);
-
-  // CO機能：村陣営（フランス兵・平民）は自分の本当の役職以外のCOを禁止
   doCoBtn.addEventListener("click", async () => {
-    if (!roomId || roomState.phase === "lobby") return;
+    if (!roomId || roomState.phase === "lobby" || !myAlive) return;
+    if (roomState.silencedIds && roomState.silencedIds[clientId]) {
+      alert("ブーイングを受けてCOが封じられています！");
+      return;
+    }
     const chosenCo = coSelect.value;
     const myMeta = ROLE_META[myRole] || ROLE_META.commoner;
 
     if (myMeta.isVillageSide && chosenCo !== myMeta.coName) {
-      alert(`村陣営（フランス兵・平民）は嘘のCOはできません。自分の役職「${myMeta.coName}」のみCOできます。`);
+      alert(`村陣営（フランス兵・マダガスカル・平民）は嘘のCOはできません。自分の役職「${myMeta.coName}」のみCOできます。`);
       return;
     }
 
@@ -1017,7 +1372,7 @@
     const meta = ROLE_META[myRole] || ROLE_META.commoner;
     const roleBox = document.getElementById("myRoleBox");
     if (roomState.phase === "lobby") {
-      roleBox.innerHTML = `あなたの役職：<strong>未割り当て</strong>（${isGm ? "あなたがGMです。人数を設定して開始してください" : "GMの開始を待っています"}）`;
+      roleBox.innerHTML = `あなたの役職：<strong>未割り当て</strong>（${isGm ? "あなたがGMです。10人以上の大人数配分も設定できます" : "GMの開始を待っています"}）`;
     } else {
       roleBox.innerHTML =
         `あなたの役職：<strong>${meta.label}</strong> ／ 状態：<strong>${myAlive ? "生存" : "死亡"}</strong>${isGm ? " ／ <strong>GM権限あり</strong>" : ""}<br>` +
@@ -1029,18 +1384,17 @@
       `GM（ゲームマスター）: ${gmName}${isGm ? "（あなた）" : ""} ／ 役職人数設定`;
 
     const cfg = getRoleConfigFromInputs();
-    const sumCfg = cfg.nanzan + cfg.french_seer + cfg.french_knight + cfg.commoner + cfg.nanei;
+    const sumCfg = Object.values(cfg).reduce((a, b) => a + Number(b || 0), 0);
     document.getElementById("roleSumText").textContent =
       entries.length === 3
         ? `3人戦配分: なんざん1・ナンエイ1・平民1（現在 ${entries.length}人）`
         : `設定合計: ${sumCfg}人（現在 ${entries.length}人）`;
 
     const canEditGm = roomState.phase === "lobby" && isGm;
-    cntNanzan.disabled = !canEditGm;
-    cntSeer.disabled = !canEditGm;
-    cntKnight.disabled = !canEditGm;
-    cntCommoner.disabled = !canEditGm;
-    cntNanei.disabled = !canEditGm;
+    ROLE_KEYS.forEach((k) => {
+      if (cntInputs[k]) cntInputs[k].disabled = !canEditGm;
+    });
+    preset12Btn.disabled = !canEditGm;
     saveRoleConfigBtn.disabled = !canEditGm;
     startGameBtn.disabled = !(roomState.phase === "lobby" && isGm && entries.length >= 3);
 
@@ -1059,7 +1413,7 @@
     agreeLobbyBtn.textContent = `ロビー帰還合意（${lobbyAgreedCount}/${entries.length}）`;
 
     document.getElementById("consensusStatusText").textContent =
-      `次フェーズ合意: ${nextAgreedCount}/${aliveIds.length}人 ／ ロビー帰還合意: ${lobbyAgreedCount}/${entries.length}人`;
+      `｜ 次フェーズ合意: ${nextAgreedCount}/${aliveIds.length}人 ／ ロビー帰還合意: ${lobbyAgreedCount}/${entries.length}人`;
 
     const badge = document.getElementById("phaseBadge");
     const phase = roomState.phase || "lobby";
@@ -1072,25 +1426,39 @@
       phase === "ended" ? (roomState.winner || "決着") : `${roomState.day || 0}日目`;
 
     const coMap = roomState.coMap || {};
+    const blockedVoteIds = roomState.blockedVoteIds || {};
+    const silencedIds = roomState.silencedIds || {};
+    const boostedTarget = roomState.boostedVoteTarget || "";
+
     const listEl = document.getElementById("playerList");
     listEl.innerHTML = entries.map(([pid, p]) => {
       const alive = p.alive !== false;
       const isRowGm = pid === roomState.gmId;
-      const coLabel = coMap[pid] ? `<span class="tag-co">CO:${esc(coMap[pid])}</span>` : "";
       const gmLabel = isRowGm ? `<span class="tag-gm">GM</span>` : "";
+      const coLabel = coMap[pid] ? `<span class="tag-co">CO:${esc(coMap[pid])}</span>` : "";
+      const statusTags = [
+        blockedVoteIds[pid] ? `<span class="tag-status">吸い込み拘束</span>` : "",
+        silencedIds[pid] ? `<span class="tag-status">ブーイング中</span>` : "",
+        pid === boostedTarget ? `<span class="tag-status">2票マーク</span>` : ""
+      ].join("");
       const roleSuffix = phase === "ended" && rolesMap[pid]
         ? ` [${ROLE_META[rolesMap[pid]]?.label || rolesMap[pid]}]`
         : "";
       return `
         <div class="player-card ${alive ? "" : "dead"} ${pid === clientId ? "me" : ""}">
-          <span>${esc(p.name)} ${pid === clientId ? "(あなた)" : ""}${gmLabel}${coLabel}${esc(roleSuffix)}</span>
+          <span>${esc(p.name)} ${pid === clientId ? "(あなた)" : ""}${gmLabel}${coLabel}${statusTags}${esc(roleSuffix)}</span>
           <span>${alive ? "生存" : `<span class="tag-dead">死亡</span>`}</span>
         </div>
       `;
     }).join("") || `<div class="player-card">参加者なし</div>`;
 
-    coSelect.disabled = !(phase !== "lobby");
-    doCoBtn.disabled = !(phase !== "lobby");
+    const canCo = phase !== "lobby" && myAlive && !silencedIds[clientId];
+    coSelect.disabled = !canCo;
+    doCoBtn.disabled = !canCo;
+
+    const canDayWolfWhisper = phase === "day" && myAlive && ROLE_META[myRole]?.side === "wolf";
+    dayWolfWhisperChk.disabled = !canDayWolfWhisper;
+    if (!canDayWolfWhisper) dayWolfWhisperChk.checked = false;
 
     const aliveTargets = entries.filter(([pid, p]) => p.alive !== false && pid !== clientId);
     targetSelect.innerHTML = `<option value="">対象を選択...</option>` +
@@ -1100,20 +1468,40 @@
     let hint = "現在のフェーズで実行できるアクションはありません。";
 
     if (phase === "day" && myAlive) {
-      canAct = true;
-      hint = "【昼の投票】処刑したいプレイヤーを選んで決定してください：";
+      if (blockedVoteIds[clientId]) {
+        hint = "【投票不可】ギュイーン吸い込みにより本日の投票が封じられています。";
+      } else {
+        canAct = true;
+        hint = "【昼の投票】処刑したいプレイヤーを選んで決定してください：";
+      }
     } else if (phase === "night" && myAlive) {
       if (myRole === "nanzan") {
         canAct = true;
-        hint = "【なんざん（夜）】襲撃する相手を選んでください：";
-      } else if (myRole === "french_seer") {
+        hint = "【なんざん（夜）】襲撃する相手を選んで決定してください：";
+      } else if (myRole === "gyuin_wolf") {
         canAct = true;
-        hint = "【フランス兵・占い師（夜）】占う相手を選んでください：";
-      } else if (myRole === "french_knight") {
+        hint = "【ギュイーン吸い込み兵（夜）】次の昼の投票を封じる相手を選んでください：";
+      } else if (myRole === "booing_wolf") {
         canAct = true;
-        hint = "【フランス兵・騎士（夜）】なんざんの襲撃から護衛する相手を選んでください：";
+        hint = "【ブーイング扇動者（夜）】次の昼のCOを封じる相手を選んでください：";
+      } else if (myRole === "french_seer" || myRole === "lemur_scout") {
+        canAct = true;
+        hint = `【${meta.coName}（夜）】なんざん陣営かどうか調べる相手を選んでください：`;
+      } else if (myRole === "french_knight" || myRole === "madagascar_guard") {
+        canAct = true;
+        hint = `【${meta.coName}（夜）】襲撃から護衛する相手を選んでください：`;
+      } else if (myRole === "royal_strategist") {
+        canAct = true;
+        hint = "【王国参謀（夜）】次の昼に「2票分」として扱う対象を選んでください：";
+      } else if (myRole === "pact_messenger") {
+        if (roomState.usedPactIds && roomState.usedPactIds[clientId]) {
+          hint = "【密約の使者（夜）】このゲームの能力はすでに使用済みです。";
+        } else {
+          canAct = true;
+          hint = "【密約の使者（1回限定・夜）】村側（嘘CO不可役職）かどうか調べる相手を選んでください：";
+        }
       } else {
-        hint = "【平民・ナンエイ（夜）】夜が明けるのを待っています。";
+        hint = `【${meta.coName}（夜）】夜が明けるのを待っています。`;
       }
     }
 
@@ -1128,19 +1516,38 @@
     const targetName = playersMap[tid]?.name || "対象";
 
     if (roomState.phase === "day") {
+      if (roomState.blockedVoteIds && roomState.blockedVoteIds[clientId]) return;
       await set(ref(db, `wolfRooms/${roomId}/state/votes/${clientId}`), tid);
       await addSysMsg(`${myName} が ${targetName} さんに投票しました。`);
     } else if (roomState.phase === "night") {
       if (myRole === "nanzan") {
         await set(ref(db, `wolfRooms/${roomId}/state/nightActions/attack`), tid);
-        await addSysMsg("なんざんが夜の襲撃対象を決定しました。");
+        await addSysMsg("なんざん陣営が夜の襲撃対象を決定しました。");
+      } else if (myRole === "gyuin_wolf") {
+        await set(ref(db, `wolfRooms/${roomId}/state/nightActions/gyuin`), tid);
+        await addSysMsg("ギュイーン吸い込み兵が夜に行動しました。");
+      } else if (myRole === "booing_wolf") {
+        await set(ref(db, `wolfRooms/${roomId}/state/nightActions/booing`), tid);
+        await addSysMsg("ブーイング扇動者が夜に行動しました。");
       } else if (myRole === "french_knight") {
         await set(ref(db, `wolfRooms/${roomId}/state/nightActions/guard`), tid);
         await addSysMsg("フランス兵（騎士）が護衛対象を決定しました。");
-      } else if (myRole === "french_seer") {
-        const isNanzan = rolesMap[tid] === "nanzan";
-        alert(`占い結果：${targetName} さんは「${isNanzan ? "なんざん" : "なんざんでない"}」です！`);
-        await addSysMsg("フランス兵（占い師）が夜の占いを終えました。");
+      } else if (myRole === "madagascar_guard") {
+        await set(ref(db, `wolfRooms/${roomId}/state/nightActions/royalGuard`), tid);
+        await addSysMsg("マダガスカル親衛隊が護衛対象を決定しました。");
+      } else if (myRole === "royal_strategist") {
+        await set(ref(db, `wolfRooms/${roomId}/state/nightActions/boost`), tid);
+        await addSysMsg("王国参謀が次の昼の投票マークを決定しました。");
+      } else if (myRole === "french_seer" || myRole === "lemur_scout") {
+        const isWolfSide = ROLE_META[rolesMap[tid]]?.side === "wolf";
+        alert(`調査結果：${targetName} さんは「${isWolfSide ? "なんざん陣営" : "なんざん陣営ではない"}」です！`);
+        await addSysMsg(`${ROLE_META[myRole].coName} が夜の調査を終えました。`);
+      } else if (myRole === "pact_messenger") {
+        if (roomState.usedPactIds && roomState.usedPactIds[clientId]) return;
+        await set(ref(db, `wolfRooms/${roomId}/state/usedPactIds/${clientId}`), true);
+        const isVillage = Boolean(ROLE_META[rolesMap[tid]]?.isVillageSide);
+        alert(`密約調査（1回限定）：${targetName} さんは「${isVillage ? "村側（嘘CO不可）" : "村側ではない"}」です！`);
+        await addSysMsg("密約の使者が1回限定の調査を行いました。");
       }
     }
   });
@@ -1148,8 +1555,17 @@
   async function sendChat() {
     const text = chatInput.value.trim();
     if (!text || !roomId) return;
-    const isWolfChat = roomState.phase === "night" && myRole === "nanzan" && myAlive;
-    await addChatMsg(isWolfChat ? "wolf" : "chat", myName || "参加者", text);
+    const isWolfSideAlive = ROLE_META[myRole]?.side === "wolf" && myAlive;
+    const isNightWolf = roomState.phase === "night" && isWolfSideAlive;
+    const isDayWolfWhisper = roomState.phase === "day" && isWolfSideAlive && dayWolfWhisperChk.checked;
+
+    if (isNightWolf || isDayWolfWhisper) {
+      await addChatMsg("wolf", myName || "参加者", text, {
+        timeOfDay: roomState.phase === "day" ? "day" : "night"
+      });
+    } else {
+      await addChatMsg("chat", myName || "参加者", text);
+    }
     chatInput.value = "";
   }
 
