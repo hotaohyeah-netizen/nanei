@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ギュイーン弾丸吸い込み × Dino（幕消去修正版）</title>
+<title>ギュイーン弾丸吸い込み × Dino（ランキング＆クールタイム版）</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -18,15 +18,14 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     min-height: 100vh;
-    padding: 12px;
+    padding: 64px 12px 24px;
     touch-action: manipulation;
   }
 
   header {
     text-align: center;
-    background: rgba(0, 0, 0, 0.85);
+    background: rgba(0, 0, 0, 0.88);
     color: gold;
     padding: 12px 16px;
     border-bottom: 3px solid gold;
@@ -47,11 +46,10 @@
     border-radius: 15px;
     box-shadow: 0 0 18px rgba(255, 215, 0, 0.3);
     width: 100%;
-    max-width: 760px;
+    max-width: 780px;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    margin-top: 52px;
   }
 
   .score-panel {
@@ -99,10 +97,42 @@
   }
   .small-btn:hover { background: #ffe45c; }
 
+  /* ギュイーン クールタイムゲージ */
+  .cooldown-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+  }
+  .cooldown-track {
+    flex: 1;
+    height: 12px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid #475569;
+  }
+  .cooldown-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #f59e0b, #fde047);
+    transition: width 0.08s linear;
+  }
+  .cooldown-fill.cooling {
+    background: linear-gradient(90deg, #ef4444, #f97316);
+  }
+  .cooldown-fill.active {
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+  }
+
   #canvas-container {
     position: relative;
     width: 100%;
-    height: 250px;
+    height: 245px;
     background: linear-gradient(180deg, #0f1c33 0%, #1b2f4d 74%, #14532d 74%, #052e16 100%);
     border: 2px solid rgba(255, 215, 0, 0.45);
     border-radius: 12px;
@@ -119,7 +149,7 @@
   #overlay-msg {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.85);
+    background: rgba(0, 0, 0, 0.86);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -160,25 +190,67 @@
     cursor: pointer;
     font-family: "Yu Gothic", sans-serif;
   }
-  .action-btn:hover { background: #334155; }
+  .action-btn:hover:not(:disabled) { background: #334155; }
   .action-btn.inhale-btn {
     background: #b45309;
     border-color: #fbbf24;
     color: #fffbeb;
   }
-  .action-btn.inhale-btn:hover { background: #d97706; }
+  .action-btn.inhale-btn:hover:not(:disabled) { background: #d97706; }
+  .action-btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  /* ランキング表 */
+  .ranking-box {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 215, 0, 0.35);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .ranking-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .ranking-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: gold;
+  }
+  .ranking-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .ranking-table th, .ranking-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    text-align: left;
+  }
+  .ranking-table th {
+    color: #fde68a;
+    font-weight: bold;
+  }
+  .ranking-table tr.me-row {
+    background: rgba(250, 204, 21, 0.14);
+    color: #fef08a;
+    font-weight: bold;
+  }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>ギュイーン弾丸吸い込み × Dino（幕消去修正版）</h1>
+  <h1>ギュイーン弾丸吸い込み × Dino（ランキング＆クールタイム版）</h1>
 </header>
 
 <div class="card">
   <div class="score-panel">
     <div class="highscore-main" id="dino-highscore-text">
-      ハイスコア: 0（最大コンボ: 0）
+      自己ハイスコア: 0（最大コンボ: 0）
     </div>
     <div class="profile-row">
       <span>専用枠: <b id="player-id-label">-</b></span>
@@ -187,13 +259,20 @@
     </div>
   </div>
 
+  <div class="cooldown-bar-wrap">
+    <strong id="gyuin-status-label" style="min-width:165px; color:#fde047;">ギュイーン：準備完了</strong>
+    <div class="cooldown-track">
+      <div id="gyuin-cooldown-fill" class="cooldown-fill"></div>
+    </div>
+  </div>
+
   <div id="canvas-container">
-    <canvas id="gameCanvas" width="760" height="250"></canvas>
+    <canvas id="gameCanvas" width="760" height="245"></canvas>
     <div id="overlay-msg">
       <h2 id="overlay-title">GYUIN INHALE × DINO</h2>
       <p id="overlay-sub">
-        赤弾は「ギュイーン！」で吸い込んでコンボ＆スコアUP！<br>
-        緑トゲは単一ジャンプ（↑ / W / 画面タップ）で回避！<br><br>
+        赤弾は「ギュイーン！」（最大1.2秒持続／使用後クールタイム3.5秒）で吸収！<br>
+        クールタイム中は単一ジャンプ（↑ / W / 画面タップ）で回避しよう！<br><br>
         <b>[ 画面タップ または Spaceキー でスタート ]</b>
       </p>
     </div>
@@ -202,6 +281,26 @@
   <div class="action-row">
     <button type="button" class="action-btn" id="btn-jump-ui">単一ジャンプ / スタート（↑ / W / タップ）</button>
     <button type="button" class="action-btn inhale-btn" id="btn-inhale-ui">ギュイーン！吸い込み（Space / 押下）</button>
+  </div>
+
+  <div class="ranking-box">
+    <div class="ranking-header">
+      <span class="ranking-title">🏆 ギュイーン弾丸吸い込み ランキング（TOP 10）</span>
+      <button type="button" class="small-btn" id="btn-refresh-rank">順位更新</button>
+    </div>
+    <table class="ranking-table">
+      <thead>
+        <tr>
+          <th style="width:54px;">順位</th>
+          <th>プレイヤー名</th>
+          <th>ハイスコア</th>
+          <th>最大コンボ</th>
+        </tr>
+      </thead>
+      <tbody id="ranking-tbody">
+        <tr><td colspan="4">読み込み中...</td></tr>
+      </tbody>
+    </table>
   </div>
 </div>
 
@@ -242,18 +341,60 @@
 
   const playerIdLabel = document.getElementById("player-id-label");
   const playerNameInput = document.getElementById("player-name-input");
-  const btnSaveName = document.getElementById("btn-save-name");
   const dinoHighscoreText = document.getElementById("dino-highscore-text");
+  const rankingTbody = document.getElementById("ranking-tbody");
 
   playerIdLabel.textContent = playerId;
   playerNameInput.value = playerName;
 
-  function updateHighScoreDisplay() {
-    dinoHighscoreText.textContent =
-      `ハイスコア: ${highScore}（最大コンボ: ${bestCombo}）— ${playerName}`;
+  function esc(s) {
+    return String(s || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  async function loadMyScoreFromFirebase() {
+  function updateHighScoreDisplay() {
+    dinoHighscoreText.textContent =
+      `自己ハイスコア: ${highScore}（最大コンボ: ${bestCombo}）— ${playerName}`;
+  }
+
+  async function refreshRanking() {
+    try {
+      const snap = await get(ref(db, DB_SCORE_ROOT));
+      if (!snap.exists()) {
+        rankingTbody.innerHTML = `<tr><td colspan="4">まだ記録がありません。最初の1位になろう！</td></tr>`;
+        return;
+      }
+      const raw = snap.val() || {};
+      const list = Object.values(raw)
+        .filter((item) => item && typeof item.highScore === "number")
+        .sort((a, b) => {
+          if (b.highScore !== a.highScore) return b.highScore - a.highScore;
+          return (b.bestCombo || 0) - (a.bestCombo || 0);
+        })
+        .slice(0, 10);
+
+      if (list.length === 0) {
+        rankingTbody.innerHTML = `<tr><td colspan="4">まだ記録がありません。</td></tr>`;
+        return;
+      }
+
+      rankingTbody.innerHTML = list.map((row, idx) => {
+        const isMe = row.playerId === playerId;
+        const medal = idx === 0 ? "🥇 1位" : idx === 1 ? "🥈 2位" : idx === 2 ? "🥉 3位" : `${idx + 1}位`;
+        return `
+          <tr class="${isMe ? "me-row" : ""}">
+            <td>${medal}</td>
+            <td>${esc(row.name || "名無し")}${isMe ? " (あなた)" : ""}</td>
+            <td><b>${row.highScore}</b></td>
+            <td>${row.bestCombo || 0}コンボ</td>
+          </tr>
+        `;
+      }).join("");
+    } catch (_) {
+      rankingTbody.innerHTML = `<tr><td colspan="4">ランキング取得エラー</td></tr>`;
+    }
+  }
+
+  async function loadMyScoreAndRanking() {
     try {
       const snap = await get(myScoreRef);
       if (snap.exists()) {
@@ -273,10 +414,9 @@
           localStorage.setItem(STORAGE_COMBO_KEY, String(bestCombo));
         }
       }
-    } catch (e) {
-      console.warn("Firebaseスコア読み込みエラー:", e);
-    }
+    } catch (_) {}
     updateHighScoreDisplay();
+    await refreshRanking();
   }
 
   async function saveMyScoreToFirebase(finalScore, finalCombo) {
@@ -293,26 +433,7 @@
 
     try {
       await set(myScoreRef, {
-        gameType: "gyuin_dino_highscore_only",
-        playerId,
-        name: playerName,
-        highScore,
-        bestCombo,
-        updatedAt: Date.now()
-      });
-    } catch (e) {
-      console.warn("Firebaseスコア保存エラー:", e);
-    }
-  }
-
-  btnSaveName.addEventListener("pointerdown", async (e) => {
-    e.stopPropagation();
-    playerName = (playerNameInput.value || "").trim() || "ギュイーン勢";
-    localStorage.setItem(STORAGE_NAME_KEY, playerName);
-    updateHighScoreDisplay();
-    try {
-      await set(myScoreRef, {
-        gameType: "gyuin_dino_highscore_only",
+        gameType: "gyuin_dino_ranked_cooldown",
         playerId,
         name: playerName,
         highScore,
@@ -320,10 +441,33 @@
         updatedAt: Date.now()
       });
     } catch (_) {}
+    await refreshRanking();
+  }
+
+  document.getElementById("btn-save-name").addEventListener("pointerdown", async (e) => {
+    e.stopPropagation();
+    playerName = (playerNameInput.value || "").trim() || "ギュイーン勢";
+    localStorage.setItem(STORAGE_NAME_KEY, playerName);
+    updateHighScoreDisplay();
+    try {
+      await set(myScoreRef, {
+        gameType: "gyuin_dino_ranked_cooldown",
+        playerId,
+        name: playerName,
+        highScore,
+        bestCombo,
+        updatedAt: Date.now()
+      });
+    } catch (_) {}
+    await refreshRanking();
   });
 
-  updateHighScoreDisplay();
-  loadMyScoreFromFirebase();
+  document.getElementById("btn-refresh-rank").addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+    refreshRanking();
+  });
+
+  loadMyScoreAndRanking();
 
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
@@ -331,6 +475,13 @@
   const overlayMsg = document.getElementById("overlay-msg");
   const overlayTitle = document.getElementById("overlay-title");
   const overlaySub = document.getElementById("overlay-sub");
+  const gyuinStatusLabel = document.getElementById("gyuin-status-label");
+  const gyuinCooldownFill = document.getElementById("gyuin-cooldown-fill");
+  const btnInhaleUi = document.getElementById("btn-inhale-ui");
+
+  // ギュイーン持続＆クールタイム設定
+  const INHALE_MAX_MS = 1200;     // 1回の吸い込み最大持続時間 (1.2秒)
+  const INHALE_COOLDOWN_MS = 3500; // 使用後のクールタイム (3.5秒)
 
   let isPlaying = false;
   let isGameOver = false;
@@ -342,10 +493,13 @@
   let gameSpeed = 5.2;
   let maxGameSpeed = 14.5;
   let frameCount = 0;
+
   let inhaling = false;
+  let inhaleStartedAt = 0;
+  let cooldownEndsAt = 0;
   let shoutTimer = 0;
 
-  const GROUND_Y = 192;
+  const GROUND_Y = 188;
   const dino = {
     x: 68,
     y: GROUND_Y,
@@ -368,6 +522,36 @@
     } else {
       overlayMsg.classList.add("hidden");
       overlayMsg.style.display = "none";
+    }
+  }
+
+  function updateCooldownUI() {
+    const now = Date.now();
+    if (inhaling) {
+      const rem = Math.max(0, INHALE_MAX_MS - (now - inhaleStartedAt));
+      const pct = (rem / INHALE_MAX_MS) * 100;
+      gyuinStatusLabel.textContent = `ギュイーン発動中！（${(rem / 1000).toFixed(1)}s）`;
+      gyuinStatusLabel.style.color = "#7dd3fc";
+      gyuinCooldownFill.className = "cooldown-fill active";
+      gyuinCooldownFill.style.width = `${pct}%`;
+      btnInhaleUi.disabled = false;
+      btnInhaleUi.textContent = "ギュイーン！吸い込み中...";
+    } else if (now < cooldownEndsAt) {
+      const rem = cooldownEndsAt - now;
+      const pct = Math.max(0, Math.min(100, ((INHALE_COOLDOWN_MS - rem) / INHALE_COOLDOWN_MS) * 100));
+      gyuinStatusLabel.textContent = `クールタイム中：残り ${(rem / 1000).toFixed(1)}秒`;
+      gyuinStatusLabel.style.color = "#fca5a5";
+      gyuinCooldownFill.className = "cooldown-fill cooling";
+      gyuinCooldownFill.style.width = `${pct}%`;
+      btnInhaleUi.disabled = true;
+      btnInhaleUi.textContent = `クールタイム中（${(rem / 1000).toFixed(1)}s）`;
+    } else {
+      gyuinStatusLabel.textContent = "ギュイーン：準備完了";
+      gyuinStatusLabel.style.color = "#fde047";
+      gyuinCooldownFill.className = "cooldown-fill";
+      gyuinCooldownFill.style.width = "100%";
+      btnInhaleUi.disabled = false;
+      btnInhaleUi.textContent = "ギュイーン！吸い込み（Space / 押下）";
     }
   }
 
@@ -395,6 +579,8 @@
     gameSpeed = 5.2;
     frameCount = 0;
     inhaling = false;
+    inhaleStartedAt = 0;
+    cooldownEndsAt = 0;
     shoutTimer = 0;
     bullets = [];
     spikes = [];
@@ -403,6 +589,7 @@
     dino.dy = 0;
     dino.grounded = true;
 
+    updateCooldownUI();
     setOverlayVisible(false);
     animFrameId = requestAnimationFrame(update);
   }
@@ -423,7 +610,7 @@
     overlayTitle.textContent = "GAME OVER";
     overlaySub.innerHTML =
       `${reason}<br>` +
-      `スコア: <b>${finalScore}</b> ／ 最大コンボ: <b>${maxRunCombo}</b> ／ ハイスコア: <b>${highScore}</b><br><br>` +
+      `スコア: <b>${finalScore}</b> ／ 最大コンボ: <b>${maxRunCombo}</b> ／ 自己ハイスコア: <b>${highScore}</b><br><br>` +
       `<b>[ 画面タップ または Spaceキー で即リトライ ]</b>`;
     setOverlayVisible(true);
   }
@@ -441,12 +628,21 @@
 
   function startInhale() {
     if (!isPlaying || isGameOver) return;
+    const now = Date.now();
+    if (inhaling) return;
+    if (now < cooldownEndsAt) return; // クールタイム中は発動不可
+
     inhaling = true;
+    inhaleStartedAt = now;
     shoutTimer = 18;
+    updateCooldownUI();
   }
 
   function stopInhale() {
+    if (!inhaling) return;
     inhaling = false;
+    cooldownEndsAt = Date.now() + INHALE_COOLDOWN_MS;
+    updateCooldownUI();
   }
 
   function spawnBullet() {
@@ -490,7 +686,7 @@
 
     if (inhaling) {
       ctx.save();
-      ctx.strokeStyle = "rgba(251, 191, 36, 0.65)";
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.7)";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(dino.x + dino.width, cy);
@@ -501,7 +697,7 @@
       ctx.restore();
     }
 
-    ctx.fillStyle = inhaling ? "#f59e0b" : "#fde047";
+    ctx.fillStyle = inhaling ? "#f59e0b" : (Date.now() < cooldownEndsAt ? "#94a3b8" : "#fde047");
     ctx.fillRect(dino.x, dino.y, dino.width, dino.height);
     ctx.fillStyle = "#111";
     ctx.fillRect(dino.x + 22, dino.y + 7, 5, 5);
@@ -541,10 +737,17 @@
 
   function update() {
     if (!isPlaying || isGameOver) return;
+    const now = Date.now();
     frameCount++;
     score += 0.14;
     if (shoutTimer > 0) shoutTimer--;
     gameSpeed = Math.min(maxGameSpeed, 5.2 + frameCount * 0.0014);
+
+    // 最大吸い込み持続時間を超えたら自動終了してクールタイム突入
+    if (inhaling && now - inhaleStartedAt >= INHALE_MAX_MS) {
+      stopInhale();
+    }
+    updateCooldownUI();
 
     if (!dino.grounded) {
       dino.y += dino.dy;
@@ -582,7 +785,7 @@
           continue;
         } else {
           drawScene();
-          gameOver("赤弾を吸い込めず被弾しました！（Space / ギュイーンボタンで吸収）");
+          gameOver("赤弾に被弾しました！（クールタイム中はジャンプで回避しよう）");
           return;
         }
       }
@@ -627,7 +830,6 @@
     jump();
   });
 
-  const btnInhaleUi = document.getElementById("btn-inhale-ui");
   btnInhaleUi.addEventListener("pointerdown", (e) => {
     e.stopPropagation();
     startInhale();
@@ -653,6 +855,7 @@
     if (e.code === "Space") stopInhale();
   });
 
+  updateCooldownUI();
   drawScene();
 </script>
 </body>
