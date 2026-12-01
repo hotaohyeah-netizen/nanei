@@ -53,7 +53,6 @@
     margin-top: 76px;
   }
 
-  /* 量産コントロールバー */
   .farm-bar {
     display: flex;
     flex-direction: column;
@@ -161,7 +160,6 @@
     color:gold;
   }
 
-  /* クイズエリア */
   #quiz-area {
     background: rgba(0, 0, 0, 0.4);
     border-bottom: 2px solid rgba(255, 215, 0, 0.3);
@@ -179,7 +177,6 @@
   #quiz-area.correct-flash { background-color: rgba(34, 197, 94, 0.3); }
   #quiz-area.wrong-flash { background-color: rgba(239, 68, 68, 0.3); }
 
-  /* 制限時間プログレスバー */
   #timer-bar-container {
     position: absolute;
     top: 0;
@@ -268,7 +265,6 @@
     flex-shrink: 0;
   }
 
-  /* 解説ボックス（正解時・ゲームオーバー時共通） */
   #explanation-box {
     background: rgba(0, 0, 0, 0.72);
     border: 2px solid gold;
@@ -315,7 +311,6 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* ゲームエリア */
   #canvas-container {
     position: relative;
     width: 100%;
@@ -373,7 +368,6 @@
     color: #bbf7d0;
   }
 
-  /* ランキングエリア */
   .ranking-section {
     margin-top: 14px;
     background: rgba(15, 23, 42, 0.85);
@@ -432,7 +426,6 @@
 </header>
 
 <div class="card" id="game-wrapper">
-  <!-- 問題＆解説表示エリア -->
   <div id="quiz-area">
     <div id="timer-bar-container">
       <div id="timer-bar"></div>
@@ -473,7 +466,6 @@
       <p id="question-text">準備完了！下のゲーム画面をタップしてスタート</p>
     </div>
 
-    <!-- 選択肢（解答中） -->
     <div class="choices-grid" id="choices-container">
       <button class="choice-btn" data-index="0"><span class="choice-num">1</span><span class="choice-text">-</span></button>
       <button class="choice-btn" data-index="1"><span class="choice-num">2</span><span class="choice-text">-</span></button>
@@ -481,7 +473,6 @@
       <button class="choice-btn" data-index="3"><span class="choice-num">4</span><span class="choice-text">-</span></button>
     </div>
 
-    <!-- 解説表示（正解時5秒間／ゲームオーバー時10秒間表示） -->
     <div id="explanation-box" class="hidden">
       <div class="exp-header">
         <span id="exp-title">正解！ポイント解説</span>
@@ -491,7 +482,6 @@
     </div>
   </div>
 
-  <!-- ゲームエリア -->
   <div id="canvas-container">
     <canvas id="gameCanvas" width="720" height="225"></canvas>
     <div id="overlay-msg">
@@ -506,7 +496,6 @@
     </div>
   </div>
 
-  <!-- ランキング表 -->
   <div class="ranking-section">
     <div class="ranking-header">
       <span class="ranking-title">Dino AI Quiz ランキング（TOP 10）</span>
@@ -532,7 +521,6 @@
   &copy; NANEI AI Learning System
 </footer>
 
-<!-- 内蔵の初期問題JSONデータ -->
 <script type="application/json" id="embedded-quiz-json">
 {
   "questions": [
@@ -574,7 +562,7 @@
   const WORKER_URL = "https://nanei-ai.hotaohyeah.workers.dev";
   const TARGET_QUESTIONS = 3000;
   const SUBJECTS = ["英語", "数学", "国語", "理科", "社会"];
-  const RETRY_COOLDOWN_SECONDS = 10;
+  const RETRY_COOLDOWN_SECONDS = 3;
 
   let allQuestionsPool = [];
   let seenQuestionTexts = new Set();
@@ -590,7 +578,7 @@
     playerId = "dino_" + Math.random().toString(36).slice(2, 9);
     localStorage.setItem("dinoPlayerId", playerId);
   }
-  let playerName = localStorage.getItem("dinoPlayerName") || "ナンザン勢";
+  let playerName = (localStorage.getItem("dinoPlayerName") || "ナンザン勢").trim() || "ナンザン勢";
   const myRankingRef = ref(db, `dinoRanking/${playerId}`);
 
   let highScore = Number(localStorage.getItem("dinoHighScore") || 0);
@@ -618,6 +606,34 @@
       `最高スコア (Firebase): ${highScore} (最大正解: ${bestCorrect}問) — ${playerName}`;
   }
 
+  function normalizeRankEntry(raw, fallbackKey) {
+    if (!raw || typeof raw !== "object") return null;
+    const scoreVal = Number(raw.highScore ?? raw.score ?? NaN);
+    if (!Number.isFinite(scoreVal)) return null;
+    const correctVal = Number(raw.bestCorrect ?? raw.maxCorrect ?? raw.correct ?? 0);
+    const updatedVal = Number(raw.updatedAt ?? 0);
+    const pid = String(raw.playerId || fallbackKey || "").trim();
+    const cleanName = String(raw.name || "名無し").trim() || "名無し";
+    return {
+      playerId: pid,
+      name: cleanName,
+      highScore: Math.max(0, Math.floor(scoreVal)),
+      bestCorrect: Number.isFinite(correctVal) ? Math.max(0, Math.floor(correctVal)) : 0,
+      updatedAt: Number.isFinite(updatedVal) ? updatedVal : 0
+    };
+  }
+
+  function isBetterRankEntry(candidate, current) {
+    if (!current) return true;
+    if (candidate.highScore !== current.highScore) {
+      return candidate.highScore > current.highScore;
+    }
+    if (candidate.bestCorrect !== current.bestCorrect) {
+      return candidate.bestCorrect > current.bestCorrect;
+    }
+    return candidate.updatedAt > current.updatedAt;
+  }
+
   async function refreshDinoRanking() {
     try {
       const snap = await get(dinoRankingRootRef);
@@ -625,11 +641,33 @@
         rankingTbody.innerHTML = `<tr><td colspan="4">まだ記録がありません。最初の1位になろう！</td></tr>`;
         return;
       }
-      const list = Object.values(snap.val() || {})
-        .filter((item) => item && typeof item.highScore === "number")
+
+      const entries = Object.entries(snap.val() || {})
+        .map(([k, v]) => normalizeRankEntry(v, k))
+        .filter(Boolean);
+
+      // 同一playerIdまたは同一プレイヤー名の重複を最高記録1件に集約
+      const dedupById = new Map();
+      for (const item of entries) {
+        const key = item.playerId ? `id:${item.playerId}` : `name:${item.name}`;
+        if (isBetterRankEntry(item, dedupById.get(key))) {
+          dedupById.set(key, item);
+        }
+      }
+
+      const dedupByName = new Map();
+      for (const item of dedupById.values()) {
+        const nameKey = `name:${item.name}`;
+        if (isBetterRankEntry(item, dedupByName.get(nameKey))) {
+          dedupByName.set(nameKey, item);
+        }
+      }
+
+      const list = [...dedupByName.values()]
         .sort((a, b) => {
           if (b.highScore !== a.highScore) return b.highScore - a.highScore;
-          return (b.bestCorrect || 0) - (a.bestCorrect || 0);
+          if (b.bestCorrect !== a.bestCorrect) return b.bestCorrect - a.bestCorrect;
+          return b.updatedAt - a.updatedAt;
         })
         .slice(0, 10);
 
@@ -644,9 +682,9 @@
         return `
           <tr class="${isMe ? "me-row" : ""}">
             <td>${medal}</td>
-            <td>${escHtml(row.name || "名無し")}${isMe ? " (あなた)" : ""}</td>
+            <td>${escHtml(row.name)}${isMe ? " (あなた)" : ""}</td>
             <td><b>${row.highScore}</b></td>
-            <td>${row.bestCorrect || 0}問</td>
+            <td>${row.bestCorrect}問</td>
           </tr>
         `;
       }).join("");
@@ -676,7 +714,7 @@
       if (myRankSnap.exists()) {
         const myRankData = myRankSnap.val() || {};
         if (myRankData.name && !localStorage.getItem("dinoPlayerName")) {
-          playerName = String(myRankData.name);
+          playerName = String(myRankData.name).trim() || "ナンザン勢";
           playerNameInput.value = playerName;
         }
         if (Number(myRankData.highScore || 0) > highScore) {
@@ -749,6 +787,7 @@
   document.getElementById('btn-save-name').addEventListener('pointerdown', async (e) => {
     e.stopPropagation();
     playerName = (playerNameInput.value || "").trim() || "ナンザン勢";
+    playerNameInput.value = playerName;
     localStorage.setItem("dinoPlayerName", playerName);
     updateHighScoreDisplay();
     await syncMyRankingRecord();
@@ -1048,9 +1087,6 @@ ${recentSample || "（まだありません）"}
     generateAndSaveToFirebase();
   });
 
-  // ==========================================
-  // ゲームロジック本体
-  // ==========================================
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
   const canvasContainer = document.getElementById('canvas-container');
@@ -1174,7 +1210,7 @@ ${recentSample || "（まだありません）"}
     timerBar.style.width = '100%';
     choicesContainer.classList.add('hidden');
     explanationBox.classList.remove('hidden', 'gameover-exp');
-    expTitle.textContent = "⭕ 正解！ポイント解説";
+    expTitle.textContent = "正解！ポイント解説";
     explanationText.textContent = currentQuestion.explanation || "正解です！この調子で走り続けよう！";
     expTimerDisplay.textContent = `次の問題まで ${remainingSeconds}秒`;
 
