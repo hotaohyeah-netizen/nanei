@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>NANZAN 5PT SYNC ARENA</title>
+<title>NANZAN 5PT SYNC ARENA OJAMA</title>
 <style>
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: "Yu Gothic", sans-serif;
-    background: radial-gradient(circle at top, #1e293b, #090d16 75%);
+    font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", sans-serif;
+    background: radial-gradient(circle at 50% 0%, #24344d, #0b101b 72%);
     color: #f8fafc;
     min-height: 100vh;
     padding: 16px;
@@ -19,8 +19,8 @@
   }
   header {
     width: 100%;
-    max-width: 840px;
-    background: rgba(0, 0, 0, 0.78);
+    max-width: 860px;
+    background: rgba(8, 13, 24, 0.88);
     border: 2px solid gold;
     border-radius: 14px;
     padding: 12px 18px;
@@ -30,11 +30,13 @@
     flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 14px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
   }
   header h1 {
     margin: 0;
     font-size: 18px;
     color: gold;
+    letter-spacing: 0.04em;
   }
   .room-box {
     display: flex;
@@ -46,37 +48,38 @@
   .room-box input {
     background: #0f172a;
     color: #fff;
-    border: 1px solid rgba(255, 215, 0, 0.5);
-    border-radius: 6px;
-    padding: 6px 8px;
-    width: 120px;
+    border: 1px solid rgba(255, 215, 0, 0.55);
+    border-radius: 7px;
+    padding: 6px 10px;
+    width: 128px;
     font-family: inherit;
+    font-weight: bold;
   }
   .role-badge {
-    background: rgba(56, 189, 248, 0.18);
+    background: rgba(56, 189, 248, 0.16);
     border: 1px solid #38bdf8;
     color: #bae6fd;
-    padding: 4px 10px;
+    padding: 5px 11px;
     border-radius: 999px;
     font-size: 11px;
     font-weight: bold;
   }
   .card {
     width: 100%;
-    max-width: 840px;
-    background: rgba(15, 23, 42, 0.92);
+    max-width: 860px;
+    background: rgba(15, 23, 42, 0.94);
     border: 2px solid rgba(255, 215, 0, 0.45);
     border-radius: 16px;
     padding: 18px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
   }
   .scoreboard {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 12px;
-    background: rgba(0, 0, 0, 0.45);
-    border: 1px solid rgba(255, 215, 0, 0.25);
+    background: rgba(2, 6, 23, 0.72);
+    border: 1px solid rgba(255, 215, 0, 0.28);
     border-radius: 12px;
     padding: 12px 16px;
     margin-bottom: 14px;
@@ -87,17 +90,36 @@
   .player-score .name {
     font-size: 13px;
     color: #cbd5e1;
+    margin-bottom: 2px;
   }
   .player-score .pts {
-    font-size: 28px;
+    font-size: 30px;
     font-weight: bold;
     color: gold;
+    line-height: 1.1;
+  }
+  .pips-row {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .pip {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(148, 163, 184, 0.25);
+    border: 1px solid rgba(255, 215, 0, 0.4);
+  }
+  .pip.active {
+    background: gold;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
   }
   .vs-badge {
     background: gold;
     color: #111;
     font-weight: bold;
-    padding: 6px 12px;
+    padding: 7px 14px;
     border-radius: 999px;
     font-size: 13px;
     text-align: center;
@@ -109,12 +131,23 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 14px;
+    background: rgba(30, 41, 59, 0.45);
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .controls-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
   }
   select, button {
     font-family: inherit;
     border-radius: 9px;
     font-weight: bold;
     cursor: pointer;
+    transition: transform 0.08s ease, background-color 0.15s ease;
   }
   select {
     background: #0f172a;
@@ -133,36 +166,65 @@
   button:hover:not(:disabled) {
     background: #ffe45c;
   }
+  button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
   button:disabled {
-    opacity: 0.45;
+    opacity: 0.42;
     cursor: default;
   }
+  button.secondary {
+    background: #334155;
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+  }
+  button.secondary:hover:not(:disabled) {
+    background: #475569;
+  }
+  button.ojama-btn {
+    background: #f43f5e;
+    color: #fff;
+  }
+  button.ojama-btn:hover:not(:disabled) {
+    background: #fb7185;
+  }
   .stage-box {
-    background: rgba(2, 6, 23, 0.85);
-    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: linear-gradient(180deg, rgba(10, 16, 30, 0.94), rgba(2, 6, 23, 0.96));
+    border: 1px solid rgba(255, 215, 0, 0.25);
     border-radius: 14px;
-    padding: 16px;
-    min-height: 340px;
+    padding: 18px;
+    min-height: 350px;
   }
   .stage-title {
     margin: 0 0 6px 0;
     color: gold;
-    font-size: 18px;
+    font-size: 19px;
   }
   .stage-rule {
     margin: 0 0 14px 0;
     color: #cbd5e1;
     font-size: 13px;
-    line-height: 1.5;
+    line-height: 1.55;
   }
   .status-banner {
     background: rgba(255, 215, 0, 0.12);
     border-left: 4px solid gold;
-    padding: 8px 12px;
+    padding: 9px 12px;
     border-radius: 6px;
     margin-bottom: 14px;
     font-size: 13px;
     font-weight: bold;
+    color: #fef08a;
+  }
+  .ojama-alert {
+    background: rgba(244, 63, 94, 0.2);
+    border: 1px solid #f43f5e;
+    color: #fecdd3;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: bold;
+    margin-bottom: 10px;
   }
   .hp-grid {
     display: grid;
@@ -171,15 +233,29 @@
     margin-bottom: 14px;
   }
   .hp-card {
-    background: rgba(30, 41, 59, 0.8);
+    background: rgba(30, 41, 59, 0.85);
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 10px;
-    padding: 10px 12px;
+    padding: 11px 13px;
     font-size: 13px;
+  }
+  .hp-meter {
+    display: flex;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .hp-pip {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: #4ade80;
+  }
+  .hp-pip.empty {
+    background: rgba(148, 163, 184, 0.22);
   }
   .timer-num {
     text-align: center;
-    font-size: 24px;
+    font-size: 25px;
     font-weight: bold;
     color: #4ade80;
     margin: 8px 0 12px 0;
@@ -189,7 +265,7 @@
   }
   .hand-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
     gap: 10px;
     margin-bottom: 12px;
   }
@@ -203,6 +279,9 @@
     align-items: center;
     gap: 4px;
   }
+  .hand-btn:hover:not(:disabled) {
+    background: rgba(255, 215, 0, 0.18);
+  }
   .hand-btn.special { border-color: #38bdf8; }
   .hand-btn.booboo { border-color: #f472b6; }
   .hand-sub {
@@ -212,12 +291,12 @@
   }
   canvas {
     width: 100%;
-    height: 220px;
-    background: rgba(15, 23, 42, 0.9);
-    border: 1px solid rgba(255, 215, 0, 0.3);
+    height: 230px;
+    background: rgba(8, 15, 29, 0.96);
+    border: 1px solid rgba(255, 215, 0, 0.35);
     border-radius: 10px;
     display: block;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
   .action-row {
     display: flex;
@@ -227,12 +306,12 @@
   }
   .gauge-track {
     width: 100%;
-    height: 28px;
+    height: 30px;
     background: #1e293b;
     border-radius: 999px;
     position: relative;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     margin: 14px 0;
   }
   .gauge-target {
@@ -255,12 +334,13 @@
   }
   .push-bar {
     width: 100%;
-    height: 30px;
+    height: 32px;
     background: #ef4444;
     border-radius: 10px;
     overflow: hidden;
     position: relative;
     margin: 14px 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
   }
   .push-fill {
     height: 100%;
@@ -270,16 +350,21 @@
   }
   .log-box {
     margin-top: 12px;
-    font-size: 12.5px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(30, 41, 59, 0.55);
+    font-size: 13px;
     color: #fde68a;
-    min-height: 20px;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
   }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>NANZAN 5点先取 画面同期アリーナ</h1>
+  <h1>NANZAN 5点先取 お邪魔同期アリーナ</h1>
   <div class="room-box">
     <span class="role-badge" id="role-badge">接続中...</span>
     <span>ルーム:</span>
@@ -293,16 +378,18 @@
     <div class="player-score">
       <div class="name" id="p1-label">P1 ホスト</div>
       <div class="pts" id="p1-pts">0</div>
+      <div class="pips-row" id="p1-pips"></div>
     </div>
     <div class="vs-badge" id="match-info">5点先取 / 第1戦</div>
     <div class="player-score">
       <div class="name" id="p2-label">P2 ゲスト</div>
       <div class="pts" id="p2-pts">0</div>
+      <div class="pips-row" id="p2-pips"></div>
     </div>
   </div>
 
   <div class="controls-bar">
-    <div>
+    <div class="controls-group">
       <label for="game-select">種目: </label>
       <select id="game-select">
         <option value="random">ランダム選出</option>
@@ -316,13 +403,15 @@
         <option value="bomb_swap">お宝＆爆弾すり替えバトル</option>
       </select>
     </div>
-    <button type="button" id="btn-start-round">ラウンド開始 同期</button>
-    <button type="button" id="btn-reset-match">5点マッチ初期化</button>
+    <div class="controls-group">
+      <button type="button" id="btn-start-round">ラウンド開始 同期</button>
+      <button type="button" class="secondary" id="btn-reset-match">5点マッチ初期化</button>
+    </div>
   </div>
 
   <div class="stage-box" id="stage">
-    <h2 class="stage-title">オンライン画面同期ロビー</h2>
-    <p class="stage-rule">2台の端末で同じルームコードを入力し、入室・同期を押してください。ラウンド開始 同期で両端末の画面と進行が連動します。</p>
+    <h2 class="stage-title">オンラインお邪魔同期ロビー</h2>
+    <p class="stage-rule">2台の端末で同じルームコードを入力し、入室・同期を押してください。ラウンド開始 同期を押すと両端末の画面とお邪魔イベントが連動します。</p>
     <div class="status-banner" id="conn-status">Firebase Realtime Database 待機中...</div>
   </div>
 </div>
@@ -364,6 +453,7 @@
   let lastLaunchedStamp = "";
   let activeCleanup = null;
   let unsubRoom = null;
+  let lastSyncSentAt = 0;
 
   const roleBadge = document.getElementById("role-badge");
   const roomInput = document.getElementById("room-input");
@@ -371,6 +461,8 @@
   const p2Label = document.getElementById("p2-label");
   const p1PtsEl = document.getElementById("p1-pts");
   const p2PtsEl = document.getElementById("p2-pts");
+  const p1PipsEl = document.getElementById("p1-pips");
+  const p2PipsEl = document.getElementById("p2-pips");
   const matchInfoEl = document.getElementById("match-info");
   const gameSelectEl = document.getElementById("game-select");
   const stageEl = document.getElementById("stage");
@@ -379,8 +471,24 @@
 
   roomInput.value = roomCode;
 
+  function renderPips(container, pts) {
+    container.innerHTML = "";
+    for (let i = 0; i < TARGET_WIN_POINTS; i++) {
+      const span = document.createElement("span");
+      span.className = "pip" + (i < pts ? " active" : "");
+      container.appendChild(span);
+    }
+  }
+
   function roomRef(path = "") {
     return ref(db, `arenaRooms/${roomCode}${path ? "/" + path : ""}`);
+  }
+
+  function syncPlayerThrottled(payload, force = false) {
+    const now = performance.now();
+    if (!force && now - lastSyncSentAt < 45) return;
+    lastSyncSentAt = now;
+    set(roomRef(`players/${myRole}`), { ...payload, at: Date.now() }).catch(() => {});
   }
 
   function cleanupStage() {
@@ -398,6 +506,9 @@
 
     p1PtsEl.textContent = String(p1Pts);
     p2PtsEl.textContent = String(p2Pts);
+    renderPips(p1PipsEl, p1Pts);
+    renderPips(p2PipsEl, p2Pts);
+
     p1Label.textContent = myRole === "p1" ? "P1 あなた" : "P1 相手";
     p2Label.textContent = myRole === "p2" ? "P2 あなた" : "P2 相手";
 
@@ -452,7 +563,7 @@
     stageEl.innerHTML = `
       <h2 class="stage-title">${iWonRound ? "ラウンド勝利 +1pt" : "ラウンド敗北 相手+1pt"}</h2>
       <p class="stage-rule">${res.reasonText}</p>
-      <div class="status-banner">現在: P1 ${res.p1Pts}pt - P2 ${res.p2Pts}pt 目標 5pt</div>
+      <div class="status-banner">現在: P1 ${res.p1Pts}pt - P2 ${res.p2Pts}pt / 目標 5pt</div>
       <p class="stage-rule">上のラウンド開始 同期を押すと次のミニゲームが始まります。</p>
     `;
   }
@@ -468,7 +579,6 @@
 
     await remove(roomRef("janken"));
     await remove(roomRef("players"));
-    await remove(roomRef("sharedWorld"));
     await update(roomRef(), {
       activeGame: {
         gameKey,
@@ -552,6 +662,14 @@
       roomData = data;
       updateHeaderFromRoom(data);
 
+      const statusEl = document.getElementById("conn-status");
+      if (statusEl) {
+        const hasP2 = Boolean(data.p2Id);
+        statusEl.textContent = hasP2
+          ? `ルーム ${roomCode} 接続中 / 2人お邪魔同期スタンバイ完了`
+          : `ルーム ${roomCode} 待機中 / もう1台の端末で入室してください`;
+      }
+
       const ag = data.activeGame;
       if (ag && ag.stamp && ag.stamp !== lastLaunchedStamp) {
         lastLaunchedStamp = ag.stamp;
@@ -560,6 +678,15 @@
         renderResultBanner(data.lastResult);
       }
     });
+  }
+
+  function renderHpPips(hp) {
+    let html = '<div class="hp-meter">';
+    for (let i = 0; i < 5; i++) {
+      html += `<div class="hp-pip ${i < hp ? "" : "empty"}"></div>`;
+    }
+    html += "</div>";
+    return html;
   }
 
   function resolveNanzanJanken(p1State, p2State) {
@@ -634,11 +761,13 @@
         <div class="hp-grid">
           <div class="hp-card">
             <div><b>あなた ${myRole.toUpperCase()}</b>: HP ${myHp} / 5</div>
-            <div>ギュイーン: ${myGyuinUsed ? "使用済" : "未使用"} / ブーブーあいこ: ${myBd}/3</div>
+            ${renderHpPips(myHp)}
+            <div style="margin-top:6px;">ギュイーン: ${myGyuinUsed ? "使用済" : "未使用"} / ブーブーあいこ: ${myBd}/3</div>
           </div>
           <div class="hp-card">
             <div><b>相手 ${oppRole.toUpperCase()}</b>: HP ${oppHp} / 5</div>
-            <div>ギュイーン: ${oppGyuinUsed ? "使用済" : "未使用"} / ブーブーあいこ: ${oppBd}/3</div>
+            ${renderHpPips(oppHp)}
+            <div style="margin-top:6px;">ギュイーン: ${oppGyuinUsed ? "使用済" : "未使用"} / ブーブーあいこ: ${oppBd}/3</div>
           </div>
         </div>
         <div class="timer-num" id="jk-timer">残り 5 秒</div>
@@ -753,29 +882,32 @@
   function runNanzanCrashSync() {
     stageEl.innerHTML = `
       <h2 class="stage-title">ナンザン・クラッシュ 共有画面直接バトル</h2>
-      <p class="stage-rule">左右キーで移動、Spaceまたは突進で相手にぶつかり3ヒット奪おう。両者の位置とHPを画面同期します。</p>
-      <canvas id="c-crash" width="760" height="220"></canvas>
+      <p class="stage-rule">左右キーで移動、Spaceまたは突進で相手にぶつかり3ヒット奪おう。突進ヒットで相手を吹っ飛ばし再突進を遅延させるお邪魔効果付き。</p>
+      <div class="ojama-alert" id="cr-ojama">お邪魔スタンバイ: 突進を当てると相手を大きく弾き飛ばす</div>
+      <canvas id="c-crash" width="780" height="230"></canvas>
       <div class="action-row">
-        <button type="button" id="cr-left">左</button>
-        <button type="button" id="cr-right">右</button>
+        <button type="button" id="cr-left">左へ移動</button>
+        <button type="button" id="cr-right">右へ移動</button>
         <button type="button" id="cr-dash">突進アタック</button>
       </div>
-      <div class="log-box" id="cr-log">画面同期中...</div>
+      <div class="log-box" id="cr-log">共有画面同期中...</div>
     `;
     const canvas = document.getElementById("c-crash");
     const ctx = canvas.getContext("2d");
     const logEl = document.getElementById("cr-log");
+    const ojamaEl = document.getElementById("cr-ojama");
 
-    let myX = myRole === "p1" ? 180 : 560;
-    let myVx = 0, myHp = 3, myDash = 0;
-    let oppX = myRole === "p1" ? 560 : 180;
-    let oppHp = 3, oppDash = 0;
+    let myX = myRole === "p1" ? 190 : 590;
+    let myVx = 0, myHp = 3, myDash = 0, myFlash = 0, myStun = 0;
+    let oppX = myRole === "p1" ? 590 : 190;
+    let oppHp = 3, oppDash = 0, oppFlash = 0;
     let keys = {}, ended = false, rafId = 0;
 
     function triggerDash() {
-      if (ended || myDash > 0) return;
-      myVx = (oppX >= myX ? 1 : -1) * 12;
+      if (ended || myDash > 0 || myStun > 0) return;
+      myVx = (oppX >= myX ? 1 : -1) * 14;
       myDash = 22;
+      syncPlayerThrottled({ x: myX, hp: myHp, dash: myDash, flash: myFlash }, true);
     }
 
     document.getElementById("cr-left").addEventListener("pointerdown", () => (keys["ArrowLeft"] = true));
@@ -795,41 +927,66 @@
       if (typeof v.x === "number") oppX = v.x;
       if (typeof v.hp === "number") oppHp = v.hp;
       oppDash = Number(v.dash || 0);
+      oppFlash = Number(v.flash || 0);
     });
 
     function loop() {
       if (ended) return;
-      if (keys["ArrowLeft"] || keys["KeyA"]) myVx -= 0.9;
-      if (keys["ArrowRight"] || keys["KeyD"]) myVx += 0.9;
-      if (myDash > 0) myDash--;
-
-      myX = Math.max(40, Math.min(720, myX + myVx));
-      myVx *= 0.88;
-
-      if (Math.abs(oppX - myX) < 42 && oppDash > 0 && myDash <= 0) {
-        myHp = Math.max(0, myHp - 1);
-        myVx = (myX >= oppX ? 1 : -1) * 13;
-        logEl.textContent = `相手の突進ヒット 残りHP: ${myHp}`;
+      if (myStun > 0) myStun--;
+      if (myStun <= 0) {
+        if (keys["ArrowLeft"] || keys["KeyA"]) myVx -= 0.95;
+        if (keys["ArrowRight"] || keys["KeyD"]) myVx += 0.95;
       }
+      if (myDash > 0) myDash--;
+      if (myFlash > 0) myFlash--;
 
-      set(roomRef(`players/${myRole}`), { x: myX, hp: myHp, dash: myDash, at: Date.now() });
+      myX = Math.max(40, Math.min(740, myX + myVx));
+      myVx *= 0.87;
+
+      if (Math.abs(oppX - myX) < 42 && oppDash > 0 && myDash <= 0 && myFlash <= 0) {
+        myHp = Math.max(0, myHp - 1);
+        myVx = (myX >= oppX ? 1 : -1) * 16;
+        myFlash = 18;
+        myStun = 24;
+        ojamaEl.textContent = "お邪魔ヒット: 相手の突進で吹っ飛ばされ硬直中";
+        logEl.textContent = `相手の突進がヒット 残りHP: ${myHp}`;
+        syncPlayerThrottled({ x: myX, hp: myHp, dash: myDash, flash: myFlash }, true);
+      } else {
+        syncPlayerThrottled({ x: myX, hp: myHp, dash: myDash, flash: myFlash });
+      }
 
       const p1DrawX = myRole === "p1" ? myX : oppX;
       const p1DrawHp = myRole === "p1" ? myHp : oppHp;
+      const p1DrawDash = myRole === "p1" ? myDash : oppDash;
+      const p1DrawFlash = myRole === "p1" ? myFlash : oppFlash;
+
       const p2DrawX = myRole === "p2" ? myX : oppX;
       const p2DrawHp = myRole === "p2" ? myHp : oppHp;
+      const p2DrawDash = myRole === "p2" ? myDash : oppDash;
+      const p2DrawFlash = myRole === "p2" ? myFlash : oppFlash;
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = "gold";
-      ctx.beginPath(); ctx.moveTo(20, 156); ctx.lineTo(740, 156); ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 215, 0, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(20, 166); ctx.lineTo(760, 166); ctx.stroke();
 
-      ctx.fillStyle = "gold";
-      ctx.fillRect(p1DrawX - 18, 120, 36, 36);
-      ctx.fillStyle = "#f43f5e";
-      ctx.fillRect(p2DrawX - 18, 120, 36, 36);
-      ctx.fillStyle = "#fff";
+      if (p1DrawDash > 0) {
+        ctx.strokeStyle = "#fef08a";
+        ctx.strokeRect(p1DrawX - 24, 124, 48, 42);
+      }
+      ctx.fillStyle = p1DrawFlash > 0 ? "#ffffff" : "gold";
+      ctx.fillRect(p1DrawX - 18, 130, 36, 36);
+
+      if (p2DrawDash > 0) {
+        ctx.strokeStyle = "#fda4af";
+        ctx.strokeRect(p2DrawX - 24, 124, 48, 42);
+      }
+      ctx.fillStyle = p2DrawFlash > 0 ? "#ffffff" : "#f43f5e";
+      ctx.fillRect(p2DrawX - 18, 130, 36, 36);
+
+      ctx.fillStyle = "#f8fafc";
       ctx.font = "bold 13px 'Yu Gothic', sans-serif";
-      ctx.fillText(`P1 HP: ${p1DrawHp}   P2 HP: ${p2DrawHp}`, 20, 28);
+      ctx.fillText(`P1 HP: ${p1DrawHp}   P2 HP: ${p2DrawHp}`, 22, 28);
 
       if (oppHp <= 0) {
         ended = true;
@@ -857,20 +1014,23 @@
   function runDinoSync(isOjama) {
     stageEl.innerHTML = `
       <h2 class="stage-title">${isOjama ? "お邪魔サボテンバトル 共有画面" : "ナンザン・サバイバルレース 共有画面"}</h2>
-      <p class="stage-rule">${isOjama ? "サボテンをかわしてゲージ5で相手にお邪魔送信、先に800m到達で勝利" : "サボテンを避けて先に800m到達するか生き残った方の勝ち"}</p>
-      <canvas id="c-dino" width="760" height="220"></canvas>
+      <p class="stage-rule">${isOjama ? "サボテンをかわしてゲージ4で相手にお邪魔3連サボテンを送り込み、先に800m到達で勝利" : "サボテンを避けて先に800m到達するか生き残った方の勝ち"}</p>
+      <div class="ojama-alert" id="dn-ojama">${isOjama ? "お邪魔ゲージ: 0 / 4 で相手へ3連大サボテン攻撃" : "サバイバルレース: 800m先取または生存勝利"}</div>
+      <canvas id="c-dino" width="780" height="230"></canvas>
       <div class="action-row"><button type="button" id="dn-jump">ジャンプ Space</button></div>
       <div class="log-box" id="dn-log">共有画面同期中...</div>
     `;
     const canvas = document.getElementById("c-dino");
     const ctx = canvas.getContext("2d");
     const logEl = document.getElementById("dn-log");
+    const ojamaEl = document.getElementById("dn-ojama");
 
-    let myY = 134, myVy = 0, myGrounded = true;
-    let oppY = 134, oppDist = 0, myDist = 0;
+    let myY = 140, myVy = 0, myGrounded = true;
+    let oppY = 140, oppDist = 0, myDist = 0;
     let ojamaCharge = 0, obstacles = [], frame = 0, ended = false, rafId = 0;
+    let lastProcessedOjama = 0;
 
-    function jump() { if (myGrounded && !ended) { myVy = -10.5; myGrounded = false; } }
+    function jump() { if (myGrounded && !ended) { myVy = -10.6; myGrounded = false; } }
     document.getElementById("dn-jump").addEventListener("click", jump);
     const onKey = (e) => { if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); jump(); } };
     window.addEventListener("keydown", onKey);
@@ -880,8 +1040,11 @@
       const v = snap.val();
       if (typeof v.dist === "number") oppDist = v.dist;
       if (typeof v.y === "number") oppY = v.y;
-      if (v.ojamaAt && isOjama) {
-        myDist = Math.max(0, myDist - 35);
+      if (v.ojamaAt && v.ojamaAt !== lastProcessedOjama) {
+        lastProcessedOjama = v.ojamaAt;
+        myDist = Math.max(0, myDist - 45);
+        obstacles.push({ x: 780, count: 3, w: 20, h: 38, isOjamaWave: true });
+        ojamaEl.textContent = "お邪魔攻撃受信: 相手から3連大サボテンと距離ダウン攻撃";
         logEl.textContent = "相手からお邪魔サボテンが飛んできた";
       }
     });
@@ -890,15 +1053,18 @@
       if (ended) return;
       frame++;
       myDist += 1.4;
-      if (!myGrounded) { myY += myVy; myVy += 0.65; if (myY >= 134) { myY = 134; myVy = 0; myGrounded = true; } }
-      if (frame % 75 === 0) obstacles.push({ x: 780, count: Math.random() < 0.35 ? 3 : 1, w: 18, h: 32 });
+      if (!myGrounded) { myY += myVy; myVy += 0.65; if (myY >= 140) { myY = 140; myVy = 0; myGrounded = true; } }
+      if (frame % 75 === 0) {
+        const isTriple = Math.random() < 0.35;
+        obstacles.push({ x: 800, count: isTriple ? 3 : 1, w: 18, h: isTriple ? 36 : 28, isOjamaWave: false });
+      }
 
       let sentOjama = false;
       for (let i = obstacles.length - 1; i >= 0; i--) {
         const o = obstacles[i];
-        o.x -= 6.5;
+        o.x -= o.isOjamaWave ? 8.2 : 6.5;
         const totalW = o.count * 22;
-        if (70 + 26 > o.x && 70 < o.x + totalW && myY + 32 > 170 - o.h) {
+        if (70 + 26 > o.x && 70 < o.x + totalW && myY + 32 > 176 - o.h) {
           ended = true;
           awardPointOnline(oppRole, "サボテンに激突した");
           return;
@@ -907,17 +1073,22 @@
           obstacles.splice(i, 1);
           if (isOjama) {
             ojamaCharge++;
-            if (ojamaCharge >= 5) { ojamaCharge = 0; sentOjama = true; }
+            if (ojamaCharge >= 4) {
+              ojamaCharge = 0;
+              sentOjama = true;
+              ojamaEl.textContent = "お邪魔発動: 相手に3連大サボテンを送り込んだ";
+            } else {
+              ojamaEl.textContent = `お邪魔ゲージ: ${ojamaCharge} / 4 で相手へ3連大サボテン攻撃`;
+            }
           }
         }
       }
 
-      set(roomRef(`players/${myRole}`), {
+      syncPlayerThrottled({
         dist: myDist,
         y: myY,
-        ojamaAt: sentOjama ? Date.now() : null,
-        at: Date.now()
-      });
+        ojamaAt: sentOjama ? Date.now() : null
+      }, sentOjama);
 
       const p1Y = myRole === "p1" ? myY : oppY;
       const p2Y = myRole === "p2" ? myY : oppY;
@@ -925,18 +1096,23 @@
       const p2Dist = myRole === "p2" ? myDist : oppDist;
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = "gold"; ctx.beginPath(); ctx.moveTo(20, 170); ctx.lineTo(740, 170); ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 215, 0, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(20, 176); ctx.lineTo(760, 176); ctx.stroke();
 
-      ctx.fillStyle = "rgba(244, 63, 94, 0.7)";
-      ctx.fillRect(110, p2Y, 28, 36);
+      ctx.fillStyle = "rgba(244, 63, 94, 0.72)";
+      ctx.fillRect(114, p2Y, 28, 36);
       ctx.fillStyle = "gold";
       ctx.fillRect(70, p1Y, 28, 36);
 
-      ctx.fillStyle = "#22c55e";
-      for (const o of obstacles) for (let k = 0; k < o.count; k++) ctx.fillRect(o.x + k * 22, 170 - o.h, o.w, o.h);
+      for (const o of obstacles) {
+        ctx.fillStyle = o.isOjamaWave ? "#f43f5e" : "#22c55e";
+        for (let k = 0; k < o.count; k++) ctx.fillRect(o.x + k * 22, 176 - o.h, o.w, o.h);
+      }
 
-      ctx.fillStyle = "#fff"; ctx.font = "bold 13px 'Yu Gothic', sans-serif";
-      ctx.fillText(`P1: ${Math.floor(p1Dist)}m   P2: ${Math.floor(p2Dist)}m`, 520, 28);
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 13px 'Yu Gothic', sans-serif";
+      ctx.fillText(`P1: ${Math.floor(p1Dist)}m   P2: ${Math.floor(p2Dist)}m`, 540, 28);
 
       if (myDist >= 800) { ended = true; awardPointOnline(myRole, "800m先に到達して勝利"); return; }
       if (oppDist >= 800) { ended = true; awardPointOnline(oppRole, "相手に先に800m到達された"); return; }
@@ -950,21 +1126,26 @@
   function runStopOnline() {
     stageEl.innerHTML = `
       <h2 class="stage-title">ギリギリストップ対戦 オンライン</h2>
-      <p class="stage-rule">緑ゾーン中心の83%に近い方が勝ち</p>
+      <p class="stage-rule">緑ゾーン中心の83%に近い方が勝ち。相手が先に止めても焦らずタイミングを合わせよう。</p>
+      <div class="ojama-alert" id="st-ojama">心理戦: 相手が止めたかどうかを画面ログで確認しながら狙え</div>
       <div class="gauge-track"><div class="gauge-target"></div><div class="gauge-cursor" id="st-cursor"></div></div>
       <div class="action-row"><button type="button" id="st-btn">ストップ</button></div>
       <div class="log-box" id="st-log">カーソル移動中...</div>
     `;
     const cursorEl = document.getElementById("st-cursor");
     const logEl = document.getElementById("st-log");
-    let pos = 0, dir = 1.6, rafId = 0, stopped = false, myDiff = null, oppDiff = null;
+    const ojamaEl = document.getElementById("st-ojama");
+    let pos = 0, dir = 1.65, rafId = 0, stopped = false, myDiff = null, oppDiff = null;
     let endedFlag = false;
 
     const unsub = onValue(roomRef("players"), async (snap) => {
       if (!snap.exists()) return;
       const v = snap.val();
       if (typeof v[myRole]?.stopDiff === "number") myDiff = v[myRole].stopDiff;
-      if (typeof v[oppRole]?.stopDiff === "number") oppDiff = v[oppRole].stopDiff;
+      if (typeof v[oppRole]?.stopDiff === "number") {
+        oppDiff = v[oppRole].stopDiff;
+        if (!stopped) ojamaEl.textContent = "プレッシャー通知: 相手がすでにカーソルを止めた";
+      }
       if (myDiff !== null && oppDiff !== null && !endedFlag) {
         endedFlag = true;
         logEl.textContent = `あなた誤差 ${myDiff.toFixed(1)} vs 相手誤差 ${oppDiff.toFixed(1)}`;
@@ -995,6 +1176,7 @@
     stageEl.innerHTML = `
       <h2 class="stage-title">フェイント・ジャンプ合戦 オンライン</h2>
       <p class="stage-rule">飛べの合図で押そう、フェイント中に押すと即負け</p>
+      <div class="ojama-alert" id="fn-ojama">フェイント注意: 飛ぶなよの罠に引っかからないように</div>
       <div class="timer-num" id="fn-sign">待機中...</div>
       <div class="action-row"><button type="button" id="fn-btn">今だ ジャンプ</button></div>
       <div class="log-box" id="fn-log">合図を待とう</div>
@@ -1025,21 +1207,35 @@
   function runPushOnline() {
     stageEl.innerHTML = `
       <h2 class="stage-title">大暴れ押し合いバトル 8秒連打 オンライン</h2>
-      <p class="stage-rule">連打して相手より多く押し込もう</p>
+      <p class="stage-rule">連打してゲージを押し込み、お邪魔妨害で相手の連打数を削り落とそう</p>
+      <div class="ojama-alert" id="ps-ojama">お邪魔妨害: 15連打ごとに相手の連打を3回分削る攻撃が飛ぶ</div>
       <div class="push-bar"><div class="push-fill" id="ps-fill"></div></div>
       <div class="action-row"><button type="button" id="ps-btn">連打して押す</button></div>
       <div class="log-box" id="ps-log">残り 8 秒</div>
     `;
     const fillEl = document.getElementById("ps-fill");
     const logEl = document.getElementById("ps-log");
+    const ojamaEl = document.getElementById("ps-ojama");
     let myTap = 0, oppTap = 0, rem = 8, ended = false;
+    let lastProcessedHit = 0;
 
     document.getElementById("ps-btn").addEventListener("click", () => {
-      if (!ended) { myTap++; set(roomRef(`players/${myRole}/taps`), myTap); }
+      if (ended) return;
+      myTap++;
+      const triggerHit = myTap % 15 === 0 ? Date.now() : null;
+      if (triggerHit) ojamaEl.textContent = "お邪魔妨害発動: 相手の連打を削り落とした";
+      syncPlayerThrottled({ taps: myTap, hitAt: triggerHit }, Boolean(triggerHit));
     });
 
-    const unsub = onValue(roomRef(`players/${oppRole}/taps`), (snap) => {
-      if (snap.exists()) oppTap = Number(snap.val() || 0);
+    const unsub = onValue(roomRef(`players/${oppRole}`), (snap) => {
+      if (!snap.exists()) return;
+      const v = snap.val();
+      if (typeof v.taps === "number") oppTap = Number(v.taps || 0);
+      if (v.hitAt && v.hitAt !== lastProcessedHit) {
+        lastProcessedHit = v.hitAt;
+        myTap = Math.max(0, myTap - 3);
+        ojamaEl.textContent = "お邪魔攻撃受信: 相手の妨害であなたの連打が3減った";
+      }
       const total = Math.max(1, myTap + oppTap);
       fillEl.style.width = `${Math.min(100, Math.max(0, (myTap / total) * 100))}%`;
     });
@@ -1060,20 +1256,31 @@
   function runBombSwapOnline() {
     stageEl.innerHTML = `
       <h2 class="stage-title">お宝＆爆弾すり替えバトル 10秒 オンライン</h2>
-      <p class="stage-rule">お宝を拾い、爆弾が来たらすり替えを押そう</p>
+      <p class="stage-rule">お宝を拾い、爆弾が来たらすり替えを押して相手のスコアを爆破しよう</p>
+      <div class="ojama-alert" id="bs-ojama">すり替えお邪魔: 爆弾すり替えで自分は+10pt、相手は-15ptの爆風ダメージ</div>
       <div class="timer-num" id="bs-item">お宝 +15pt</div>
       <div class="action-row">
         <button type="button" id="bs-take">お宝ゲット</button>
-        <button type="button" id="bs-swap">爆弾をすり替え</button>
+        <button type="button" class="ojama-btn" id="bs-swap">爆弾をすり替え</button>
       </div>
       <div class="log-box" id="bs-log">スコア同期中...</div>
     `;
     const itemEl = document.getElementById("bs-item");
     const logEl = document.getElementById("bs-log");
+    const ojamaEl = document.getElementById("bs-ojama");
     let myScore = 0, oppScore = 0, rem = 10, isBomb = false, ended = false;
+    let lastProcessedBomb = 0;
 
-    const unsub = onValue(roomRef(`players/${oppRole}/score`), (snap) => {
-      if (snap.exists()) oppScore = Number(snap.val() || 0);
+    const unsub = onValue(roomRef(`players/${oppRole}`), (snap) => {
+      if (!snap.exists()) return;
+      const v = snap.val();
+      if (typeof v.score === "number") oppScore = Number(v.score || 0);
+      if (v.bombHitAt && v.bombHitAt !== lastProcessedBomb) {
+        lastProcessedBomb = v.bombHitAt;
+        myScore = Math.max(0, myScore - 15);
+        ojamaEl.textContent = "爆弾お邪魔受信: 相手から爆弾をすり替えられ -15pt";
+        syncPlayerThrottled({ score: myScore }, true);
+      }
       logEl.textContent = `あなた: ${myScore}pt / 相手: ${oppScore}pt 残り${rem}秒`;
     });
 
@@ -1087,13 +1294,1340 @@
     document.getElementById("bs-take").addEventListener("click", () => {
       if (ended) return;
       myScore = isBomb ? Math.max(0, myScore - 20) : myScore + 15;
-      set(roomRef(`players/${myRole}/score`), myScore);
+      syncPlayerThrottled({ score: myScore }, true);
     });
 
     document.getElementById("bs-swap").addEventListener("click", () => {
       if (ended || !isBomb) return;
       myScore += 10;
-      set(roomRef(`players/${myRole}/score`), myScore);
+      ojamaEl.textContent = "お邪魔成功: 相手に爆弾をすり替えて -15pt 爆破";
+      syncPlayerThrottled({ score: myScore, bombHitAt: Date.now() }, true);
+    });
+
+    const secTimer = setInterval(() => {
+      if (ended) return;
+      rem--;
+      logEl.textContent = `あなた: ${myScore}pt / 相手: ${oppScore}pt 残り${rem}秒`;
+      if (rem <= 0) {
+        ended = true; clearInterval(spawner); clearInterval(secTimer);
+        awardPointOnline(myScore >= oppScore ? myRole : oppRole, `最終 ${myScore}pt vs ${oppScore}pt`);
+      }
+    }, 1000);
+
+    activeCleanup = () => { ended = true; clearInterval(spawner); clearInterval(secTimer); unsub(); };
+  }
+
+  document.getElementById("btn-join-room").addEventListener("click", () => joinRoom(roomInput.value));
+  btnStartRound.addEventListener("click", startRoundOnline);
+  btnResetMatch.addEventListener("click", resetMatchOnline);
+
+  joinRoom(roomCode);
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NANZAN 5PT SYNC ARENA OJAMA</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", sans-serif;
+    background: radial-gradient(circle at 50% 0%, #24344d, #0b101b 72%);
+    color: #f8fafc;
+    min-height: 100vh;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  header {
+    width: 100%;
+    max-width: 860px;
+    background: rgba(8, 13, 24, 0.88);
+    border: 2px solid gold;
+    border-radius: 14px;
+    padding: 12px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 18px;
+    color: gold;
+    letter-spacing: 0.04em;
+  }
+  .room-box {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .room-box input {
+    background: #0f172a;
+    color: #fff;
+    border: 1px solid rgba(255, 215, 0, 0.55);
+    border-radius: 7px;
+    padding: 6px 10px;
+    width: 128px;
+    font-family: inherit;
+    font-weight: bold;
+  }
+  .role-badge {
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid #38bdf8;
+    color: #bae6fd;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .card {
+    width: 100%;
+    max-width: 860px;
+    background: rgba(15, 23, 42, 0.94);
+    border: 2px solid rgba(255, 215, 0, 0.45);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  }
+  .scoreboard {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    background: rgba(2, 6, 23, 0.72);
+    border: 1px solid rgba(255, 215, 0, 0.28);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+  .player-score {
+    text-align: center;
+  }
+  .player-score .name {
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-bottom: 2px;
+  }
+  .player-score .pts {
+    font-size: 30px;
+    font-weight: bold;
+    color: gold;
+    line-height: 1.1;
+  }
+  .pips-row {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .pip {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(148, 163, 184, 0.25);
+    border: 1px solid rgba(255, 215, 0, 0.4);
+  }
+  .pip.active {
+    background: gold;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
+  }
+  .vs-badge {
+    background: gold;
+    color: #111;
+    font-weight: bold;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    text-align: center;
+  }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    background: rgba(30, 41, 59, 0.45);
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .controls-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  select, button {
+    font-family: inherit;
+    border-radius: 9px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.08s ease, background-color 0.15s ease;
+  }
+  select {
+    background: #0f172a;
+    color: #fef08a;
+    border: 1px solid gold;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  button {
+    background: gold;
+    color: #111;
+    border: none;
+    padding: 9px 16px;
+    font-size: 13px;
+  }
+  button:hover:not(:disabled) {
+    background: #ffe45c;
+  }
+  button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  button:disabled {
+    opacity: 0.42;
+    cursor: default;
+  }
+  button.secondary {
+    background: #334155;
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+  }
+  button.secondary:hover:not(:disabled) {
+    background: #475569;
+  }
+  button.ojama-btn {
+    background: #f43f5e;
+    color: #fff;
+  }
+  button.ojama-btn:hover:not(:disabled) {
+    background: #fb7185;
+  }
+  .stage-box {
+    background: linear-gradient(180deg, rgba(10, 16, 30, 0.94), rgba(2, 6, 23, 0.96));
+    border: 1px solid rgba(255, 215, 0, 0.25);
+    border-radius: 14px;
+    padding: 18px;
+    min-height: 350px;
+  }
+  .stage-title {
+    margin: 0 0 6px 0;
+    color: gold;
+    font-size: 19px;
+  }
+  .stage-rule {
+    margin: 0 0 14px 0;
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .status-banner {
+    background: rgba(255, 215, 0, 0.12);
+    border-left: 4px solid gold;
+    padding: 9px 12px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #fef08a;
+  }
+  .ojama-alert {
+    background: rgba(244, 63, 94, 0.2);
+    border: 1px solid #f43f5e;
+    color: #fecdd3;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+  .hp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .hp-card {
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 13px;
+  }
+  .hp-meter {
+    display: flex;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .hp-pip {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: #4ade80;
+  }
+  .hp-pip.empty {
+    background: rgba(148, 163, 184, 0.22);
+  }
+  .timer-num {
+    text-align: center;
+    font-size: 25px;
+    font-weight: bold;
+    color: #4ade80;
+    margin: 8px 0 12px 0;
+  }
+  .timer-num.danger {
+    color: #f87171;
+  }
+  .hand-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .hand-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    border: 2px solid rgba(255, 215, 0, 0.45);
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .hand-btn:hover:not(:disabled) {
+    background: rgba(255, 215, 0, 0.18);
+  }
+  .hand-btn.special { border-color: #38bdf8; }
+  .hand-btn.booboo { border-color: #f472b6; }
+  .hand-sub {
+    font-size: 11px;
+    color: #cbd5e1;
+    font-weight: normal;
+  }
+  canvas {
+    width: 100%;
+    height: 230px;
+    background: rgba(8, 15, 29, 0.96);
+    border: 1px solid rgba(255, 215, 0, 0.35);
+    border-radius: 10px;
+    display: block;
+    margin-bottom: 12px;
+  }
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+  .gauge-track {
+    width: 100%;
+    height: 30px;
+    background: #1e293b;
+    border-radius: 999px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    margin: 14px 0;
+  }
+  .gauge-target {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 78%;
+    width: 10%;
+    background: rgba(74, 222, 128, 0.45);
+    border-left: 2px solid #4ade80;
+    border-right: 2px solid #4ade80;
+  }
+  .gauge-cursor {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    background: gold;
+    left: 0%;
+  }
+  .push-bar {
+    width: 100%;
+    height: 32px;
+    background: #ef4444;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    margin: 14px 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .push-fill {
+    height: 100%;
+    width: 50%;
+    background: #38bdf8;
+    transition: width 0.08s linear;
+  }
+  .log-box {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(30, 41, 59, 0.55);
+    font-size: 13px;
+    color: #fde68a;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>NANZAN 5点先取 お邪魔同期アリーナ</h1>
+  <div class="room-box">
+    <span class="role-badge" id="role-badge">接続中...</span>
+    <span>ルーム:</span>
+    <input id="room-input" type="text" value="NANZAN-01" maxlength="16">
+    <button type="button" id="btn-join-room">入室・同期</button>
+  </div>
+</header>
+
+<div class="card">
+  <div class="scoreboard">
+    <div class="player-score">
+      <div class="name" id="p1-label">P1 ホスト</div>
+      <div class="pts" id="p1-pts">0</div>
+      <div class="pips-row" id="p1-pips"></div>
+    </div>
+    <div class="vs-badge" id="match-info">5点先取 / 第1戦</div>
+    <div class="player-score">
+      <div class="name" id="p2-label">P2 ゲスト</div>
+      <div class="pts" id="p2-pts">0</div>
+      <div class="pips-row" id="p2-pips"></div>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="controls-group">
+      <label for="game-select">種目: </label>
+      <select id="game-select">
+        <option value="random">ランダム選出</option>
+        <option value="janken">南山柊じゃんけん</option>
+        <option value="crash">ナンザン・クラッシュ 直接バトル</option>
+        <option value="ojama_dino">お邪魔サボテンバトル</option>
+        <option value="survival_dino">ナンザン・サバイバルレース</option>
+        <option value="stop">ギリギリストップ対戦</option>
+        <option value="feint">フェイント・ジャンプ合戦</option>
+        <option value="push">大暴れ押し合いバトル</option>
+        <option value="bomb_swap">お宝＆爆弾すり替えバトル</option>
+      </select>
+    </div>
+    <div class="controls-group">
+      <button type="button" id="btn-start-round">ラウンド開始 同期</button>
+      <button type="button" class="secondary" id="btn-reset-match">5点マッチ初期化</button>
+    </div>
+  </div>
+
+  <div class="stage-box" id="stage">
+    <h2 class="stage-title">オンラインお邪魔同期ロビー</h2>
+    <p class="stage-rule">2台の端末で同じルームコードを入力し、入室・同期を押してください。ラウンド開始 同期を押すと両端末の画面とお邪魔イベントが連動します。</p>
+    <div class="status-banner" id="conn-status">Firebase Realtime Database 待機中...</div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, set, get, update, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA7C2Vz4IHK0OvF-tpDfxtkKxURHrQIJ4g",
+    authDomain: "q-pool.firebaseapp.com",
+    databaseURL: "https://q-pool-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "q-pool",
+    storageBucket: "q-pool.firebasestorage.app",
+    messagingSenderId: "737918955662",
+    appId: "1:737918955662:web:556fdeb24b6751509199df",
+    measurementId: "G-T807HHVX9H"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const TARGET_WIN_POINTS = 5;
+  const GAME_LIST = [
+    "janken", "crash", "ojama_dino", "survival_dino",
+    "stop", "feint", "push", "bomb_swap"
+  ];
+
+  let clientId = sessionStorage.getItem("nanzanOnlineClientId");
+  if (!clientId) {
+    clientId = "c_" + Math.random().toString(36).slice(2, 9);
+    sessionStorage.setItem("nanzanOnlineClientId", clientId);
+  }
+
+  let roomCode = (sessionStorage.getItem("nanzanRoomCode") || "NANZAN-01").trim() || "NANZAN-01";
+  let myRole = "p1";
+  let oppRole = "p2";
+  let roomData = null;
+  let lastLaunchedStamp = "";
+  let activeCleanup = null;
+  let unsubRoom = null;
+  let lastSyncSentAt = 0;
+
+  const roleBadge = document.getElementById("role-badge");
+  const roomInput = document.getElementById("room-input");
+  const p1Label = document.getElementById("p1-label");
+  const p2Label = document.getElementById("p2-label");
+  const p1PtsEl = document.getElementById("p1-pts");
+  const p2PtsEl = document.getElementById("p2-pts");
+  const p1PipsEl = document.getElementById("p1-pips");
+  const p2PipsEl = document.getElementById("p2-pips");
+  const matchInfoEl = document.getElementById("match-info");
+  const gameSelectEl = document.getElementById("game-select");
+  const stageEl = document.getElementById("stage");
+  const btnStartRound = document.getElementById("btn-start-round");
+  const btnResetMatch = document.getElementById("btn-reset-match");
+
+  roomInput.value = roomCode;
+
+  function renderPips(container, pts) {
+    container.innerHTML = "";
+    for (let i = 0; i < TARGET_WIN_POINTS; i++) {
+      const span = document.createElement("span");
+      span.className = "pip" + (i < pts ? " active" : "");
+      container.appendChild(span);
+    }
+  }
+
+  function roomRef(path = "") {
+    return ref(db, `arenaRooms/${roomCode}${path ? "/" + path : ""}`);
+  }
+
+  function syncPlayerThrottled(payload, force = false) {
+    const now = performance.now();
+    if (!force && now - lastSyncSentAt < 45) return;
+    lastSyncSentAt = now;
+    set(roomRef(`players/${myRole}`), { ...payload, at: Date.now() }).catch(() => {});
+  }
+
+  function cleanupStage() {
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
+    }
+  }
+
+  function updateHeaderFromRoom(data) {
+    const p1Pts = Number(data?.p1Pts || 0);
+    const p2Pts = Number(data?.p2Pts || 0);
+    const roundNum = Number(data?.roundNum || 1);
+    const matchOver = p1Pts >= TARGET_WIN_POINTS || p2Pts >= TARGET_WIN_POINTS;
+
+    p1PtsEl.textContent = String(p1Pts);
+    p2PtsEl.textContent = String(p2Pts);
+    renderPips(p1PipsEl, p1Pts);
+    renderPips(p2PipsEl, p2Pts);
+
+    p1Label.textContent = myRole === "p1" ? "P1 あなた" : "P1 相手";
+    p2Label.textContent = myRole === "p2" ? "P2 あなた" : "P2 相手";
+
+    if (matchOver) {
+      const iWon = (myRole === "p1" && p1Pts >= TARGET_WIN_POINTS) || (myRole === "p2" && p2Pts >= TARGET_WIN_POINTS);
+      matchInfoEl.textContent = iWon ? "あなたの5点優勝" : "相手の5点優勝";
+      btnStartRound.disabled = true;
+    } else {
+      matchInfoEl.textContent = `5点先取 / 第${roundNum}戦`;
+      btnStartRound.disabled = false;
+    }
+  }
+
+  async function awardPointOnline(winnerRole, reasonText) {
+    cleanupStage();
+    const snap = await get(roomRef());
+    const cur = snap.exists() ? snap.val() : { p1Pts: 0, p2Pts: 0, roundNum: 1 };
+    const nextP1 = Number(cur.p1Pts || 0) + (winnerRole === "p1" ? 1 : 0);
+    const nextP2 = Number(cur.p2Pts || 0) + (winnerRole === "p2" ? 1 : 0);
+    const nextRound = Number(cur.roundNum || 1) + 1;
+    const matchOver = nextP1 >= TARGET_WIN_POINTS || nextP2 >= TARGET_WIN_POINTS;
+
+    await update(roomRef(), {
+      p1Pts: nextP1,
+      p2Pts: nextP2,
+      roundNum: matchOver ? nextRound - 1 : nextRound,
+      activeGame: null,
+      lastResult: {
+        winnerRole,
+        reasonText,
+        p1Pts: nextP1,
+        p2Pts: nextP2,
+        matchOver,
+        at: Date.now()
+      }
+    });
+  }
+
+  function renderResultBanner(res) {
+    if (!res) return;
+    const iWonRound = res.winnerRole === myRole;
+    if (res.matchOver) {
+      stageEl.innerHTML = `
+        <h2 class="stage-title">${iWonRound ? "あなた" : "相手"} が5点先取で優勝</h2>
+        <p class="stage-rule">決着理由: ${res.reasonText}</p>
+        <div class="status-banner">最終スコア: P1 ${res.p1Pts} - ${res.p2Pts} P2</div>
+        <button type="button" id="btn-rematch-inline">新しい5点マッチを始める</button>
+      `;
+      document.getElementById("btn-rematch-inline")?.addEventListener("click", resetMatchOnline);
+      return;
+    }
+    stageEl.innerHTML = `
+      <h2 class="stage-title">${iWonRound ? "ラウンド勝利 +1pt" : "ラウンド敗北 相手+1pt"}</h2>
+      <p class="stage-rule">${res.reasonText}</p>
+      <div class="status-banner">現在: P1 ${res.p1Pts}pt - P2 ${res.p2Pts}pt / 目標 5pt</div>
+      <p class="stage-rule">上のラウンド開始 同期を押すと次のミニゲームが始まります。</p>
+    `;
+  }
+
+  async function startRoundOnline() {
+    const snap = await get(roomRef());
+    const cur = snap.exists() ? snap.val() : {};
+    if (Number(cur.p1Pts || 0) >= TARGET_WIN_POINTS || Number(cur.p2Pts || 0) >= TARGET_WIN_POINTS) return;
+
+    const sel = gameSelectEl.value;
+    const gameKey = sel === "random" ? GAME_LIST[Math.floor(Math.random() * GAME_LIST.length)] : sel;
+    const stamp = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
+    await remove(roomRef("janken"));
+    await remove(roomRef("players"));
+    await update(roomRef(), {
+      activeGame: {
+        gameKey,
+        roundNum: Number(cur.roundNum || 1),
+        stamp,
+        startedAt: Date.now()
+      }
+    });
+  }
+
+  async function resetMatchOnline() {
+    cleanupStage();
+    lastLaunchedStamp = "";
+    await set(roomRef(), {
+      p1Id: myRole === "p1" ? clientId : (roomData?.p1Id || clientId),
+      p2Id: myRole === "p2" ? clientId : (roomData?.p2Id || null),
+      p1Pts: 0,
+      p2Pts: 0,
+      roundNum: 1,
+      activeGame: null,
+      lastResult: null,
+      updatedAt: Date.now()
+    });
+  }
+
+  function launchGame(gameKey, roundNum) {
+    cleanupStage();
+    if (gameKey === "janken") runNanzanJankenOnline(roundNum);
+    else if (gameKey === "crash") runNanzanCrashSync();
+    else if (gameKey === "ojama_dino") runDinoSync(true);
+    else if (gameKey === "survival_dino") runDinoSync(false);
+    else if (gameKey === "stop") runStopOnline();
+    else if (gameKey === "feint") runFeintOnline();
+    else if (gameKey === "push") runPushOnline();
+    else if (gameKey === "bomb_swap") runBombSwapOnline();
+  }
+
+  async function joinRoom(code) {
+    cleanupStage();
+    if (typeof unsubRoom === "function") unsubRoom();
+
+    roomCode = (code || "NANZAN-01").trim() || "NANZAN-01";
+    roomInput.value = roomCode;
+    sessionStorage.setItem("nanzanRoomCode", roomCode);
+    lastLaunchedStamp = "";
+
+    const snap = await get(roomRef());
+    if (!snap.exists()) {
+      myRole = "p1";
+      oppRole = "p2";
+      await set(roomRef(), {
+        p1Id: clientId,
+        p2Id: null,
+        p1Pts: 0,
+        p2Pts: 0,
+        roundNum: 1,
+        activeGame: null,
+        lastResult: null,
+        updatedAt: Date.now()
+      });
+    } else {
+      const val = snap.val() || {};
+      if (val.p1Id === clientId) {
+        myRole = "p1";
+        oppRole = "p2";
+      } else if (val.p2Id === clientId || !val.p2Id) {
+        myRole = "p2";
+        oppRole = "p1";
+        await update(roomRef(), { p2Id: clientId });
+      } else {
+        myRole = "p2";
+        oppRole = "p1";
+      }
+    }
+
+    roleBadge.textContent = `あなた: ${myRole.toUpperCase()} / ルーム: ${roomCode}`;
+
+    unsubRoom = onValue(roomRef(), (snapshot) => {
+      if (!snapshot.exists()) return;
+      const data = snapshot.val();
+      roomData = data;
+      updateHeaderFromRoom(data);
+
+      const statusEl = document.getElementById("conn-status");
+      if (statusEl) {
+        const hasP2 = Boolean(data.p2Id);
+        statusEl.textContent = hasP2
+          ? `ルーム ${roomCode} 接続中 / 2人お邪魔同期スタンバイ完了`
+          : `ルーム ${roomCode} 待機中 / もう1台の端末で入室してください`;
+      }
+
+      const ag = data.activeGame;
+      if (ag && ag.stamp && ag.stamp !== lastLaunchedStamp) {
+        lastLaunchedStamp = ag.stamp;
+        launchGame(ag.gameKey, Number(ag.roundNum || 1));
+      } else if (!ag && data.lastResult && !activeCleanup) {
+        renderResultBanner(data.lastResult);
+      }
+    });
+  }
+
+  function renderHpPips(hp) {
+    let html = '<div class="hp-meter">';
+    for (let i = 0; i < 5; i++) {
+      html += `<div class="hp-pip ${i < hp ? "" : "empty"}"></div>`;
+    }
+    html += "</div>";
+    return html;
+  }
+
+  function resolveNanzanJanken(p1State, p2State) {
+    const a = p1State.hand;
+    const b = p2State.hand;
+    let p1Delta = 0, p2Delta = 0;
+    let outcome = "draw", reason = "";
+    let nextP1Bd = p1State.boobooDrawCount || 0;
+    let nextP2Bd = p2State.boobooDrawCount || 0;
+
+    if (a === "booboo" || b === "booboo") {
+      if (a === "booboo" && b === "paper") {
+        outcome = "p2_win"; p1Delta = -1; reason = "P1のブーブーはP2のパーに負けた";
+      } else if (b === "booboo" && a === "paper") {
+        outcome = "p1_win"; p2Delta = -1; reason = "P2のブーブーをP1のパーで撃破";
+      } else {
+        outcome = "draw"; reason = "ブーブーあいこ";
+        if (a === "booboo") nextP1Bd++;
+        if (b === "booboo") nextP2Bd++;
+      }
+    } else if (a === "gyuin" || b === "gyuin") {
+      if (a === "gyuin" && b === "gyuin") {
+        outcome = "draw"; reason = "ギュイーン同士であいこ";
+      } else if (a === "gyuin") {
+        outcome = "p1_win"; p2Delta = -1; reason = "P1のギュイーン炸裂";
+      } else {
+        outcome = "p2_win"; p1Delta = -1; reason = "P2のギュイーン炸裂";
+      }
+    } else {
+      if (a === b) {
+        outcome = "draw"; reason = "あいこ";
+      } else if (
+        (a === "rock" && b === "scissors") ||
+        (a === "scissors" && b === "paper") ||
+        (a === "paper" && b === "rock")
+      ) {
+        outcome = "p1_win"; p2Delta = -1; reason = "P1のじゃんけん勝利";
+      } else {
+        outcome = "p2_win"; p1Delta = -1; reason = "P2のじゃんけん勝利";
+      }
+    }
+
+    if (nextP1Bd >= 3) {
+      p2Delta = -999; outcome = "p1_ko"; reason = "P1がブーブー3回あいこ達成、P2のHPを0にしてKO勝利";
+    } else if (nextP2Bd >= 3) {
+      p1Delta = -999; outcome = "p2_ko"; reason = "P2がブーブー3回あいこ達成、P1のHPを0にしてKO勝利";
+    }
+
+    return { outcome, reason, p1Delta, p2Delta, nextP1Bd, nextP2Bd };
+  }
+
+  function runNanzanJankenOnline(roundNum) {
+    let turnIndex = 1;
+    let myHp = 5, oppHp = 5;
+    let myGyuinUsed = false, oppGyuinUsed = false;
+    let myBd = 0, oppBd = 0;
+    let turnInterval = null;
+    let unsubTurn = null;
+    let submittedThisTurn = false;
+
+    const handNames = { rock: "グー", scissors: "チョキ", paper: "パー", gyuin: "ギュイーン", booboo: "ブーブー" };
+
+    function startTurn() {
+      if (typeof unsubTurn === "function") unsubTurn();
+      if (turnInterval) clearInterval(turnInterval);
+      submittedThisTurn = false;
+      const turnKey = `r${roundNum}_t${turnIndex}`;
+
+      stageEl.innerHTML = `
+        <h2 class="stage-title">南山柊じゃんけん HP5 / 制限時間5秒</h2>
+        <p class="stage-rule">グーチョキパーは通常、ギュイーンは1回限定勝ち、ブーブーはパー負け・他あいこで3回あいこにより相手HP0KO</p>
+        <div class="hp-grid">
+          <div class="hp-card">
+            <div><b>あなた ${myRole.toUpperCase()}</b>: HP ${myHp} / 5</div>
+            ${renderHpPips(myHp)}
+            <div style="margin-top:6px;">ギュイーン: ${myGyuinUsed ? "使用済" : "未使用"} / ブーブーあいこ: ${myBd}/3</div>
+          </div>
+          <div class="hp-card">
+            <div><b>相手 ${oppRole.toUpperCase()}</b>: HP ${oppHp} / 5</div>
+            ${renderHpPips(oppHp)}
+            <div style="margin-top:6px;">ギュイーン: ${oppGyuinUsed ? "使用済" : "未使用"} / ブーブーあいこ: ${oppBd}/3</div>
+          </div>
+        </div>
+        <div class="timer-num" id="jk-timer">残り 5 秒</div>
+        <div class="hand-grid">
+          <button type="button" class="hand-btn" data-hand="rock">グー<span class="hand-sub">チョキに勝つ</span></button>
+          <button type="button" class="hand-btn" data-hand="scissors">チョキ<span class="hand-sub">パーに勝つ</span></button>
+          <button type="button" class="hand-btn" data-hand="paper">パー<span class="hand-sub">グーとブーブーに勝つ</span></button>
+          <button type="button" class="hand-btn special" data-hand="gyuin" ${myGyuinUsed ? "disabled" : ""}>
+            ギュイーン<span class="hand-sub">${myGyuinUsed ? "使用済" : "1回限定"}</span>
+          </button>
+          <button type="button" class="hand-btn booboo" data-hand="booboo">
+            ブーブー<span class="hand-sub">パー以外あいこ 3回KO</span>
+          </button>
+        </div>
+        <div class="log-box" id="jk-log">手を選んでください 5秒経過で自動選択</div>
+      `;
+
+      const timerEl = document.getElementById("jk-timer");
+      const logEl = document.getElementById("jk-log");
+
+      async function sendHand(hand) {
+        if (submittedThisTurn) return;
+        submittedThisTurn = true;
+        document.querySelectorAll(".hand-btn").forEach((b) => (b.disabled = true));
+        logEl.textContent = `${handNames[hand]} を送信しました。相手の選択待ち...`;
+        await set(roomRef(`janken/turns/${turnKey}/${myRole}`), {
+          hand,
+          at: Date.now()
+        });
+      }
+
+      document.querySelectorAll(".hand-btn").forEach((btn) => {
+        btn.addEventListener("click", () => sendHand(btn.dataset.hand));
+      });
+
+      let rem = 5;
+      turnInterval = setInterval(() => {
+        rem--;
+        if (rem > 0) {
+          timerEl.textContent = `残り ${rem} 秒`;
+          timerEl.classList.toggle("danger", rem <= 2);
+        } else {
+          clearInterval(turnInterval);
+          timerEl.textContent = "時間切れ 自動選択";
+          const fallback = ["rock", "scissors", "paper", "booboo"][Math.floor(Math.random() * 4)];
+          sendHand(fallback);
+        }
+      }, 1000);
+
+      unsubTurn = onValue(roomRef(`janken/turns/${turnKey}`), async (snap) => {
+        if (!snap.exists()) return;
+        const val = snap.val();
+        if (!val.p1 || !val.p2) return;
+
+        if (typeof unsubTurn === "function") unsubTurn();
+        clearInterval(turnInterval);
+
+        const p1Hand = val.p1.hand;
+        const p2Hand = val.p2.hand;
+        const p1State = {
+          hand: p1Hand,
+          boobooDrawCount: myRole === "p1" ? myBd : oppBd
+        };
+        const p2State = {
+          hand: p2Hand,
+          boobooDrawCount: myRole === "p2" ? myBd : oppBd
+        };
+
+        const res = resolveNanzanJanken(p1State, p2State);
+        const nextP1Hp = Math.max(0, (myRole === "p1" ? myHp : oppHp) + res.p1Delta);
+        const nextP2Hp = Math.max(0, (myRole === "p2" ? myHp : oppHp) + res.p2Delta);
+
+        if (myRole === "p1") {
+          myHp = nextP1Hp; oppHp = nextP2Hp;
+          myBd = res.nextP1Bd; oppBd = res.nextP2Bd;
+          if (p1Hand === "gyuin") myGyuinUsed = true;
+          if (p2Hand === "gyuin") oppGyuinUsed = true;
+        } else {
+          oppHp = nextP1Hp; myHp = nextP2Hp;
+          oppBd = res.nextP1Bd; myBd = res.nextP2Bd;
+          if (p2Hand === "gyuin") myGyuinUsed = true;
+          if (p1Hand === "gyuin") oppGyuinUsed = true;
+        }
+
+        logEl.textContent = `P1: ${handNames[p1Hand]} vs P2: ${handNames[p2Hand]} / ${res.reason}`;
+
+        if (myRole === "p1") {
+          if (nextP2Hp <= 0 && nextP1Hp > 0) {
+            setTimeout(() => awardPointOnline("p1", res.reason), 900);
+          } else if (nextP1Hp <= 0 && nextP2Hp > 0) {
+            setTimeout(() => awardPointOnline("p2", res.reason), 900);
+          } else {
+            turnIndex++;
+            setTimeout(() => startTurn(), 1100);
+          }
+        } else {
+          turnIndex++;
+          if (myHp > 0 && oppHp > 0) {
+            setTimeout(() => startTurn(), 1100);
+          }
+        }
+      });
+    }
+
+    activeCleanup = () => {
+      clearInterval(turnInterval);
+      if (typeof unsubTurn === "function") unsubTurn();
+    };
+    startTurn();
+  }
+
+  function runNanzanCrashSync() {
+    stageEl.innerHTML = `
+      <h2 class="stage-title">ナンザン・クラッシュ 共有画面直接バトル</h2>
+      <p class="stage-rule">左右キーで移動、Spaceまたは突進で相手にぶつかり3ヒット奪おう。突進ヒットで相手を吹っ飛ばし再突進を遅延させるお邪魔効果付き。</p>
+      <div class="ojama-alert" id="cr-ojama">お邪魔スタンバイ: 突進を当てると相手を大きく弾き飛ばす</div>
+      <canvas id="c-crash" width="780" height="230"></canvas>
+      <div class="action-row">
+        <button type="button" id="cr-left">左へ移動</button>
+        <button type="button" id="cr-right">右へ移動</button>
+        <button type="button" id="cr-dash">突進アタック</button>
+      </div>
+      <div class="log-box" id="cr-log">共有画面同期中...</div>
+    `;
+    const canvas = document.getElementById("c-crash");
+    const ctx = canvas.getContext("2d");
+    const logEl = document.getElementById("cr-log");
+    const ojamaEl = document.getElementById("cr-ojama");
+
+    let myX = myRole === "p1" ? 190 : 590;
+    let myVx = 0, myHp = 3, myDash = 0, myFlash = 0, myStun = 0;
+    let oppX = myRole === "p1" ? 590 : 190;
+    let oppHp = 3, oppDash = 0, oppFlash = 0;
+    let keys = {}, ended = false, rafId = 0;
+
+    function triggerDash() {
+      if (ended || myDash > 0 || myStun > 0) return;
+      myVx = (oppX >= myX ? 1 : -1) * 14;
+      myDash = 22;
+      syncPlayerThrottled({ x: myX, hp: myHp, dash: myDash, flash: myFlash }, true);
+    }
+
+    document.getElementById("cr-left").addEventListener("pointerdown", () => (keys["ArrowLeft"] = true));
+    document.getElementById("cr-left").addEventListener("pointerup", () => (keys["ArrowLeft"] = false));
+    document.getElementById("cr-right").addEventListener("pointerdown", () => (keys["ArrowRight"] = true));
+    document.getElementById("cr-right").addEventListener("pointerup", () => (keys["ArrowRight"] = false));
+    document.getElementById("cr-dash").addEventListener("click", triggerDash);
+
+    const onKd = (e) => { keys[e.code] = true; if (e.code === "Space") triggerDash(); };
+    const onKu = (e) => (keys[e.code] = false);
+    window.addEventListener("keydown", onKd);
+    window.addEventListener("keyup", onKu);
+
+    const unsubOpp = onValue(roomRef(`players/${oppRole}`), (snap) => {
+      if (!snap.exists()) return;
+      const v = snap.val();
+      if (typeof v.x === "number") oppX = v.x;
+      if (typeof v.hp === "number") oppHp = v.hp;
+      oppDash = Number(v.dash || 0);
+      oppFlash = Number(v.flash || 0);
+    });
+
+    function loop() {
+      if (ended) return;
+      if (myStun > 0) myStun--;
+      if (myStun <= 0) {
+        if (keys["ArrowLeft"] || keys["KeyA"]) myVx -= 0.95;
+        if (keys["ArrowRight"] || keys["KeyD"]) myVx += 0.95;
+      }
+      if (myDash > 0) myDash--;
+      if (myFlash > 0) myFlash--;
+
+      myX = Math.max(40, Math.min(740, myX + myVx));
+      myVx *= 0.87;
+
+      if (Math.abs(oppX - myX) < 42 && oppDash > 0 && myDash <= 0 && myFlash <= 0) {
+        myHp = Math.max(0, myHp - 1);
+        myVx = (myX >= oppX ? 1 : -1) * 16;
+        myFlash = 18;
+        myStun = 24;
+        ojamaEl.textContent = "お邪魔ヒット: 相手の突進で吹っ飛ばされ硬直中";
+        logEl.textContent = `相手の突進がヒット 残りHP: ${myHp}`;
+        syncPlayerThrottled({ x: myX, hp: myHp, dash: myDash, flash: myFlash }, true);
+      } else {
+        syncPlayerThrottled({ x: myX, hp: myHp, dash: myDash, flash: myFlash });
+      }
+
+      const p1DrawX = myRole === "p1" ? myX : oppX;
+      const p1DrawHp = myRole === "p1" ? myHp : oppHp;
+      const p1DrawDash = myRole === "p1" ? myDash : oppDash;
+      const p1DrawFlash = myRole === "p1" ? myFlash : oppFlash;
+
+      const p2DrawX = myRole === "p2" ? myX : oppX;
+      const p2DrawHp = myRole === "p2" ? myHp : oppHp;
+      const p2DrawDash = myRole === "p2" ? myDash : oppDash;
+      const p2DrawFlash = myRole === "p2" ? myFlash : oppFlash;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "rgba(255, 215, 0, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(20, 166); ctx.lineTo(760, 166); ctx.stroke();
+
+      if (p1DrawDash > 0) {
+        ctx.strokeStyle = "#fef08a";
+        ctx.strokeRect(p1DrawX - 24, 124, 48, 42);
+      }
+      ctx.fillStyle = p1DrawFlash > 0 ? "#ffffff" : "gold";
+      ctx.fillRect(p1DrawX - 18, 130, 36, 36);
+
+      if (p2DrawDash > 0) {
+        ctx.strokeStyle = "#fda4af";
+        ctx.strokeRect(p2DrawX - 24, 124, 48, 42);
+      }
+      ctx.fillStyle = p2DrawFlash > 0 ? "#ffffff" : "#f43f5e";
+      ctx.fillRect(p2DrawX - 18, 130, 36, 36);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 13px 'Yu Gothic', sans-serif";
+      ctx.fillText(`P1 HP: ${p1DrawHp}   P2 HP: ${p2DrawHp}`, 22, 28);
+
+      if (oppHp <= 0) {
+        ended = true;
+        awardPointOnline(myRole, "ナンザン・クラッシュで相手をKO");
+        return;
+      }
+      if (myHp <= 0) {
+        ended = true;
+        awardPointOnline(oppRole, "ナンザン・クラッシュでKOされた");
+        return;
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+    rafId = requestAnimationFrame(loop);
+
+    activeCleanup = () => {
+      ended = true;
+      cancelAnimationFrame(rafId);
+      unsubOpp();
+      window.removeEventListener("keydown", onKd);
+      window.removeEventListener("keyup", onKu);
+    };
+  }
+
+  function runDinoSync(isOjama) {
+    stageEl.innerHTML = `
+      <h2 class="stage-title">${isOjama ? "お邪魔サボテンバトル 共有画面" : "ナンザン・サバイバルレース 共有画面"}</h2>
+      <p class="stage-rule">${isOjama ? "サボテンをかわしてゲージ4で相手にお邪魔3連サボテンを送り込み、先に800m到達で勝利" : "サボテンを避けて先に800m到達するか生き残った方の勝ち"}</p>
+      <div class="ojama-alert" id="dn-ojama">${isOjama ? "お邪魔ゲージ: 0 / 4 で相手へ3連大サボテン攻撃" : "サバイバルレース: 800m先取または生存勝利"}</div>
+      <canvas id="c-dino" width="780" height="230"></canvas>
+      <div class="action-row"><button type="button" id="dn-jump">ジャンプ Space</button></div>
+      <div class="log-box" id="dn-log">共有画面同期中...</div>
+    `;
+    const canvas = document.getElementById("c-dino");
+    const ctx = canvas.getContext("2d");
+    const logEl = document.getElementById("dn-log");
+    const ojamaEl = document.getElementById("dn-ojama");
+
+    let myY = 140, myVy = 0, myGrounded = true;
+    let oppY = 140, oppDist = 0, myDist = 0;
+    let ojamaCharge = 0, obstacles = [], frame = 0, ended = false, rafId = 0;
+    let lastProcessedOjama = 0;
+
+    function jump() { if (myGrounded && !ended) { myVy = -10.6; myGrounded = false; } }
+    document.getElementById("dn-jump").addEventListener("click", jump);
+    const onKey = (e) => { if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); jump(); } };
+    window.addEventListener("keydown", onKey);
+
+    const unsubOpp = onValue(roomRef(`players/${oppRole}`), (snap) => {
+      if (!snap.exists()) return;
+      const v = snap.val();
+      if (typeof v.dist === "number") oppDist = v.dist;
+      if (typeof v.y === "number") oppY = v.y;
+      if (v.ojamaAt && v.ojamaAt !== lastProcessedOjama) {
+        lastProcessedOjama = v.ojamaAt;
+        myDist = Math.max(0, myDist - 45);
+        obstacles.push({ x: 780, count: 3, w: 20, h: 38, isOjamaWave: true });
+        ojamaEl.textContent = "お邪魔攻撃受信: 相手から3連大サボテンと距離ダウン攻撃";
+        logEl.textContent = "相手からお邪魔サボテンが飛んできた";
+      }
+    });
+
+    function loop() {
+      if (ended) return;
+      frame++;
+      myDist += 1.4;
+      if (!myGrounded) { myY += myVy; myVy += 0.65; if (myY >= 140) { myY = 140; myVy = 0; myGrounded = true; } }
+      if (frame % 75 === 0) {
+        const isTriple = Math.random() < 0.35;
+        obstacles.push({ x: 800, count: isTriple ? 3 : 1, w: 18, h: isTriple ? 36 : 28, isOjamaWave: false });
+      }
+
+      let sentOjama = false;
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i];
+        o.x -= o.isOjamaWave ? 8.2 : 6.5;
+        const totalW = o.count * 22;
+        if (70 + 26 > o.x && 70 < o.x + totalW && myY + 32 > 176 - o.h) {
+          ended = true;
+          awardPointOnline(oppRole, "サボテンに激突した");
+          return;
+        }
+        if (o.x + totalW < -20) {
+          obstacles.splice(i, 1);
+          if (isOjama) {
+            ojamaCharge++;
+            if (ojamaCharge >= 4) {
+              ojamaCharge = 0;
+              sentOjama = true;
+              ojamaEl.textContent = "お邪魔発動: 相手に3連大サボテンを送り込んだ";
+            } else {
+              ojamaEl.textContent = `お邪魔ゲージ: ${ojamaCharge} / 4 で相手へ3連大サボテン攻撃`;
+            }
+          }
+        }
+      }
+
+      syncPlayerThrottled({
+        dist: myDist,
+        y: myY,
+        ojamaAt: sentOjama ? Date.now() : null
+      }, sentOjama);
+
+      const p1Y = myRole === "p1" ? myY : oppY;
+      const p2Y = myRole === "p2" ? myY : oppY;
+      const p1Dist = myRole === "p1" ? myDist : oppDist;
+      const p2Dist = myRole === "p2" ? myDist : oppDist;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "rgba(255, 215, 0, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(20, 176); ctx.lineTo(760, 176); ctx.stroke();
+
+      ctx.fillStyle = "rgba(244, 63, 94, 0.72)";
+      ctx.fillRect(114, p2Y, 28, 36);
+      ctx.fillStyle = "gold";
+      ctx.fillRect(70, p1Y, 28, 36);
+
+      for (const o of obstacles) {
+        ctx.fillStyle = o.isOjamaWave ? "#f43f5e" : "#22c55e";
+        for (let k = 0; k < o.count; k++) ctx.fillRect(o.x + k * 22, 176 - o.h, o.w, o.h);
+      }
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 13px 'Yu Gothic', sans-serif";
+      ctx.fillText(`P1: ${Math.floor(p1Dist)}m   P2: ${Math.floor(p2Dist)}m`, 540, 28);
+
+      if (myDist >= 800) { ended = true; awardPointOnline(myRole, "800m先に到達して勝利"); return; }
+      if (oppDist >= 800) { ended = true; awardPointOnline(oppRole, "相手に先に800m到達された"); return; }
+      rafId = requestAnimationFrame(loop);
+    }
+    rafId = requestAnimationFrame(loop);
+
+    activeCleanup = () => { ended = true; cancelAnimationFrame(rafId); unsubOpp(); window.removeEventListener("keydown", onKey); };
+  }
+
+  function runStopOnline() {
+    stageEl.innerHTML = `
+      <h2 class="stage-title">ギリギリストップ対戦 オンライン</h2>
+      <p class="stage-rule">緑ゾーン中心の83%に近い方が勝ち。相手が先に止めても焦らずタイミングを合わせよう。</p>
+      <div class="ojama-alert" id="st-ojama">心理戦: 相手が止めたかどうかを画面ログで確認しながら狙え</div>
+      <div class="gauge-track"><div class="gauge-target"></div><div class="gauge-cursor" id="st-cursor"></div></div>
+      <div class="action-row"><button type="button" id="st-btn">ストップ</button></div>
+      <div class="log-box" id="st-log">カーソル移動中...</div>
+    `;
+    const cursorEl = document.getElementById("st-cursor");
+    const logEl = document.getElementById("st-log");
+    const ojamaEl = document.getElementById("st-ojama");
+    let pos = 0, dir = 1.65, rafId = 0, stopped = false, myDiff = null, oppDiff = null;
+    let endedFlag = false;
+
+    const unsub = onValue(roomRef("players"), async (snap) => {
+      if (!snap.exists()) return;
+      const v = snap.val();
+      if (typeof v[myRole]?.stopDiff === "number") myDiff = v[myRole].stopDiff;
+      if (typeof v[oppRole]?.stopDiff === "number") {
+        oppDiff = v[oppRole].stopDiff;
+        if (!stopped) ojamaEl.textContent = "プレッシャー通知: 相手がすでにカーソルを止めた";
+      }
+      if (myDiff !== null && oppDiff !== null && !endedFlag) {
+        endedFlag = true;
+        logEl.textContent = `あなた誤差 ${myDiff.toFixed(1)} vs 相手誤差 ${oppDiff.toFixed(1)}`;
+        setTimeout(() => awardPointOnline(myDiff <= oppDiff ? myRole : oppRole, "ギリギリストップ決着"), 800);
+      }
+    });
+
+    function tick() {
+      if (stopped) return;
+      pos += dir; if (pos >= 96 || pos <= 0) dir *= -1;
+      cursorEl.style.left = `${pos}%`;
+      rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+
+    document.getElementById("st-btn").addEventListener("click", async () => {
+      if (stopped) return;
+      stopped = true; cancelAnimationFrame(rafId);
+      const diff = Math.abs(pos - 83);
+      await set(roomRef(`players/${myRole}/stopDiff`), diff);
+      logEl.textContent = `記録送信 誤差 ${diff.toFixed(1)}。相手のストップ待ち...`;
+    });
+
+    activeCleanup = () => { stopped = true; endedFlag = true; cancelAnimationFrame(rafId); unsub(); };
+  }
+
+  function runFeintOnline() {
+    stageEl.innerHTML = `
+      <h2 class="stage-title">フェイント・ジャンプ合戦 オンライン</h2>
+      <p class="stage-rule">飛べの合図で押そう、フェイント中に押すと即負け</p>
+      <div class="ojama-alert" id="fn-ojama">フェイント注意: 飛ぶなよの罠に引っかからないように</div>
+      <div class="timer-num" id="fn-sign">待機中...</div>
+      <div class="action-row"><button type="button" id="fn-btn">今だ ジャンプ</button></div>
+      <div class="log-box" id="fn-log">合図を待とう</div>
+    `;
+    const signEl = document.getElementById("fn-sign");
+    let canJump = false, ended = false, step = 0;
+
+    const interval = setInterval(() => {
+      if (ended) return;
+      step++;
+      if (step % 2 === 1 && Math.random() < 0.6) {
+        canJump = false; signEl.textContent = "フェイント: 飛ぶなよ"; signEl.classList.add("danger");
+      } else {
+        canJump = true; signEl.textContent = "飛べ"; signEl.classList.remove("danger");
+      }
+    }, 1100);
+
+    document.getElementById("fn-btn").addEventListener("click", () => {
+      if (ended) return;
+      ended = true; clearInterval(interval);
+      if (!canJump) awardPointOnline(oppRole, "フェイントに引っかかってお手つき");
+      else awardPointOnline(myRole, "合図通りのジャンプ成功");
+    });
+
+    activeCleanup = () => { ended = true; clearInterval(interval); };
+  }
+
+  function runPushOnline() {
+    stageEl.innerHTML = `
+      <h2 class="stage-title">大暴れ押し合いバトル 8秒連打 オンライン</h2>
+      <p class="stage-rule">連打してゲージを押し込み、お邪魔妨害で相手の連打数を削り落とそう</p>
+      <div class="ojama-alert" id="ps-ojama">お邪魔妨害: 15連打ごとに相手の連打を3回分削る攻撃が飛ぶ</div>
+      <div class="push-bar"><div class="push-fill" id="ps-fill"></div></div>
+      <div class="action-row"><button type="button" id="ps-btn">連打して押す</button></div>
+      <div class="log-box" id="ps-log">残り 8 秒</div>
+    `;
+    const fillEl = document.getElementById("ps-fill");
+    const logEl = document.getElementById("ps-log");
+    const ojamaEl = document.getElementById("ps-ojama");
+    let myTap = 0, oppTap = 0, rem = 8, ended = false;
+    let lastProcessedHit = 0;
+
+    document.getElementById("ps-btn").addEventListener("click", () => {
+      if (ended) return;
+      myTap++;
+      const triggerHit = myTap % 15 === 0 ? Date.now() : null;
+      if (triggerHit) ojamaEl.textContent = "お邪魔妨害発動: 相手の連打を削り落とした";
+      syncPlayerThrottled({ taps: myTap, hitAt: triggerHit }, Boolean(triggerHit));
+    });
+
+    const unsub = onValue(roomRef(`players/${oppRole}`), (snap) => {
+      if (!snap.exists()) return;
+      const v = snap.val();
+      if (typeof v.taps === "number") oppTap = Number(v.taps || 0);
+      if (v.hitAt && v.hitAt !== lastProcessedHit) {
+        lastProcessedHit = v.hitAt;
+        myTap = Math.max(0, myTap - 3);
+        ojamaEl.textContent = "お邪魔攻撃受信: 相手の妨害であなたの連打が3減った";
+      }
+      const total = Math.max(1, myTap + oppTap);
+      fillEl.style.width = `${Math.min(100, Math.max(0, (myTap / total) * 100))}%`;
+    });
+
+    const secTimer = setInterval(() => {
+      if (ended) return;
+      rem--;
+      logEl.textContent = `残り ${rem} 秒 あなた ${myTap}回 / 相手 ${oppTap}回`;
+      if (rem <= 0) {
+        ended = true; clearInterval(secTimer);
+        awardPointOnline(myTap >= oppTap ? myRole : oppRole, `連打 ${myTap}回 vs ${oppTap}回`);
+      }
+    }, 1000);
+
+    activeCleanup = () => { ended = true; clearInterval(secTimer); unsub(); };
+  }
+
+  function runBombSwapOnline() {
+    stageEl.innerHTML = `
+      <h2 class="stage-title">お宝＆爆弾すり替えバトル 10秒 オンライン</h2>
+      <p class="stage-rule">お宝を拾い、爆弾が来たらすり替えを押して相手のスコアを爆破しよう</p>
+      <div class="ojama-alert" id="bs-ojama">すり替えお邪魔: 爆弾すり替えで自分は+10pt、相手は-15ptの爆風ダメージ</div>
+      <div class="timer-num" id="bs-item">お宝 +15pt</div>
+      <div class="action-row">
+        <button type="button" id="bs-take">お宝ゲット</button>
+        <button type="button" class="ojama-btn" id="bs-swap">爆弾をすり替え</button>
+      </div>
+      <div class="log-box" id="bs-log">スコア同期中...</div>
+    `;
+    const itemEl = document.getElementById("bs-item");
+    const logEl = document.getElementById("bs-log");
+    const ojamaEl = document.getElementById("bs-ojama");
+    let myScore = 0, oppScore = 0, rem = 10, isBomb = false, ended = false;
+    let lastProcessedBomb = 0;
+
+    const unsub = onValue(roomRef(`players/${oppRole}`), (snap) => {
+      if (!snap.exists()) return;
+      const v = snap.val();
+      if (typeof v.score === "number") oppScore = Number(v.score || 0);
+      if (v.bombHitAt && v.bombHitAt !== lastProcessedBomb) {
+        lastProcessedBomb = v.bombHitAt;
+        myScore = Math.max(0, myScore - 15);
+        ojamaEl.textContent = "爆弾お邪魔受信: 相手から爆弾をすり替えられ -15pt";
+        syncPlayerThrottled({ score: myScore }, true);
+      }
+      logEl.textContent = `あなた: ${myScore}pt / 相手: ${oppScore}pt 残り${rem}秒`;
+    });
+
+    const spawner = setInterval(() => {
+      if (ended) return;
+      isBomb = Math.random() < 0.45;
+      itemEl.textContent = isBomb ? "爆弾出現 すり替えろ" : "お宝出現 ゲット";
+      itemEl.classList.toggle("danger", isBomb);
+    }, 1250);
+
+    document.getElementById("bs-take").addEventListener("click", () => {
+      if (ended) return;
+      myScore = isBomb ? Math.max(0, myScore - 20) : myScore + 15;
+      syncPlayerThrottled({ score: myScore }, true);
+    });
+
+    document.getElementById("bs-swap").addEventListener("click", () => {
+      if (ended || !isBomb) return;
+      myScore += 10;
+      ojamaEl.textContent = "お邪魔成功: 相手に爆弾をすり替えて -15pt 爆破";
+      syncPlayerThrottled({ score: myScore, bombHitAt: Date.now() }, true);
     });
 
     const secTimer = setInterval(() => {
