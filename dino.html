@@ -109,6 +109,7 @@
   }
   .farm-buttons {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     align-items: center;
   }
@@ -129,6 +130,21 @@
   .small-btn.active {
     background: #4ade80;
     color: #052e16;
+  }
+  .small-btn.danger-btn {
+    background: #ef4444;
+    color: #fff;
+  }
+  .small-btn.danger-btn:hover {
+    background: #f87171;
+  }
+  .small-btn.danger-strong-btn {
+    background: #991b1b;
+    color: #fecaca;
+    border: 1px solid #f87171;
+  }
+  .small-btn.danger-strong-btn:hover {
+    background: #b91c1c;
   }
   .small-btn:disabled {
     opacity: 0.5;
@@ -379,6 +395,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-bottom: 8px;
   }
   .ranking-title {
@@ -499,7 +517,11 @@
   <div class="ranking-section">
     <div class="ranking-header">
       <span class="ranking-title">Dino AI Quiz ランキング（TOP 10）</span>
-      <button type="button" class="small-btn" id="btn-refresh-rank">順位更新</button>
+      <div class="farm-buttons">
+        <button type="button" class="small-btn danger-btn" id="btn-reset-highscore">スコア初期化</button>
+        <button type="button" class="small-btn danger-strong-btn" id="btn-clear-all-ranking">ランキング全消去</button>
+        <button type="button" class="small-btn" id="btn-refresh-rank">順位更新</button>
+      </div>
     </div>
     <table class="ranking-table">
       <thead>
@@ -540,7 +562,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getDatabase, ref, get, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { getDatabase, ref, get, push, set, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyA7C2Vz4IHK0OvF-tpDfxtkKxURHrQIJ4g",
@@ -593,6 +615,8 @@
   const rankingTbody = document.getElementById('ranking-tbody');
   const btnGenNow = document.getElementById('btn-gen-now');
   const btnAutoFarm = document.getElementById('btn-auto-farm');
+  const btnResetHighScore = document.getElementById('btn-reset-highscore');
+  const btnClearAllRanking = document.getElementById('btn-clear-all-ranking');
 
   playerIdLabel.textContent = playerId;
   playerNameInput.value = playerName;
@@ -646,7 +670,6 @@
         .map(([k, v]) => normalizeRankEntry(v, k))
         .filter(Boolean);
 
-      // 同一playerIdまたは同一プレイヤー名の重複を最高記録1件に集約
       const dedupById = new Map();
       for (const item of entries) {
         const key = item.playerId ? `id:${item.playerId}` : `name:${item.name}`;
@@ -705,6 +728,77 @@
       });
     } catch (e) {
       console.warn("ランキング送信エラー:", e);
+    }
+  }
+
+  async function resetFirebaseHighScore() {
+    if (!confirm("Firebaseのハイスコア（および自分のランキング記録）を0に初期化しますか？")) {
+      return;
+    }
+    btnResetHighScore.disabled = true;
+    try {
+      const now = Date.now();
+      highScore = 0;
+      bestCorrect = 0;
+      localStorage.setItem("dinoHighScore", "0");
+      localStorage.setItem("dinoBestCorrect", "0");
+
+      await set(dinoScoreRef, {
+        highScore: 0,
+        bestCorrect: 0,
+        updatedAt: now
+      });
+      await set(myRankingRef, {
+        playerId,
+        name: playerName,
+        highScore: 0,
+        bestCorrect: 0,
+        updatedAt: now
+      });
+
+      updateHighScoreDisplay();
+      await refreshDinoRanking();
+      drawScene();
+      alert("Firebaseのハイスコアを0に初期化しました。");
+    } catch (e) {
+      console.warn("Firebase ハイスコア初期化エラー:", e);
+      alert("初期化に失敗しました。通信状況やFirebaseの権限を確認してください。");
+    } finally {
+      btnResetHighScore.disabled = false;
+    }
+  }
+
+  async function clearAllFirebaseRanking() {
+    if (!confirm("他のプレイヤーのデータも含めて、Firebaseのランキング（dinoRanking）を全件消去しますか？この操作は元に戻せません。")) {
+      return;
+    }
+    if (!confirm("本当によろしいですか？ランキング全件が削除されます。")) {
+      return;
+    }
+    btnClearAllRanking.disabled = true;
+    try {
+      const now = Date.now();
+      highScore = 0;
+      bestCorrect = 0;
+      localStorage.setItem("dinoHighScore", "0");
+      localStorage.setItem("dinoBestCorrect", "0");
+
+      await remove(dinoRankingRootRef);
+      await set(dinoScoreRef, {
+        highScore: 0,
+        bestCorrect: 0,
+        updatedAt: now
+      });
+
+      updateHighScoreDisplay();
+      await refreshDinoRanking();
+      drawScene();
+      alert("Firebaseのランキングを全件消去しました。");
+    } catch (e) {
+      console.warn("Firebase ランキング全消去エラー:", e);
+      alert("全消去に失敗しました。通信状況やFirebaseの権限を確認してください。");
+    } finally {
+      btnClearAllRanking.disabled = false;
     }
   }
 
@@ -792,6 +886,16 @@
     updateHighScoreDisplay();
     await syncMyRankingRecord();
     await refreshDinoRanking();
+  });
+
+  btnResetHighScore.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    resetFirebaseHighScore();
+  });
+
+  btnClearAllRanking.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    clearAllFirebaseRanking();
   });
 
   document.getElementById('btn-refresh-rank').addEventListener('pointerdown', (e) => {
