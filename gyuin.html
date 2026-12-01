@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>NANZAN 5PT ONLINE ARENA</title>
+<title>NANZAN 5PT SYNC ARENA</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -279,7 +279,7 @@
 <body>
 
 <header>
-  <h1>NANZAN 5点先取 オンラインアリーナ</h1>
+  <h1>NANZAN 5点先取 画面同期アリーナ</h1>
   <div class="room-box">
     <span class="role-badge" id="role-badge">接続中...</span>
     <span>ルーム:</span>
@@ -321,8 +321,8 @@
   </div>
 
   <div class="stage-box" id="stage">
-    <h2 class="stage-title">オンライン対戦ロビー</h2>
-    <p class="stage-rule">2台の端末で同じルームコードを入力し、入室・同期を押してください。ラウンド開始 同期で両端末に同じミニゲームが配信されます。</p>
+    <h2 class="stage-title">オンライン画面同期ロビー</h2>
+    <p class="stage-rule">2台の端末で同じルームコードを入力し、入室・同期を押してください。ラウンド開始 同期で両端末の画面と進行が連動します。</p>
     <div class="status-banner" id="conn-status">Firebase Realtime Database 待機中...</div>
   </div>
 </div>
@@ -468,6 +468,7 @@
 
     await remove(roomRef("janken"));
     await remove(roomRef("players"));
+    await remove(roomRef("sharedWorld"));
     await update(roomRef(), {
       activeGame: {
         gameKey,
@@ -496,9 +497,9 @@
   function launchGame(gameKey, roundNum) {
     cleanupStage();
     if (gameKey === "janken") runNanzanJankenOnline(roundNum);
-    else if (gameKey === "crash") runNanzanCrashOnline();
-    else if (gameKey === "ojama_dino") runDinoOnline(true);
-    else if (gameKey === "survival_dino") runDinoOnline(false);
+    else if (gameKey === "crash") runNanzanCrashSync();
+    else if (gameKey === "ojama_dino") runDinoSync(true);
+    else if (gameKey === "survival_dino") runDinoSync(false);
     else if (gameKey === "stop") runStopOnline();
     else if (gameKey === "feint") runFeintOnline();
     else if (gameKey === "push") runPushOnline();
@@ -749,17 +750,17 @@
     startTurn();
   }
 
-  function runNanzanCrashOnline() {
+  function runNanzanCrashSync() {
     stageEl.innerHTML = `
-      <h2 class="stage-title">ナンザン・クラッシュ オンライン直接バトル</h2>
-      <p class="stage-rule">左右キーで移動、Spaceまたは突進で相手にぶつかり3ヒット奪おう</p>
+      <h2 class="stage-title">ナンザン・クラッシュ 共有画面直接バトル</h2>
+      <p class="stage-rule">左右キーで移動、Spaceまたは突進で相手にぶつかり3ヒット奪おう。両者の位置とHPを画面同期します。</p>
       <canvas id="c-crash" width="760" height="220"></canvas>
       <div class="action-row">
         <button type="button" id="cr-left">左</button>
         <button type="button" id="cr-right">右</button>
         <button type="button" id="cr-dash">突進アタック</button>
       </div>
-      <div class="log-box" id="cr-log">リアルタイム同期中...</div>
+      <div class="log-box" id="cr-log">画面同期中...</div>
     `;
     const canvas = document.getElementById("c-crash");
     const ctx = canvas.getContext("2d");
@@ -813,17 +814,22 @@
 
       set(roomRef(`players/${myRole}`), { x: myX, hp: myHp, dash: myDash, at: Date.now() });
 
+      const p1DrawX = myRole === "p1" ? myX : oppX;
+      const p1DrawHp = myRole === "p1" ? myHp : oppHp;
+      const p2DrawX = myRole === "p2" ? myX : oppX;
+      const p2DrawHp = myRole === "p2" ? myHp : oppHp;
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.strokeStyle = "gold";
       ctx.beginPath(); ctx.moveTo(20, 156); ctx.lineTo(740, 156); ctx.stroke();
 
       ctx.fillStyle = "gold";
-      ctx.fillRect(myX - 18, 120, 36, 36);
+      ctx.fillRect(p1DrawX - 18, 120, 36, 36);
       ctx.fillStyle = "#f43f5e";
-      ctx.fillRect(oppX - 18, 120, 36, 36);
+      ctx.fillRect(p2DrawX - 18, 120, 36, 36);
       ctx.fillStyle = "#fff";
       ctx.font = "bold 13px 'Yu Gothic', sans-serif";
-      ctx.fillText(`あなたHP: ${myHp}   相手HP: ${oppHp}`, 20, 28);
+      ctx.fillText(`P1 HP: ${p1DrawHp}   P2 HP: ${p2DrawHp}`, 20, 28);
 
       if (oppHp <= 0) {
         ended = true;
@@ -848,22 +854,23 @@
     };
   }
 
-  function runDinoOnline(isOjama) {
+  function runDinoSync(isOjama) {
     stageEl.innerHTML = `
-      <h2 class="stage-title">${isOjama ? "お邪魔サボテンバトル オンライン" : "ナンザン・サバイバルレース オンライン"}</h2>
+      <h2 class="stage-title">${isOjama ? "お邪魔サボテンバトル 共有画面" : "ナンザン・サバイバルレース 共有画面"}</h2>
       <p class="stage-rule">${isOjama ? "サボテンをかわしてゲージ5で相手にお邪魔送信、先に800m到達で勝利" : "サボテンを避けて先に800m到達するか生き残った方の勝ち"}</p>
       <canvas id="c-dino" width="760" height="220"></canvas>
       <div class="action-row"><button type="button" id="dn-jump">ジャンプ Space</button></div>
-      <div class="log-box" id="dn-log">距離同期中...</div>
+      <div class="log-box" id="dn-log">共有画面同期中...</div>
     `;
     const canvas = document.getElementById("c-dino");
     const ctx = canvas.getContext("2d");
     const logEl = document.getElementById("dn-log");
 
-    let dinoY = 134, vy = 0, grounded = true;
-    let myDist = 0, oppDist = 0, ojamaCharge = 0, obstacles = [], frame = 0, ended = false, rafId = 0;
+    let myY = 134, myVy = 0, myGrounded = true;
+    let oppY = 134, oppDist = 0, myDist = 0;
+    let ojamaCharge = 0, obstacles = [], frame = 0, ended = false, rafId = 0;
 
-    function jump() { if (grounded && !ended) { vy = -10.5; grounded = false; } }
+    function jump() { if (myGrounded && !ended) { myVy = -10.5; myGrounded = false; } }
     document.getElementById("dn-jump").addEventListener("click", jump);
     const onKey = (e) => { if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); jump(); } };
     window.addEventListener("keydown", onKey);
@@ -872,6 +879,7 @@
       if (!snap.exists()) return;
       const v = snap.val();
       if (typeof v.dist === "number") oppDist = v.dist;
+      if (typeof v.y === "number") oppY = v.y;
       if (v.ojamaAt && isOjama) {
         myDist = Math.max(0, myDist - 35);
         logEl.textContent = "相手からお邪魔サボテンが飛んできた";
@@ -882,7 +890,7 @@
       if (ended) return;
       frame++;
       myDist += 1.4;
-      if (!grounded) { dinoY += vy; vy += 0.65; if (dinoY >= 134) { dinoY = 134; vy = 0; grounded = true; } }
+      if (!myGrounded) { myY += myVy; myVy += 0.65; if (myY >= 134) { myY = 134; myVy = 0; myGrounded = true; } }
       if (frame % 75 === 0) obstacles.push({ x: 780, count: Math.random() < 0.35 ? 3 : 1, w: 18, h: 32 });
 
       let sentOjama = false;
@@ -890,7 +898,7 @@
         const o = obstacles[i];
         o.x -= 6.5;
         const totalW = o.count * 22;
-        if (70 + 26 > o.x && 70 < o.x + totalW && dinoY + 32 > 170 - o.h) {
+        if (70 + 26 > o.x && 70 < o.x + totalW && myY + 32 > 170 - o.h) {
           ended = true;
           awardPointOnline(oppRole, "サボテンに激突した");
           return;
@@ -906,17 +914,29 @@
 
       set(roomRef(`players/${myRole}`), {
         dist: myDist,
+        y: myY,
         ojamaAt: sentOjama ? Date.now() : null,
         at: Date.now()
       });
 
+      const p1Y = myRole === "p1" ? myY : oppY;
+      const p2Y = myRole === "p2" ? myY : oppY;
+      const p1Dist = myRole === "p1" ? myDist : oppDist;
+      const p2Dist = myRole === "p2" ? myDist : oppDist;
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.strokeStyle = "gold"; ctx.beginPath(); ctx.moveTo(20, 170); ctx.lineTo(740, 170); ctx.stroke();
-      ctx.fillStyle = "gold"; ctx.fillRect(70, dinoY, 28, 36);
+
+      ctx.fillStyle = "rgba(244, 63, 94, 0.7)";
+      ctx.fillRect(110, p2Y, 28, 36);
+      ctx.fillStyle = "gold";
+      ctx.fillRect(70, p1Y, 28, 36);
+
       ctx.fillStyle = "#22c55e";
       for (const o of obstacles) for (let k = 0; k < o.count; k++) ctx.fillRect(o.x + k * 22, 170 - o.h, o.w, o.h);
+
       ctx.fillStyle = "#fff"; ctx.font = "bold 13px 'Yu Gothic', sans-serif";
-      ctx.fillText(`あなた: ${Math.floor(myDist)}m   相手: ${Math.floor(oppDist)}m`, 520, 28);
+      ctx.fillText(`P1: ${Math.floor(p1Dist)}m   P2: ${Math.floor(p2Dist)}m`, 520, 28);
 
       if (myDist >= 800) { ended = true; awardPointOnline(myRole, "800m先に到達して勝利"); return; }
       if (oppDist >= 800) { ended = true; awardPointOnline(oppRole, "相手に先に800m到達された"); return; }
