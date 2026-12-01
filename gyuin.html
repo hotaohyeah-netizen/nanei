@@ -3,310 +3,333 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ギュイーン弾丸吸い込み × Dino（ランキング＆クールタイム版）</title>
+<title>NANZAN 5PT ONLINE ARENA</title>
 <style>
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    color: white;
     font-family: "Yu Gothic", sans-serif;
-    background-image: url("images/nanei.jpg");
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    background-color: #111;
+    background: radial-gradient(circle at top, #1e293b, #090d16 75%);
+    color: #f8fafc;
+    min-height: 100vh;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-height: 100vh;
-    padding: 64px 12px 24px;
-    touch-action: manipulation;
   }
-
   header {
-    text-align: center;
-    background: rgba(0, 0, 0, 0.88);
-    color: gold;
-    padding: 12px 16px;
-    border-bottom: 3px solid gold;
     width: 100%;
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 30;
+    max-width: 840px;
+    background: rgba(0, 0, 0, 0.78);
+    border: 2px solid gold;
+    border-radius: 14px;
+    padding: 12px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
   }
   header h1 {
     margin: 0;
     font-size: 18px;
+    color: gold;
   }
-
-  .card {
-    background: rgba(0, 0, 0, 0.88);
-    padding: 16px;
-    border-radius: 15px;
-    box-shadow: 0 0 18px rgba(255, 215, 0, 0.3);
-    width: 100%;
-    max-width: 780px;
+  .room-box {
     display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .score-panel {
-    background: rgba(255, 215, 0, 0.08);
-    border: 1px solid rgba(255, 215, 0, 0.35);
-    border-radius: 12px;
-    padding: 12px 14px;
-    display: flex;
-    flex-direction: column;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
+    font-size: 12px;
   }
-  .highscore-main {
-    font-size: 16px;
+  .room-box input {
+    background: #0f172a;
+    color: #fff;
+    border: 1px solid rgba(255, 215, 0, 0.5);
+    border-radius: 6px;
+    padding: 6px 8px;
+    width: 120px;
+    font-family: inherit;
+  }
+  .role-badge {
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid #38bdf8;
+    color: #bae6fd;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
     font-weight: bold;
-    color: #86efac;
   }
-  .profile-row {
+  .card {
+    width: 100%;
+    max-width: 840px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 2px solid rgba(255, 215, 0, 0.45);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+  .scoreboard {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 215, 0, 0.25);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+  .player-score {
+    text-align: center;
+  }
+  .player-score .name {
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+  .player-score .pts {
+    font-size: 28px;
+    font-weight: bold;
+    color: gold;
+  }
+  .vs-badge {
+    background: gold;
+    color: #111;
+    font-weight: bold;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    text-align: center;
+  }
+  .controls-bar {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    justify-content: space-between;
     align-items: center;
-    font-size: 12px;
-    color: #cbd5e1;
+    margin-bottom: 14px;
   }
-  .player-name-input {
-    background: rgba(15, 23, 42, 0.9);
-    color: #fff;
-    border: 1px solid rgba(255, 215, 0, 0.45);
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-size: 12px;
-    width: 140px;
-    font-family: "Yu Gothic", sans-serif;
-  }
-  .small-btn {
-    background: gold;
-    color: black;
-    border: none;
-    padding: 5px 10px;
-    border-radius: 7px;
+  select, button {
+    font-family: inherit;
+    border-radius: 9px;
     font-weight: bold;
-    font-size: 11px;
     cursor: pointer;
-    font-family: "Yu Gothic", sans-serif;
   }
-  .small-btn:hover { background: #ffe45c; }
-
-  /* ギュイーン クールタイムゲージ */
-  .cooldown-bar-wrap {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: rgba(15, 23, 42, 0.9);
-    border: 1px solid #334155;
-    border-radius: 10px;
+  select {
+    background: #0f172a;
+    color: #fef08a;
+    border: 1px solid gold;
     padding: 8px 12px;
-    font-size: 12.5px;
+    font-size: 13px;
   }
-  .cooldown-track {
-    flex: 1;
-    height: 12px;
-    background: #1e293b;
-    border-radius: 999px;
-    overflow: hidden;
-    border: 1px solid #475569;
+  button {
+    background: gold;
+    color: #111;
+    border: none;
+    padding: 9px 16px;
+    font-size: 13px;
   }
-  .cooldown-fill {
-    height: 100%;
-    width: 100%;
-    background: linear-gradient(90deg, #f59e0b, #fde047);
-    transition: width 0.08s linear;
+  button:hover:not(:disabled) {
+    background: #ffe45c;
   }
-  .cooldown-fill.cooling {
-    background: linear-gradient(90deg, #ef4444, #f97316);
+  button:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
-  .cooldown-fill.active {
-    background: linear-gradient(90deg, #38bdf8, #818cf8);
+  .stage-box {
+    background: rgba(2, 6, 23, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 14px;
+    padding: 16px;
+    min-height: 340px;
   }
-
-  #canvas-container {
-    position: relative;
-    width: 100%;
-    height: 245px;
-    background: linear-gradient(180deg, #0f1c33 0%, #1b2f4d 74%, #14532d 74%, #052e16 100%);
-    border: 2px solid rgba(255, 215, 0, 0.45);
-    border-radius: 12px;
-    cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
-    overflow: hidden;
-  }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-  #overlay-msg {
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.86);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 14px 18px;
-    z-index: 10;
-  }
-  #overlay-msg.hidden {
-    display: none !important;
-  }
-  #overlay-msg h2 {
+  .stage-title {
     margin: 0 0 6px 0;
     color: gold;
-    font-size: 20px;
+    font-size: 18px;
   }
-  #overlay-msg p {
-    margin: 0;
+  .stage-rule {
+    margin: 0 0 14px 0;
     color: #cbd5e1;
     font-size: 13px;
     line-height: 1.5;
   }
-
-  .action-row {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-  .action-btn {
-    background: #1e293b;
-    color: #f8fafc;
-    border: 1px solid #64748b;
-    border-radius: 9px;
-    padding: 9px 16px;
+  .status-banner {
+    background: rgba(255, 215, 0, 0.12);
+    border-left: 4px solid gold;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-bottom: 14px;
     font-size: 13px;
     font-weight: bold;
-    cursor: pointer;
-    font-family: "Yu Gothic", sans-serif;
   }
-  .action-btn:hover:not(:disabled) { background: #334155; }
-  .action-btn.inhale-btn {
-    background: #b45309;
-    border-color: #fbbf24;
-    color: #fffbeb;
+  .hp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
   }
-  .action-btn.inhale-btn:hover:not(:disabled) { background: #d97706; }
-  .action-btn:disabled {
-    opacity: 0.48;
-    cursor: not-allowed;
+  .hp-card {
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
   }
-
-  /* ランキング表 */
-  .ranking-box {
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid rgba(255, 215, 0, 0.35);
-    border-radius: 12px;
-    padding: 12px 14px;
+  .timer-num {
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    color: #4ade80;
+    margin: 8px 0 12px 0;
   }
-  .ranking-header {
+  .timer-num.danger {
+    color: #f87171;
+  }
+  .hand-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .hand-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    border: 2px solid rgba(255, 215, 0, 0.45);
+    padding: 12px 8px;
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
     align-items: center;
-    margin-bottom: 8px;
+    gap: 4px;
   }
-  .ranking-title {
-    font-size: 14px;
-    font-weight: bold;
-    color: gold;
+  .hand-btn.special { border-color: #38bdf8; }
+  .hand-btn.booboo { border-color: #f472b6; }
+  .hand-sub {
+    font-size: 11px;
+    color: #cbd5e1;
+    font-weight: normal;
   }
-  .ranking-table {
+  canvas {
     width: 100%;
-    border-collapse: collapse;
+    height: 220px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    border-radius: 10px;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+  .gauge-track {
+    width: 100%;
+    height: 28px;
+    background: #1e293b;
+    border-radius: 999px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    margin: 14px 0;
+  }
+  .gauge-target {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 78%;
+    width: 10%;
+    background: rgba(74, 222, 128, 0.45);
+    border-left: 2px solid #4ade80;
+    border-right: 2px solid #4ade80;
+  }
+  .gauge-cursor {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    background: gold;
+    left: 0%;
+  }
+  .push-bar {
+    width: 100%;
+    height: 30px;
+    background: #ef4444;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    margin: 14px 0;
+  }
+  .push-fill {
+    height: 100%;
+    width: 50%;
+    background: #38bdf8;
+    transition: width 0.08s linear;
+  }
+  .log-box {
+    margin-top: 12px;
     font-size: 12.5px;
-  }
-  .ranking-table th, .ranking-table td {
-    padding: 6px 8px;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-    text-align: left;
-  }
-  .ranking-table th {
     color: #fde68a;
-    font-weight: bold;
-  }
-  .ranking-table tr.me-row {
-    background: rgba(250, 204, 21, 0.14);
-    color: #fef08a;
-    font-weight: bold;
+    min-height: 20px;
   }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>ギュイーン弾丸吸い込み × Dino（ランキング＆クールタイム版）</h1>
+  <h1>NANZAN 5点先取 オンラインアリーナ</h1>
+  <div class="room-box">
+    <span class="role-badge" id="role-badge">接続中...</span>
+    <span>ルーム:</span>
+    <input id="room-input" type="text" value="NANZAN-01" maxlength="16">
+    <button type="button" id="btn-join-room">入室・同期</button>
+  </div>
 </header>
 
 <div class="card">
-  <div class="score-panel">
-    <div class="highscore-main" id="dino-highscore-text">
-      自己ハイスコア: 0（最大コンボ: 0）
+  <div class="scoreboard">
+    <div class="player-score">
+      <div class="name" id="p1-label">P1 ホスト</div>
+      <div class="pts" id="p1-pts">0</div>
     </div>
-    <div class="profile-row">
-      <span>専用枠: <b id="player-id-label">-</b></span>
-      <label>表示名: <input id="player-name-input" class="player-name-input" type="text" maxlength="12" placeholder="プレイヤー名"></label>
-      <button type="button" class="small-btn" id="btn-save-name">名前保存</button>
-    </div>
-  </div>
-
-  <div class="cooldown-bar-wrap">
-    <strong id="gyuin-status-label" style="min-width:165px; color:#fde047;">ギュイーン：準備完了</strong>
-    <div class="cooldown-track">
-      <div id="gyuin-cooldown-fill" class="cooldown-fill"></div>
+    <div class="vs-badge" id="match-info">5点先取 / 第1戦</div>
+    <div class="player-score">
+      <div class="name" id="p2-label">P2 ゲスト</div>
+      <div class="pts" id="p2-pts">0</div>
     </div>
   </div>
 
-  <div id="canvas-container">
-    <canvas id="gameCanvas" width="760" height="245"></canvas>
-    <div id="overlay-msg">
-      <h2 id="overlay-title">GYUIN INHALE × DINO</h2>
-      <p id="overlay-sub">
-        赤弾は「ギュイーン！」（最大1.2秒持続／使用後クールタイム3.5秒）で吸収！<br>
-        クールタイム中は単一ジャンプ（↑ / W / 画面タップ）で回避しよう！<br><br>
-        <b>[ 画面タップ または Spaceキー でスタート ]</b>
-      </p>
+  <div class="controls-bar">
+    <div>
+      <label for="game-select">種目: </label>
+      <select id="game-select">
+        <option value="random">ランダム選出</option>
+        <option value="janken">南山柊じゃんけん</option>
+        <option value="crash">ナンザン・クラッシュ 直接バトル</option>
+        <option value="ojama_dino">お邪魔サボテンバトル</option>
+        <option value="survival_dino">ナンザン・サバイバルレース</option>
+        <option value="stop">ギリギリストップ対戦</option>
+        <option value="feint">フェイント・ジャンプ合戦</option>
+        <option value="push">大暴れ押し合いバトル</option>
+        <option value="bomb_swap">お宝＆爆弾すり替えバトル</option>
+      </select>
     </div>
+    <button type="button" id="btn-start-round">ラウンド開始 同期</button>
+    <button type="button" id="btn-reset-match">5点マッチ初期化</button>
   </div>
 
-  <div class="action-row">
-    <button type="button" class="action-btn" id="btn-jump-ui">単一ジャンプ / スタート（↑ / W / タップ）</button>
-    <button type="button" class="action-btn inhale-btn" id="btn-inhale-ui">ギュイーン！吸い込み（Space / 押下）</button>
-  </div>
-
-  <div class="ranking-box">
-    <div class="ranking-header">
-      <span class="ranking-title">🏆 ギュイーン弾丸吸い込み ランキング（TOP 10）</span>
-      <button type="button" class="small-btn" id="btn-refresh-rank">順位更新</button>
-    </div>
-    <table class="ranking-table">
-      <thead>
-        <tr>
-          <th style="width:54px;">順位</th>
-          <th>プレイヤー名</th>
-          <th>ハイスコア</th>
-          <th>最大コンボ</th>
-        </tr>
-      </thead>
-      <tbody id="ranking-tbody">
-        <tr><td colspan="4">読み込み中...</td></tr>
-      </tbody>
-    </table>
+  <div class="stage-box" id="stage">
+    <h2 class="stage-title">オンライン対戦ロビー</h2>
+    <p class="stage-rule">2台の端末で同じルームコードを入力し、入室・同期を押してください。ラウンド開始 同期で両端末に同じミニゲームが配信されます。</p>
+    <div class="status-banner" id="conn-status">Firebase Realtime Database 待機中...</div>
   </div>
 </div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { getDatabase, ref, set, get, update, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyA7C2Vz4IHK0OvF-tpDfxtkKxURHrQIJ4g",
@@ -322,541 +345,755 @@
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
 
-  const STORAGE_ID_KEY = "gyuinDinoPlayerId";
-  const STORAGE_NAME_KEY = "gyuinDinoPlayerName";
-  const STORAGE_HIGH_KEY = "gyuinDinoHighScore";
-  const STORAGE_COMBO_KEY = "gyuinDinoBestCombo";
-  const DB_SCORE_ROOT = "gyuinDinoScores";
+  const TARGET_WIN_POINTS = 5;
+  const GAME_LIST = [
+    "janken", "crash", "ojama_dino", "survival_dino",
+    "stop", "feint", "push", "bomb_swap"
+  ];
 
-  let playerId = localStorage.getItem(STORAGE_ID_KEY);
-  if (!playerId) {
-    playerId = "gyuin_" + Math.random().toString(36).slice(2, 9);
-    localStorage.setItem(STORAGE_ID_KEY, playerId);
-  }
-  let playerName = localStorage.getItem(STORAGE_NAME_KEY) || "ギュイーン勢";
-  const myScoreRef = ref(db, `${DB_SCORE_ROOT}/${playerId}`);
-
-  let highScore = Number(localStorage.getItem(STORAGE_HIGH_KEY) || 0);
-  let bestCombo = Number(localStorage.getItem(STORAGE_COMBO_KEY) || 0);
-
-  const playerIdLabel = document.getElementById("player-id-label");
-  const playerNameInput = document.getElementById("player-name-input");
-  const dinoHighscoreText = document.getElementById("dino-highscore-text");
-  const rankingTbody = document.getElementById("ranking-tbody");
-
-  playerIdLabel.textContent = playerId;
-  playerNameInput.value = playerName;
-
-  function esc(s) {
-    return String(s || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  let clientId = sessionStorage.getItem("nanzanOnlineClientId");
+  if (!clientId) {
+    clientId = "c_" + Math.random().toString(36).slice(2, 9);
+    sessionStorage.setItem("nanzanOnlineClientId", clientId);
   }
 
-  function updateHighScoreDisplay() {
-    dinoHighscoreText.textContent =
-      `自己ハイスコア: ${highScore}（最大コンボ: ${bestCombo}）— ${playerName}`;
+  let roomCode = (sessionStorage.getItem("nanzanRoomCode") || "NANZAN-01").trim() || "NANZAN-01";
+  let myRole = "p1";
+  let oppRole = "p2";
+  let roomData = null;
+  let lastLaunchedStamp = "";
+  let activeCleanup = null;
+  let unsubRoom = null;
+
+  const roleBadge = document.getElementById("role-badge");
+  const roomInput = document.getElementById("room-input");
+  const p1Label = document.getElementById("p1-label");
+  const p2Label = document.getElementById("p2-label");
+  const p1PtsEl = document.getElementById("p1-pts");
+  const p2PtsEl = document.getElementById("p2-pts");
+  const matchInfoEl = document.getElementById("match-info");
+  const gameSelectEl = document.getElementById("game-select");
+  const stageEl = document.getElementById("stage");
+  const btnStartRound = document.getElementById("btn-start-round");
+  const btnResetMatch = document.getElementById("btn-reset-match");
+
+  roomInput.value = roomCode;
+
+  function roomRef(path = "") {
+    return ref(db, `arenaRooms/${roomCode}${path ? "/" + path : ""}`);
   }
 
-  async function refreshRanking() {
-    try {
-      const snap = await get(ref(db, DB_SCORE_ROOT));
-      if (!snap.exists()) {
-        rankingTbody.innerHTML = `<tr><td colspan="4">まだ記録がありません。最初の1位になろう！</td></tr>`;
-        return;
-      }
-      const raw = snap.val() || {};
-      const list = Object.values(raw)
-        .filter((item) => item && typeof item.highScore === "number")
-        .sort((a, b) => {
-          if (b.highScore !== a.highScore) return b.highScore - a.highScore;
-          return (b.bestCombo || 0) - (a.bestCombo || 0);
-        })
-        .slice(0, 10);
-
-      if (list.length === 0) {
-        rankingTbody.innerHTML = `<tr><td colspan="4">まだ記録がありません。</td></tr>`;
-        return;
-      }
-
-      rankingTbody.innerHTML = list.map((row, idx) => {
-        const isMe = row.playerId === playerId;
-        const medal = idx === 0 ? "🥇 1位" : idx === 1 ? "🥈 2位" : idx === 2 ? "🥉 3位" : `${idx + 1}位`;
-        return `
-          <tr class="${isMe ? "me-row" : ""}">
-            <td>${medal}</td>
-            <td>${esc(row.name || "名無し")}${isMe ? " (あなた)" : ""}</td>
-            <td><b>${row.highScore}</b></td>
-            <td>${row.bestCombo || 0}コンボ</td>
-          </tr>
-        `;
-      }).join("");
-    } catch (_) {
-      rankingTbody.innerHTML = `<tr><td colspan="4">ランキング取得エラー</td></tr>`;
+  function cleanupStage() {
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
     }
   }
 
-  async function loadMyScoreAndRanking() {
-    try {
-      const snap = await get(myScoreRef);
-      if (snap.exists()) {
-        const data = snap.val() || {};
-        const cloudHigh = Number(data.highScore || 0);
-        const cloudCombo = Number(data.bestCombo || 0);
-        if (data.name && !localStorage.getItem(STORAGE_NAME_KEY)) {
-          playerName = String(data.name);
-          playerNameInput.value = playerName;
-        }
-        if (cloudHigh > highScore) {
-          highScore = cloudHigh;
-          localStorage.setItem(STORAGE_HIGH_KEY, String(highScore));
-        }
-        if (cloudCombo > bestCombo) {
-          bestCombo = cloudCombo;
-          localStorage.setItem(STORAGE_COMBO_KEY, String(bestCombo));
-        }
-      }
-    } catch (_) {}
-    updateHighScoreDisplay();
-    await refreshRanking();
-  }
+  function updateHeaderFromRoom(data) {
+    const p1Pts = Number(data?.p1Pts || 0);
+    const p2Pts = Number(data?.p2Pts || 0);
+    const roundNum = Number(data?.roundNum || 1);
+    const matchOver = p1Pts >= TARGET_WIN_POINTS || p2Pts >= TARGET_WIN_POINTS;
 
-  async function saveMyScoreToFirebase(finalScore, finalCombo) {
-    const flooredScore = Math.floor(finalScore);
-    if (flooredScore > highScore) {
-      highScore = flooredScore;
-      localStorage.setItem(STORAGE_HIGH_KEY, String(highScore));
-    }
-    if (finalCombo > bestCombo) {
-      bestCombo = finalCombo;
-      localStorage.setItem(STORAGE_COMBO_KEY, String(bestCombo));
-    }
-    updateHighScoreDisplay();
+    p1PtsEl.textContent = String(p1Pts);
+    p2PtsEl.textContent = String(p2Pts);
+    p1Label.textContent = myRole === "p1" ? "P1 あなた" : "P1 相手";
+    p2Label.textContent = myRole === "p2" ? "P2 あなた" : "P2 相手";
 
-    try {
-      await set(myScoreRef, {
-        gameType: "gyuin_dino_ranked_cooldown",
-        playerId,
-        name: playerName,
-        highScore,
-        bestCombo,
-        updatedAt: Date.now()
-      });
-    } catch (_) {}
-    await refreshRanking();
-  }
-
-  document.getElementById("btn-save-name").addEventListener("pointerdown", async (e) => {
-    e.stopPropagation();
-    playerName = (playerNameInput.value || "").trim() || "ギュイーン勢";
-    localStorage.setItem(STORAGE_NAME_KEY, playerName);
-    updateHighScoreDisplay();
-    try {
-      await set(myScoreRef, {
-        gameType: "gyuin_dino_ranked_cooldown",
-        playerId,
-        name: playerName,
-        highScore,
-        bestCombo,
-        updatedAt: Date.now()
-      });
-    } catch (_) {}
-    await refreshRanking();
-  });
-
-  document.getElementById("btn-refresh-rank").addEventListener("pointerdown", (e) => {
-    e.stopPropagation();
-    refreshRanking();
-  });
-
-  loadMyScoreAndRanking();
-
-  const canvas = document.getElementById("gameCanvas");
-  const ctx = canvas.getContext("2d");
-  const canvasContainer = document.getElementById("canvas-container");
-  const overlayMsg = document.getElementById("overlay-msg");
-  const overlayTitle = document.getElementById("overlay-title");
-  const overlaySub = document.getElementById("overlay-sub");
-  const gyuinStatusLabel = document.getElementById("gyuin-status-label");
-  const gyuinCooldownFill = document.getElementById("gyuin-cooldown-fill");
-  const btnInhaleUi = document.getElementById("btn-inhale-ui");
-
-  // ギュイーン持続＆クールタイム設定
-  const INHALE_MAX_MS = 1200;     // 1回の吸い込み最大持続時間 (1.2秒)
-  const INHALE_COOLDOWN_MS = 3500; // 使用後のクールタイム (3.5秒)
-
-  let isPlaying = false;
-  let isGameOver = false;
-  let animFrameId = null;
-
-  let score = 0;
-  let inhaleCombo = 0;
-  let maxRunCombo = 0;
-  let gameSpeed = 5.2;
-  let maxGameSpeed = 14.5;
-  let frameCount = 0;
-
-  let inhaling = false;
-  let inhaleStartedAt = 0;
-  let cooldownEndsAt = 0;
-  let shoutTimer = 0;
-
-  const GROUND_Y = 188;
-  const dino = {
-    x: 68,
-    y: GROUND_Y,
-    width: 34,
-    height: 36,
-    dy: 0,
-    jumpPower: -10.4,
-    gravity: 0.62,
-    grounded: true
-  };
-
-  let bullets = [];
-  let spikes = [];
-  let particles = [];
-
-  function setOverlayVisible(visible) {
-    if (visible) {
-      overlayMsg.classList.remove("hidden");
-      overlayMsg.style.display = "flex";
+    if (matchOver) {
+      const iWon = (myRole === "p1" && p1Pts >= TARGET_WIN_POINTS) || (myRole === "p2" && p2Pts >= TARGET_WIN_POINTS);
+      matchInfoEl.textContent = iWon ? "あなたの5点優勝" : "相手の5点優勝";
+      btnStartRound.disabled = true;
     } else {
-      overlayMsg.classList.add("hidden");
-      overlayMsg.style.display = "none";
+      matchInfoEl.textContent = `5点先取 / 第${roundNum}戦`;
+      btnStartRound.disabled = false;
     }
   }
 
-  function updateCooldownUI() {
-    const now = Date.now();
-    if (inhaling) {
-      const rem = Math.max(0, INHALE_MAX_MS - (now - inhaleStartedAt));
-      const pct = (rem / INHALE_MAX_MS) * 100;
-      gyuinStatusLabel.textContent = `ギュイーン発動中！（${(rem / 1000).toFixed(1)}s）`;
-      gyuinStatusLabel.style.color = "#7dd3fc";
-      gyuinCooldownFill.className = "cooldown-fill active";
-      gyuinCooldownFill.style.width = `${pct}%`;
-      btnInhaleUi.disabled = false;
-      btnInhaleUi.textContent = "ギュイーン！吸い込み中...";
-    } else if (now < cooldownEndsAt) {
-      const rem = cooldownEndsAt - now;
-      const pct = Math.max(0, Math.min(100, ((INHALE_COOLDOWN_MS - rem) / INHALE_COOLDOWN_MS) * 100));
-      gyuinStatusLabel.textContent = `クールタイム中：残り ${(rem / 1000).toFixed(1)}秒`;
-      gyuinStatusLabel.style.color = "#fca5a5";
-      gyuinCooldownFill.className = "cooldown-fill cooling";
-      gyuinCooldownFill.style.width = `${pct}%`;
-      btnInhaleUi.disabled = true;
-      btnInhaleUi.textContent = `クールタイム中（${(rem / 1000).toFixed(1)}s）`;
-    } else {
-      gyuinStatusLabel.textContent = "ギュイーン：準備完了";
-      gyuinStatusLabel.style.color = "#fde047";
-      gyuinCooldownFill.className = "cooldown-fill";
-      gyuinCooldownFill.style.width = "100%";
-      btnInhaleUi.disabled = false;
-      btnInhaleUi.textContent = "ギュイーン！吸い込み（Space / 押下）";
-    }
+  async function awardPointOnline(winnerRole, reasonText) {
+    cleanupStage();
+    const snap = await get(roomRef());
+    const cur = snap.exists() ? snap.val() : { p1Pts: 0, p2Pts: 0, roundNum: 1 };
+    const nextP1 = Number(cur.p1Pts || 0) + (winnerRole === "p1" ? 1 : 0);
+    const nextP2 = Number(cur.p2Pts || 0) + (winnerRole === "p2" ? 1 : 0);
+    const nextRound = Number(cur.roundNum || 1) + 1;
+    const matchOver = nextP1 >= TARGET_WIN_POINTS || nextP2 >= TARGET_WIN_POINTS;
+
+    await update(roomRef(), {
+      p1Pts: nextP1,
+      p2Pts: nextP2,
+      roundNum: matchOver ? nextRound - 1 : nextRound,
+      activeGame: null,
+      lastResult: {
+        winnerRole,
+        reasonText,
+        p1Pts: nextP1,
+        p2Pts: nextP2,
+        matchOver,
+        at: Date.now()
+      }
+    });
   }
 
-  function spawnParticles(x, y, color, count = 8) {
-    for (let i = 0; i < count; i++) {
-      particles.push({
-        x,
-        y,
-        vx: (Math.random() - 0.5) * 6,
-        vy: (Math.random() - 0.5) * 6,
-        life: 18 + Math.random() * 10,
-        color
-      });
-    }
-  }
-
-  function startGame() {
-    if (animFrameId) cancelAnimationFrame(animFrameId);
-
-    isPlaying = true;
-    isGameOver = false;
-    score = 0;
-    inhaleCombo = 0;
-    maxRunCombo = 0;
-    gameSpeed = 5.2;
-    frameCount = 0;
-    inhaling = false;
-    inhaleStartedAt = 0;
-    cooldownEndsAt = 0;
-    shoutTimer = 0;
-    bullets = [];
-    spikes = [];
-    particles = [];
-    dino.y = GROUND_Y;
-    dino.dy = 0;
-    dino.grounded = true;
-
-    updateCooldownUI();
-    setOverlayVisible(false);
-    animFrameId = requestAnimationFrame(update);
-  }
-
-  function gameOver(reason) {
-    if (isGameOver) return;
-    isGameOver = true;
-    isPlaying = false;
-    inhaling = false;
-    if (animFrameId) {
-      cancelAnimationFrame(animFrameId);
-      animFrameId = null;
-    }
-
-    const finalScore = Math.floor(score);
-    saveMyScoreToFirebase(finalScore, maxRunCombo);
-
-    overlayTitle.textContent = "GAME OVER";
-    overlaySub.innerHTML =
-      `${reason}<br>` +
-      `スコア: <b>${finalScore}</b> ／ 最大コンボ: <b>${maxRunCombo}</b> ／ 自己ハイスコア: <b>${highScore}</b><br><br>` +
-      `<b>[ 画面タップ または Spaceキー で即リトライ ]</b>`;
-    setOverlayVisible(true);
-  }
-
-  function jump() {
-    if (!isPlaying || isGameOver) {
-      startGame();
+  function renderResultBanner(res) {
+    if (!res) return;
+    const iWonRound = res.winnerRole === myRole;
+    if (res.matchOver) {
+      stageEl.innerHTML = `
+        <h2 class="stage-title">${iWonRound ? "あなた" : "相手"} が5点先取で優勝</h2>
+        <p class="stage-rule">決着理由: ${res.reasonText}</p>
+        <div class="status-banner">最終スコア: P1 ${res.p1Pts} - ${res.p2Pts} P2</div>
+        <button type="button" id="btn-rematch-inline">新しい5点マッチを始める</button>
+      `;
+      document.getElementById("btn-rematch-inline")?.addEventListener("click", resetMatchOnline);
       return;
     }
-    if (dino.grounded) {
-      dino.dy = dino.jumpPower;
-      dino.grounded = false;
-    }
+    stageEl.innerHTML = `
+      <h2 class="stage-title">${iWonRound ? "ラウンド勝利 +1pt" : "ラウンド敗北 相手+1pt"}</h2>
+      <p class="stage-rule">${res.reasonText}</p>
+      <div class="status-banner">現在: P1 ${res.p1Pts}pt - P2 ${res.p2Pts}pt 目標 5pt</div>
+      <p class="stage-rule">上のラウンド開始 同期を押すと次のミニゲームが始まります。</p>
+    `;
   }
 
-  function startInhale() {
-    if (!isPlaying || isGameOver) return;
-    const now = Date.now();
-    if (inhaling) return;
-    if (now < cooldownEndsAt) return; // クールタイム中は発動不可
+  async function startRoundOnline() {
+    const snap = await get(roomRef());
+    const cur = snap.exists() ? snap.val() : {};
+    if (Number(cur.p1Pts || 0) >= TARGET_WIN_POINTS || Number(cur.p2Pts || 0) >= TARGET_WIN_POINTS) return;
 
-    inhaling = true;
-    inhaleStartedAt = now;
-    shoutTimer = 18;
-    updateCooldownUI();
-  }
+    const sel = gameSelectEl.value;
+    const gameKey = sel === "random" ? GAME_LIST[Math.floor(Math.random() * GAME_LIST.length)] : sel;
+    const stamp = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
-  function stopInhale() {
-    if (!inhaling) return;
-    inhaling = false;
-    cooldownEndsAt = Date.now() + INHALE_COOLDOWN_MS;
-    updateCooldownUI();
-  }
-
-  function spawnBullet() {
-    const laneOffset = [0, -28, -56][Math.floor(Math.random() * 3)];
-    bullets.push({
-      x: canvas.width + 20,
-      y: GROUND_Y + dino.height - 14 + laneOffset,
-      r: 9,
-      speed: gameSpeed * 0.92
-    });
-  }
-
-  function spawnSpike() {
-    const kinds = [
-      { w: 18, h: 24 },
-      { w: 26, h: 34 },
-      { w: 50, h: 32 }
-    ];
-    const k = kinds[Math.floor(Math.random() * kinds.length)];
-    spikes.push({
-      x: canvas.width + 20,
-      y: GROUND_Y + dino.height,
-      w: k.w,
-      h: k.h
-    });
-  }
-
-  function drawScene() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    const groundLineY = GROUND_Y + dino.height;
-    ctx.strokeStyle = "rgba(255, 215, 0, 0.7)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, groundLineY);
-    ctx.lineTo(canvas.width, groundLineY);
-    ctx.stroke();
-
-    const cx = dino.x + dino.width / 2;
-    const cy = dino.y + dino.height / 2;
-
-    if (inhaling) {
-      ctx.save();
-      ctx.strokeStyle = "rgba(251, 191, 36, 0.7)";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(dino.x + dino.width, cy);
-      ctx.lineTo(dino.x + dino.width + 190, cy - 46);
-      ctx.lineTo(dino.x + dino.width + 190, cy + 46);
-      ctx.closePath();
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    ctx.fillStyle = inhaling ? "#f59e0b" : (Date.now() < cooldownEndsAt ? "#94a3b8" : "#fde047");
-    ctx.fillRect(dino.x, dino.y, dino.width, dino.height);
-    ctx.fillStyle = "#111";
-    ctx.fillRect(dino.x + 22, dino.y + 7, 5, 5);
-
-    if (shoutTimer > 0 || inhaling) {
-      ctx.fillStyle = "#fde047";
-      ctx.font = "bold 14px 'Yu Gothic', sans-serif";
-      ctx.fillText("ギュイーン！", dino.x - 16, dino.y - 10);
-    }
-
-    for (const b of bullets) {
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-      ctx.fillStyle = "#f43f5e";
-      ctx.fill();
-    }
-
-    for (const s of spikes) {
-      ctx.beginPath();
-      ctx.moveTo(s.x - s.w / 2, s.y);
-      ctx.lineTo(s.x, s.y - s.h);
-      ctx.lineTo(s.x + s.w / 2, s.y);
-      ctx.closePath();
-      ctx.fillStyle = "#22c55e";
-      ctx.fill();
-    }
-
-    for (const pt of particles) {
-      ctx.fillStyle = pt.color;
-      ctx.fillRect(pt.x - 3, pt.y - 3, 5, 5);
-    }
-
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = "bold 13px 'Yu Gothic', sans-serif";
-    ctx.fillText(`SCORE: ${Math.floor(score)}  COMBO: ${inhaleCombo}  HI: ${highScore}`, canvas.width - 275, 22);
-  }
-
-  function update() {
-    if (!isPlaying || isGameOver) return;
-    const now = Date.now();
-    frameCount++;
-    score += 0.14;
-    if (shoutTimer > 0) shoutTimer--;
-    gameSpeed = Math.min(maxGameSpeed, 5.2 + frameCount * 0.0014);
-
-    // 最大吸い込み持続時間を超えたら自動終了してクールタイム突入
-    if (inhaling && now - inhaleStartedAt >= INHALE_MAX_MS) {
-      stopInhale();
-    }
-    updateCooldownUI();
-
-    if (!dino.grounded) {
-      dino.y += dino.dy;
-      dino.dy += dino.gravity;
-      if (dino.y >= GROUND_Y) {
-        dino.y = GROUND_Y;
-        dino.dy = 0;
-        dino.grounded = true;
+    await remove(roomRef("janken"));
+    await remove(roomRef("players"));
+    await update(roomRef(), {
+      activeGame: {
+        gameKey,
+        roundNum: Number(cur.roundNum || 1),
+        stamp,
+        startedAt: Date.now()
       }
-    }
+    });
+  }
 
-    if (frameCount % 72 === 0) spawnBullet();
-    if (frameCount % 115 === 38) spawnSpike();
+  async function resetMatchOnline() {
+    cleanupStage();
+    lastLaunchedStamp = "";
+    await set(roomRef(), {
+      p1Id: myRole === "p1" ? clientId : (roomData?.p1Id || clientId),
+      p2Id: myRole === "p2" ? clientId : (roomData?.p2Id || null),
+      p1Pts: 0,
+      p2Pts: 0,
+      roundNum: 1,
+      activeGame: null,
+      lastResult: null,
+      updatedAt: Date.now()
+    });
+  }
 
-    const cx = dino.x + dino.width / 2;
-    const cy = dino.y + dino.height / 2;
+  function launchGame(gameKey, roundNum) {
+    cleanupStage();
+    if (gameKey === "janken") runNanzanJankenOnline(roundNum);
+    else if (gameKey === "crash") runNanzanCrashOnline();
+    else if (gameKey === "ojama_dino") runDinoOnline(true);
+    else if (gameKey === "survival_dino") runDinoOnline(false);
+    else if (gameKey === "stop") runStopOnline();
+    else if (gameKey === "feint") runFeintOnline();
+    else if (gameKey === "push") runPushOnline();
+    else if (gameKey === "bomb_swap") runBombSwapOnline();
+  }
 
-    for (let i = bullets.length - 1; i >= 0; i--) {
-      const b = bullets[i];
-      if (inhaling && b.x < dino.x + dino.width + 190 && b.x > dino.x - 20) {
-        b.x += (cx - b.x) * 0.22;
-        b.y += (cy - b.y) * 0.22;
+  async function joinRoom(code) {
+    cleanupStage();
+    if (typeof unsubRoom === "function") unsubRoom();
+
+    roomCode = (code || "NANZAN-01").trim() || "NANZAN-01";
+    roomInput.value = roomCode;
+    sessionStorage.setItem("nanzanRoomCode", roomCode);
+    lastLaunchedStamp = "";
+
+    const snap = await get(roomRef());
+    if (!snap.exists()) {
+      myRole = "p1";
+      oppRole = "p2";
+      await set(roomRef(), {
+        p1Id: clientId,
+        p2Id: null,
+        p1Pts: 0,
+        p2Pts: 0,
+        roundNum: 1,
+        activeGame: null,
+        lastResult: null,
+        updatedAt: Date.now()
+      });
+    } else {
+      const val = snap.val() || {};
+      if (val.p1Id === clientId) {
+        myRole = "p1";
+        oppRole = "p2";
+      } else if (val.p2Id === clientId || !val.p2Id) {
+        myRole = "p2";
+        oppRole = "p1";
+        await update(roomRef(), { p2Id: clientId });
       } else {
-        b.x -= b.speed;
+        myRole = "p2";
+        oppRole = "p1";
       }
-
-      const dist = Math.hypot(b.x - cx, b.y - cy);
-      if (dist < b.r + 20) {
-        if (inhaling) {
-          inhaleCombo++;
-          if (inhaleCombo > maxRunCombo) maxRunCombo = inhaleCombo;
-          score += 25 + inhaleCombo * 5;
-          spawnParticles(b.x, b.y, "#fbbf24", 10);
-          bullets.splice(i, 1);
-          continue;
-        } else {
-          drawScene();
-          gameOver("赤弾に被弾しました！（クールタイム中はジャンプで回避しよう）");
-          return;
-        }
-      }
-      if (b.x < -30) bullets.splice(i, 1);
     }
 
-    for (let i = spikes.length - 1; i >= 0; i--) {
-      const s = spikes[i];
-      s.x -= gameSpeed;
+    roleBadge.textContent = `あなた: ${myRole.toUpperCase()} / ルーム: ${roomCode}`;
 
-      const hitX = dino.x + dino.width - 4 > s.x - s.w / 2 && dino.x + 4 < s.x + s.w / 2;
-      const hitY = dino.y + dino.height > s.y - s.h + 4;
-      if (hitX && hitY) {
-        drawScene();
-        gameOver("緑トゲに衝突しました！");
+    unsubRoom = onValue(roomRef(), (snapshot) => {
+      if (!snapshot.exists()) return;
+      const data = snapshot.val();
+      roomData = data;
+      updateHeaderFromRoom(data);
+
+      const ag = data.activeGame;
+      if (ag && ag.stamp && ag.stamp !== lastLaunchedStamp) {
+        lastLaunchedStamp = ag.stamp;
+        launchGame(ag.gameKey, Number(ag.roundNum || 1));
+      } else if (!ag && data.lastResult && !activeCleanup) {
+        renderResultBanner(data.lastResult);
+      }
+    });
+  }
+
+  function resolveNanzanJanken(p1State, p2State) {
+    const a = p1State.hand;
+    const b = p2State.hand;
+    let p1Delta = 0, p2Delta = 0;
+    let outcome = "draw", reason = "";
+    let nextP1Bd = p1State.boobooDrawCount || 0;
+    let nextP2Bd = p2State.boobooDrawCount || 0;
+
+    if (a === "booboo" || b === "booboo") {
+      if (a === "booboo" && b === "paper") {
+        outcome = "p2_win"; p1Delta = -1; reason = "P1のブーブーはP2のパーに負けた";
+      } else if (b === "booboo" && a === "paper") {
+        outcome = "p1_win"; p2Delta = -1; reason = "P2のブーブーをP1のパーで撃破";
+      } else {
+        outcome = "draw"; reason = "ブーブーあいこ";
+        if (a === "booboo") nextP1Bd++;
+        if (b === "booboo") nextP2Bd++;
+      }
+    } else if (a === "gyuin" || b === "gyuin") {
+      if (a === "gyuin" && b === "gyuin") {
+        outcome = "draw"; reason = "ギュイーン同士であいこ";
+      } else if (a === "gyuin") {
+        outcome = "p1_win"; p2Delta = -1; reason = "P1のギュイーン炸裂";
+      } else {
+        outcome = "p2_win"; p1Delta = -1; reason = "P2のギュイーン炸裂";
+      }
+    } else {
+      if (a === b) {
+        outcome = "draw"; reason = "あいこ";
+      } else if (
+        (a === "rock" && b === "scissors") ||
+        (a === "scissors" && b === "paper") ||
+        (a === "paper" && b === "rock")
+      ) {
+        outcome = "p1_win"; p2Delta = -1; reason = "P1のじゃんけん勝利";
+      } else {
+        outcome = "p2_win"; p1Delta = -1; reason = "P2のじゃんけん勝利";
+      }
+    }
+
+    if (nextP1Bd >= 3) {
+      p2Delta = -999; outcome = "p1_ko"; reason = "P1がブーブー3回あいこ達成、P2のHPを0にしてKO勝利";
+    } else if (nextP2Bd >= 3) {
+      p1Delta = -999; outcome = "p2_ko"; reason = "P2がブーブー3回あいこ達成、P1のHPを0にしてKO勝利";
+    }
+
+    return { outcome, reason, p1Delta, p2Delta, nextP1Bd, nextP2Bd };
+  }
+
+  function runNanzanJankenOnline(roundNum) {
+    let turnIndex = 1;
+    let myHp = 5, oppHp = 5;
+    let myGyuinUsed = false, oppGyuinUsed = false;
+    let myBd = 0, oppBd = 0;
+    let turnInterval = null;
+    let unsubTurn = null;
+    let submittedThisTurn = false;
+
+    const handNames = { rock: "グー", scissors: "チョキ", paper: "パー", gyuin: "ギュイーン", booboo: "ブーブー" };
+
+    function startTurn() {
+      if (typeof unsubTurn === "function") unsubTurn();
+      if (turnInterval) clearInterval(turnInterval);
+      submittedThisTurn = false;
+      const turnKey = `r${roundNum}_t${turnIndex}`;
+
+      stageEl.innerHTML = `
+        <h2 class="stage-title">南山柊じゃんけん HP5 / 制限時間5秒</h2>
+        <p class="stage-rule">グーチョキパーは通常、ギュイーンは1回限定勝ち、ブーブーはパー負け・他あいこで3回あいこにより相手HP0KO</p>
+        <div class="hp-grid">
+          <div class="hp-card">
+            <div><b>あなた ${myRole.toUpperCase()}</b>: HP ${myHp} / 5</div>
+            <div>ギュイーン: ${myGyuinUsed ? "使用済" : "未使用"} / ブーブーあいこ: ${myBd}/3</div>
+          </div>
+          <div class="hp-card">
+            <div><b>相手 ${oppRole.toUpperCase()}</b>: HP ${oppHp} / 5</div>
+            <div>ギュイーン: ${oppGyuinUsed ? "使用済" : "未使用"} / ブーブーあいこ: ${oppBd}/3</div>
+          </div>
+        </div>
+        <div class="timer-num" id="jk-timer">残り 5 秒</div>
+        <div class="hand-grid">
+          <button type="button" class="hand-btn" data-hand="rock">グー<span class="hand-sub">チョキに勝つ</span></button>
+          <button type="button" class="hand-btn" data-hand="scissors">チョキ<span class="hand-sub">パーに勝つ</span></button>
+          <button type="button" class="hand-btn" data-hand="paper">パー<span class="hand-sub">グーとブーブーに勝つ</span></button>
+          <button type="button" class="hand-btn special" data-hand="gyuin" ${myGyuinUsed ? "disabled" : ""}>
+            ギュイーン<span class="hand-sub">${myGyuinUsed ? "使用済" : "1回限定"}</span>
+          </button>
+          <button type="button" class="hand-btn booboo" data-hand="booboo">
+            ブーブー<span class="hand-sub">パー以外あいこ 3回KO</span>
+          </button>
+        </div>
+        <div class="log-box" id="jk-log">手を選んでください 5秒経過で自動選択</div>
+      `;
+
+      const timerEl = document.getElementById("jk-timer");
+      const logEl = document.getElementById("jk-log");
+
+      async function sendHand(hand) {
+        if (submittedThisTurn) return;
+        submittedThisTurn = true;
+        document.querySelectorAll(".hand-btn").forEach((b) => (b.disabled = true));
+        logEl.textContent = `${handNames[hand]} を送信しました。相手の選択待ち...`;
+        await set(roomRef(`janken/turns/${turnKey}/${myRole}`), {
+          hand,
+          at: Date.now()
+        });
+      }
+
+      document.querySelectorAll(".hand-btn").forEach((btn) => {
+        btn.addEventListener("click", () => sendHand(btn.dataset.hand));
+      });
+
+      let rem = 5;
+      turnInterval = setInterval(() => {
+        rem--;
+        if (rem > 0) {
+          timerEl.textContent = `残り ${rem} 秒`;
+          timerEl.classList.toggle("danger", rem <= 2);
+        } else {
+          clearInterval(turnInterval);
+          timerEl.textContent = "時間切れ 自動選択";
+          const fallback = ["rock", "scissors", "paper", "booboo"][Math.floor(Math.random() * 4)];
+          sendHand(fallback);
+        }
+      }, 1000);
+
+      unsubTurn = onValue(roomRef(`janken/turns/${turnKey}`), async (snap) => {
+        if (!snap.exists()) return;
+        const val = snap.val();
+        if (!val.p1 || !val.p2) return;
+
+        if (typeof unsubTurn === "function") unsubTurn();
+        clearInterval(turnInterval);
+
+        const p1Hand = val.p1.hand;
+        const p2Hand = val.p2.hand;
+        const p1State = {
+          hand: p1Hand,
+          boobooDrawCount: myRole === "p1" ? myBd : oppBd
+        };
+        const p2State = {
+          hand: p2Hand,
+          boobooDrawCount: myRole === "p2" ? myBd : oppBd
+        };
+
+        const res = resolveNanzanJanken(p1State, p2State);
+        const nextP1Hp = Math.max(0, (myRole === "p1" ? myHp : oppHp) + res.p1Delta);
+        const nextP2Hp = Math.max(0, (myRole === "p2" ? myHp : oppHp) + res.p2Delta);
+
+        if (myRole === "p1") {
+          myHp = nextP1Hp; oppHp = nextP2Hp;
+          myBd = res.nextP1Bd; oppBd = res.nextP2Bd;
+          if (p1Hand === "gyuin") myGyuinUsed = true;
+          if (p2Hand === "gyuin") oppGyuinUsed = true;
+        } else {
+          oppHp = nextP1Hp; myHp = nextP2Hp;
+          oppBd = res.nextP1Bd; myBd = res.nextP2Bd;
+          if (p2Hand === "gyuin") myGyuinUsed = true;
+          if (p1Hand === "gyuin") oppGyuinUsed = true;
+        }
+
+        logEl.textContent = `P1: ${handNames[p1Hand]} vs P2: ${handNames[p2Hand]} / ${res.reason}`;
+
+        if (myRole === "p1") {
+          if (nextP2Hp <= 0 && nextP1Hp > 0) {
+            setTimeout(() => awardPointOnline("p1", res.reason), 900);
+          } else if (nextP1Hp <= 0 && nextP2Hp > 0) {
+            setTimeout(() => awardPointOnline("p2", res.reason), 900);
+          } else {
+            turnIndex++;
+            setTimeout(() => startTurn(), 1100);
+          }
+        } else {
+          turnIndex++;
+          if (myHp > 0 && oppHp > 0) {
+            setTimeout(() => startTurn(), 1100);
+          }
+        }
+      });
+    }
+
+    activeCleanup = () => {
+      clearInterval(turnInterval);
+      if (typeof unsubTurn === "function") unsubTurn();
+    };
+    startTurn();
+  }
+
+  function runNanzanCrashOnline() {
+    stageEl.innerHTML = `
+      <h2 class="stage-title">ナンザン・クラッシュ オンライン直接バトル</h2>
+      <p class="stage-rule">左右キーで移動、Spaceまたは突進で相手にぶつかり3ヒット奪おう</p>
+      <canvas id="c-crash" width="760" height="220"></canvas>
+      <div class="action-row">
+        <button type="button" id="cr-left">左</button>
+        <button type="button" id="cr-right">右</button>
+        <button type="button" id="cr-dash">突進アタック</button>
+      </div>
+      <div class="log-box" id="cr-log">リアルタイム同期中...</div>
+    `;
+    const canvas = document.getElementById("c-crash");
+    const ctx = canvas.getContext("2d");
+    const logEl = document.getElementById("cr-log");
+
+    let myX = myRole === "p1" ? 180 : 560;
+    let myVx = 0, myHp = 3, myDash = 0;
+    let oppX = myRole === "p1" ? 560 : 180;
+    let oppHp = 3, oppDash = 0;
+    let keys = {}, ended = false, rafId = 0;
+
+    function triggerDash() {
+      if (ended || myDash > 0) return;
+      myVx = (oppX >= myX ? 1 : -1) * 12;
+      myDash = 22;
+    }
+
+    document.getElementById("cr-left").addEventListener("pointerdown", () => (keys["ArrowLeft"] = true));
+    document.getElementById("cr-left").addEventListener("pointerup", () => (keys["ArrowLeft"] = false));
+    document.getElementById("cr-right").addEventListener("pointerdown", () => (keys["ArrowRight"] = true));
+    document.getElementById("cr-right").addEventListener("pointerup", () => (keys["ArrowRight"] = false));
+    document.getElementById("cr-dash").addEventListener("click", triggerDash);
+
+    const onKd = (e) => { keys[e.code] = true; if (e.code === "Space") triggerDash(); };
+    const onKu = (e) => (keys[e.code] = false);
+    window.addEventListener("keydown", onKd);
+    window.addEventListener("keyup", onKu);
+
+    const unsubOpp = onValue(roomRef(`players/${oppRole}`), (snap) => {
+      if (!snap.exists()) return;
+      const v = snap.val();
+      if (typeof v.x === "number") oppX = v.x;
+      if (typeof v.hp === "number") oppHp = v.hp;
+      oppDash = Number(v.dash || 0);
+    });
+
+    function loop() {
+      if (ended) return;
+      if (keys["ArrowLeft"] || keys["KeyA"]) myVx -= 0.9;
+      if (keys["ArrowRight"] || keys["KeyD"]) myVx += 0.9;
+      if (myDash > 0) myDash--;
+
+      myX = Math.max(40, Math.min(720, myX + myVx));
+      myVx *= 0.88;
+
+      if (Math.abs(oppX - myX) < 42 && oppDash > 0 && myDash <= 0) {
+        myHp = Math.max(0, myHp - 1);
+        myVx = (myX >= oppX ? 1 : -1) * 13;
+        logEl.textContent = `相手の突進ヒット 残りHP: ${myHp}`;
+      }
+
+      set(roomRef(`players/${myRole}`), { x: myX, hp: myHp, dash: myDash, at: Date.now() });
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "gold";
+      ctx.beginPath(); ctx.moveTo(20, 156); ctx.lineTo(740, 156); ctx.stroke();
+
+      ctx.fillStyle = "gold";
+      ctx.fillRect(myX - 18, 120, 36, 36);
+      ctx.fillStyle = "#f43f5e";
+      ctx.fillRect(oppX - 18, 120, 36, 36);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 13px 'Yu Gothic', sans-serif";
+      ctx.fillText(`あなたHP: ${myHp}   相手HP: ${oppHp}`, 20, 28);
+
+      if (oppHp <= 0) {
+        ended = true;
+        awardPointOnline(myRole, "ナンザン・クラッシュで相手をKO");
         return;
       }
-      if (s.x < -40) {
-        score += 10;
-        spikes.splice(i, 1);
+      if (myHp <= 0) {
+        ended = true;
+        awardPointOnline(oppRole, "ナンザン・クラッシュでKOされた");
+        return;
       }
+      rafId = requestAnimationFrame(loop);
     }
+    rafId = requestAnimationFrame(loop);
 
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const pt = particles[i];
-      pt.x += pt.vx;
-      pt.y += pt.vy;
-      pt.life--;
-      if (pt.life <= 0) particles.splice(i, 1);
-    }
-
-    drawScene();
-    animFrameId = requestAnimationFrame(update);
+    activeCleanup = () => {
+      ended = true;
+      cancelAnimationFrame(rafId);
+      unsubOpp();
+      window.removeEventListener("keydown", onKd);
+      window.removeEventListener("keyup", onKu);
+    };
   }
 
-  canvasContainer.addEventListener("pointerdown", () => {
-    jump();
-  });
+  function runDinoOnline(isOjama) {
+    stageEl.innerHTML = `
+      <h2 class="stage-title">${isOjama ? "お邪魔サボテンバトル オンライン" : "ナンザン・サバイバルレース オンライン"}</h2>
+      <p class="stage-rule">${isOjama ? "サボテンをかわしてゲージ5で相手にお邪魔送信、先に800m到達で勝利" : "サボテンを避けて先に800m到達するか生き残った方の勝ち"}</p>
+      <canvas id="c-dino" width="760" height="220"></canvas>
+      <div class="action-row"><button type="button" id="dn-jump">ジャンプ Space</button></div>
+      <div class="log-box" id="dn-log">距離同期中...</div>
+    `;
+    const canvas = document.getElementById("c-dino");
+    const ctx = canvas.getContext("2d");
+    const logEl = document.getElementById("dn-log");
 
-  document.getElementById("btn-jump-ui").addEventListener("pointerdown", (e) => {
-    e.stopPropagation();
-    jump();
-  });
+    let dinoY = 134, vy = 0, grounded = true;
+    let myDist = 0, oppDist = 0, ojamaCharge = 0, obstacles = [], frame = 0, ended = false, rafId = 0;
 
-  btnInhaleUi.addEventListener("pointerdown", (e) => {
-    e.stopPropagation();
-    startInhale();
-  });
-  window.addEventListener("pointerup", stopInhale);
-  window.addEventListener("pointercancel", stopInhale);
+    function jump() { if (grounded && !ended) { vy = -10.5; grounded = false; } }
+    document.getElementById("dn-jump").addEventListener("click", jump);
+    const onKey = (e) => { if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); jump(); } };
+    window.addEventListener("keydown", onKey);
 
-  window.addEventListener("keydown", (e) => {
-    if (e.code === "ArrowUp" || e.code === "KeyW") {
-      e.preventDefault();
-      jump();
-    } else if (e.code === "Space") {
-      e.preventDefault();
-      if (!isPlaying || isGameOver) {
-        jump();
-      } else {
-        startInhale();
+    const unsubOpp = onValue(roomRef(`players/${oppRole}`), (snap) => {
+      if (!snap.exists()) return;
+      const v = snap.val();
+      if (typeof v.dist === "number") oppDist = v.dist;
+      if (v.ojamaAt && isOjama) {
+        myDist = Math.max(0, myDist - 35);
+        logEl.textContent = "相手からお邪魔サボテンが飛んできた";
       }
+    });
+
+    function loop() {
+      if (ended) return;
+      frame++;
+      myDist += 1.4;
+      if (!grounded) { dinoY += vy; vy += 0.65; if (dinoY >= 134) { dinoY = 134; vy = 0; grounded = true; } }
+      if (frame % 75 === 0) obstacles.push({ x: 780, count: Math.random() < 0.35 ? 3 : 1, w: 18, h: 32 });
+
+      let sentOjama = false;
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i];
+        o.x -= 6.5;
+        const totalW = o.count * 22;
+        if (70 + 26 > o.x && 70 < o.x + totalW && dinoY + 32 > 170 - o.h) {
+          ended = true;
+          awardPointOnline(oppRole, "サボテンに激突した");
+          return;
+        }
+        if (o.x + totalW < -20) {
+          obstacles.splice(i, 1);
+          if (isOjama) {
+            ojamaCharge++;
+            if (ojamaCharge >= 5) { ojamaCharge = 0; sentOjama = true; }
+          }
+        }
+      }
+
+      set(roomRef(`players/${myRole}`), {
+        dist: myDist,
+        ojamaAt: sentOjama ? Date.now() : null,
+        at: Date.now()
+      });
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "gold"; ctx.beginPath(); ctx.moveTo(20, 170); ctx.lineTo(740, 170); ctx.stroke();
+      ctx.fillStyle = "gold"; ctx.fillRect(70, dinoY, 28, 36);
+      ctx.fillStyle = "#22c55e";
+      for (const o of obstacles) for (let k = 0; k < o.count; k++) ctx.fillRect(o.x + k * 22, 170 - o.h, o.w, o.h);
+      ctx.fillStyle = "#fff"; ctx.font = "bold 13px 'Yu Gothic', sans-serif";
+      ctx.fillText(`あなた: ${Math.floor(myDist)}m   相手: ${Math.floor(oppDist)}m`, 520, 28);
+
+      if (myDist >= 800) { ended = true; awardPointOnline(myRole, "800m先に到達して勝利"); return; }
+      if (oppDist >= 800) { ended = true; awardPointOnline(oppRole, "相手に先に800m到達された"); return; }
+      rafId = requestAnimationFrame(loop);
     }
-  });
+    rafId = requestAnimationFrame(loop);
 
-  window.addEventListener("keyup", (e) => {
-    if (e.code === "Space") stopInhale();
-  });
+    activeCleanup = () => { ended = true; cancelAnimationFrame(rafId); unsubOpp(); window.removeEventListener("keydown", onKey); };
+  }
 
-  updateCooldownUI();
-  drawScene();
+  function runStopOnline() {
+    stageEl.innerHTML = `
+      <h2 class="stage-title">ギリギリストップ対戦 オンライン</h2>
+      <p class="stage-rule">緑ゾーン中心の83%に近い方が勝ち</p>
+      <div class="gauge-track"><div class="gauge-target"></div><div class="gauge-cursor" id="st-cursor"></div></div>
+      <div class="action-row"><button type="button" id="st-btn">ストップ</button></div>
+      <div class="log-box" id="st-log">カーソル移動中...</div>
+    `;
+    const cursorEl = document.getElementById("st-cursor");
+    const logEl = document.getElementById("st-log");
+    let pos = 0, dir = 1.6, rafId = 0, stopped = false, myDiff = null, oppDiff = null;
+    let endedFlag = false;
+
+    const unsub = onValue(roomRef("players"), async (snap) => {
+      if (!snap.exists()) return;
+      const v = snap.val();
+      if (typeof v[myRole]?.stopDiff === "number") myDiff = v[myRole].stopDiff;
+      if (typeof v[oppRole]?.stopDiff === "number") oppDiff = v[oppRole].stopDiff;
+      if (myDiff !== null && oppDiff !== null && !endedFlag) {
+        endedFlag = true;
+        logEl.textContent = `あなた誤差 ${myDiff.toFixed(1)} vs 相手誤差 ${oppDiff.toFixed(1)}`;
+        setTimeout(() => awardPointOnline(myDiff <= oppDiff ? myRole : oppRole, "ギリギリストップ決着"), 800);
+      }
+    });
+
+    function tick() {
+      if (stopped) return;
+      pos += dir; if (pos >= 96 || pos <= 0) dir *= -1;
+      cursorEl.style.left = `${pos}%`;
+      rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+
+    document.getElementById("st-btn").addEventListener("click", async () => {
+      if (stopped) return;
+      stopped = true; cancelAnimationFrame(rafId);
+      const diff = Math.abs(pos - 83);
+      await set(roomRef(`players/${myRole}/stopDiff`), diff);
+      logEl.textContent = `記録送信 誤差 ${diff.toFixed(1)}。相手のストップ待ち...`;
+    });
+
+    activeCleanup = () => { stopped = true; endedFlag = true; cancelAnimationFrame(rafId); unsub(); };
+  }
+
+  function runFeintOnline() {
+    stageEl.innerHTML = `
+      <h2 class="stage-title">フェイント・ジャンプ合戦 オンライン</h2>
+      <p class="stage-rule">飛べの合図で押そう、フェイント中に押すと即負け</p>
+      <div class="timer-num" id="fn-sign">待機中...</div>
+      <div class="action-row"><button type="button" id="fn-btn">今だ ジャンプ</button></div>
+      <div class="log-box" id="fn-log">合図を待とう</div>
+    `;
+    const signEl = document.getElementById("fn-sign");
+    let canJump = false, ended = false, step = 0;
+
+    const interval = setInterval(() => {
+      if (ended) return;
+      step++;
+      if (step % 2 === 1 && Math.random() < 0.6) {
+        canJump = false; signEl.textContent = "フェイント: 飛ぶなよ"; signEl.classList.add("danger");
+      } else {
+        canJump = true; signEl.textContent = "飛べ"; signEl.classList.remove("danger");
+      }
+    }, 1100);
+
+    document.getElementById("fn-btn").addEventListener("click", () => {
+      if (ended) return;
+      ended = true; clearInterval(interval);
+      if (!canJump) awardPointOnline(oppRole, "フェイントに引っかかってお手つき");
+      else awardPointOnline(myRole, "合図通りのジャンプ成功");
+    });
+
+    activeCleanup = () => { ended = true; clearInterval(interval); };
+  }
+
+  function runPushOnline() {
+    stageEl.innerHTML = `
+      <h2 class="stage-title">大暴れ押し合いバトル 8秒連打 オンライン</h2>
+      <p class="stage-rule">連打して相手より多く押し込もう</p>
+      <div class="push-bar"><div class="push-fill" id="ps-fill"></div></div>
+      <div class="action-row"><button type="button" id="ps-btn">連打して押す</button></div>
+      <div class="log-box" id="ps-log">残り 8 秒</div>
+    `;
+    const fillEl = document.getElementById("ps-fill");
+    const logEl = document.getElementById("ps-log");
+    let myTap = 0, oppTap = 0, rem = 8, ended = false;
+
+    document.getElementById("ps-btn").addEventListener("click", () => {
+      if (!ended) { myTap++; set(roomRef(`players/${myRole}/taps`), myTap); }
+    });
+
+    const unsub = onValue(roomRef(`players/${oppRole}/taps`), (snap) => {
+      if (snap.exists()) oppTap = Number(snap.val() || 0);
+      const total = Math.max(1, myTap + oppTap);
+      fillEl.style.width = `${Math.min(100, Math.max(0, (myTap / total) * 100))}%`;
+    });
+
+    const secTimer = setInterval(() => {
+      if (ended) return;
+      rem--;
+      logEl.textContent = `残り ${rem} 秒 あなた ${myTap}回 / 相手 ${oppTap}回`;
+      if (rem <= 0) {
+        ended = true; clearInterval(secTimer);
+        awardPointOnline(myTap >= oppTap ? myRole : oppRole, `連打 ${myTap}回 vs ${oppTap}回`);
+      }
+    }, 1000);
+
+    activeCleanup = () => { ended = true; clearInterval(secTimer); unsub(); };
+  }
+
+  function runBombSwapOnline() {
+    stageEl.innerHTML = `
+      <h2 class="stage-title">お宝＆爆弾すり替えバトル 10秒 オンライン</h2>
+      <p class="stage-rule">お宝を拾い、爆弾が来たらすり替えを押そう</p>
+      <div class="timer-num" id="bs-item">お宝 +15pt</div>
+      <div class="action-row">
+        <button type="button" id="bs-take">お宝ゲット</button>
+        <button type="button" id="bs-swap">爆弾をすり替え</button>
+      </div>
+      <div class="log-box" id="bs-log">スコア同期中...</div>
+    `;
+    const itemEl = document.getElementById("bs-item");
+    const logEl = document.getElementById("bs-log");
+    let myScore = 0, oppScore = 0, rem = 10, isBomb = false, ended = false;
+
+    const unsub = onValue(roomRef(`players/${oppRole}/score`), (snap) => {
+      if (snap.exists()) oppScore = Number(snap.val() || 0);
+      logEl.textContent = `あなた: ${myScore}pt / 相手: ${oppScore}pt 残り${rem}秒`;
+    });
+
+    const spawner = setInterval(() => {
+      if (ended) return;
+      isBomb = Math.random() < 0.45;
+      itemEl.textContent = isBomb ? "爆弾出現 すり替えろ" : "お宝出現 ゲット";
+      itemEl.classList.toggle("danger", isBomb);
+    }, 1250);
+
+    document.getElementById("bs-take").addEventListener("click", () => {
+      if (ended) return;
+      myScore = isBomb ? Math.max(0, myScore - 20) : myScore + 15;
+      set(roomRef(`players/${myRole}/score`), myScore);
+    });
+
+    document.getElementById("bs-swap").addEventListener("click", () => {
+      if (ended || !isBomb) return;
+      myScore += 10;
+      set(roomRef(`players/${myRole}/score`), myScore);
+    });
+
+    const secTimer = setInterval(() => {
+      if (ended) return;
+      rem--;
+      logEl.textContent = `あなた: ${myScore}pt / 相手: ${oppScore}pt 残り${rem}秒`;
+      if (rem <= 0) {
+        ended = true; clearInterval(spawner); clearInterval(secTimer);
+        awardPointOnline(myScore >= oppScore ? myRole : oppRole, `最終 ${myScore}pt vs ${oppScore}pt`);
+      }
+    }, 1000);
+
+    activeCleanup = () => { ended = true; clearInterval(spawner); clearInterval(secTimer); unsub(); };
+  }
+
+  document.getElementById("btn-join-room").addEventListener("click", () => joinRoom(roomInput.value));
+  btnStartRound.addEventListener("click", startRoundOnline);
+  btnResetMatch.addEventListener("click", resetMatchOnline);
+
+  joinRoom(roomCode);
 </script>
 </body>
 </html>
