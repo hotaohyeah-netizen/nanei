@@ -102,7 +102,7 @@
 
   .hero-phase-banner {
     border-radius: 14px;
-    padding: 18px 20px;
+    padding: 16px 20px;
     margin-bottom: 14px;
     text-align: center;
     border: 3px solid #475569;
@@ -139,14 +139,14 @@
     letter-spacing: 0.06em;
   }
   .hero-phase-title {
-    font-size: 32px;
+    font-size: 28px;
     font-weight: bold;
     margin: 4px 0 6px;
     color: #ffffff;
     text-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
   }
   .hero-phase-guide {
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: bold;
     color: #e2e8f0;
     margin-bottom: 10px;
@@ -312,6 +312,11 @@
     text-decoration: none;
   }
 
+  /* チャット欄と前面1秒フェーズカットイン演出 */
+  .chat-stage-wrap {
+    position: relative;
+    margin-bottom: 8px;
+  }
   .chat-log {
     background: #090d16;
     border: 1px solid #2b3a55;
@@ -323,8 +328,68 @@
     display: flex;
     flex-direction: column;
     gap: 5px;
-    margin-bottom: 8px;
   }
+  .chat-phase-flash {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 14px;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.95);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    z-index: 20;
+    backdrop-filter: blur(4px);
+    border: 2px solid #fbbf24;
+  }
+  .chat-phase-flash.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .chat-phase-flash.flash-day {
+    background: rgba(120, 53, 15, 0.9);
+    border-color: #fbbf24;
+  }
+  .chat-phase-flash.flash-vote {
+    background: rgba(127, 29, 29, 0.92);
+    border-color: #f87171;
+  }
+  .chat-phase-flash.flash-dictator_vote {
+    background: rgba(159, 18, 57, 0.92);
+    border-color: #fda4af;
+  }
+  .chat-phase-flash.flash-night {
+    background: rgba(23, 21, 59, 0.93);
+    border-color: #818cf8;
+  }
+  .chat-phase-flash.flash-ended {
+    background: rgba(6, 78, 59, 0.93);
+    border-color: #34d399;
+  }
+  .flash-day-label {
+    font-size: 13px;
+    font-weight: bold;
+    color: #fde68a;
+    margin-bottom: 4px;
+  }
+  .flash-main-label {
+    font-size: 28px;
+    font-weight: bold;
+    color: #ffffff;
+    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.7);
+  }
+  .flash-sub-label {
+    font-size: 12.5px;
+    font-weight: bold;
+    color: #e2e8f0;
+    margin-top: 4px;
+  }
+
   .msg-sys { color: #93c5fd; font-weight: bold; }
   .msg-co { color: #67e8f9; font-weight: bold; }
   .msg-wolf { color: #fca5a5; }
@@ -541,7 +606,14 @@
 
     <div>
       <div class="panel-title">議論・CO・ログチャット</div>
-      <div id="chatLog" class="chat-log"></div>
+      <div class="chat-stage-wrap">
+        <div id="chatLog" class="chat-log"></div>
+        <div id="chatPhaseFlash" class="chat-phase-flash">
+          <div class="flash-day-label" id="flashDayLabel">1日目</div>
+          <div class="flash-main-label" id="flashMainLabel">昼の議論時間</div>
+          <div class="flash-sub-label" id="flashSubLabel">推理を話し合ってください</div>
+        </div>
+      </div>
       <div class="row" style="margin-bottom:6px;">
         <select id="coSelect" disabled>
           <option value="ナンザン">ナンザン CO</option>
@@ -791,6 +863,8 @@
   let isAdvancing = false;
   let lastAttemptedKey = "";
   let lastNotifiedArchivistDay = 0;
+  let lastFlashedPhaseKey = "";
+  let flashHideTimer = null;
   let recentChatTexts = [];
   const spokenTurnKeys = new Set();
   const aiPastLinesMap = {};
@@ -866,6 +940,11 @@
   const timerPill = document.getElementById("timerPill");
   const coRemainPill = document.getElementById("coRemainPill");
 
+  const chatPhaseFlash = document.getElementById("chatPhaseFlash");
+  const flashDayLabel = document.getElementById("flashDayLabel");
+  const flashMainLabel = document.getElementById("flashMainLabel");
+  const flashSubLabel = document.getElementById("flashSubLabel");
+
   function esc(s) {
     return String(s || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
@@ -875,6 +954,46 @@
     const m = Math.floor(s / 60);
     const r = s % 60;
     return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  }
+
+  // チャット欄の前面に1秒間フェーズを表示するカットイン演出
+  function triggerChatPhaseFlash(phase, day, winnerText = "") {
+    if (!roomId || phase === "lobby") {
+      chatPhaseFlash.classList.remove("show");
+      return;
+    }
+    const key = `${Number(roomState.turnVersion) || 0}_${phase}_${day}`;
+    if (lastFlashedPhaseKey === key) return;
+    lastFlashedPhaseKey = key;
+
+    let mainTitle = "";
+    let subTitle = "";
+    if (phase === "day") {
+      mainTitle = "昼の議論時間";
+      subTitle = "推理を話し合い、必要ならCO宣言を行ってください";
+    } else if (phase === "vote") {
+      mainTitle = "投票時間";
+      subTitle = "追放したいプレイヤーを1人選んで投票してください";
+    } else if (phase === "dictator_vote") {
+      mainTitle = "独裁者 強制投票時間";
+      subTitle = "独裁者が処刑対象を1人決定します";
+    } else if (phase === "night") {
+      mainTitle = "夜の行動時間";
+      subTitle = "人狼陣営は密談可能・各役職は夜アクションを実行してください";
+    } else if (phase === "ended") {
+      mainTitle = "決着";
+      subTitle = winnerText || "ゲーム終了";
+    }
+
+    flashDayLabel.textContent = `${day || 1}日目`;
+    flashMainLabel.textContent = mainTitle;
+    flashSubLabel.textContent = subTitle;
+    chatPhaseFlash.className = `chat-phase-flash flash-${phase} show`;
+
+    if (flashHideTimer) clearTimeout(flashHideTimer);
+    flashHideTimer = setTimeout(() => {
+      chatPhaseFlash.classList.remove("show");
+    }, 1000);
   }
 
   function recordAiLine(aiId, line) {
@@ -1082,6 +1201,7 @@
     myAlive = true;
     myRole = "commoner";
     lastNotifiedArchivistDay = 0;
+    lastFlashedPhaseKey = "";
     recentChatTexts = [];
     const joinedAt = Date.now();
     myPlayerRef = ref(db, `wolfRooms/${roomId}/players/${clientId}`);
@@ -1131,6 +1251,7 @@
       roomState = s.val();
       ensureValidGm(playersMap, roomState.gmId);
       checkArchivistNotification();
+      triggerChatPhaseFlash(roomState.phase, roomState.day, roomState.winner);
       updateTimerDisplay();
       renderAll();
     });
@@ -1218,6 +1339,8 @@
 
   async function leaveRoom() {
     stopTimerLoop();
+    if (flashHideTimer) { clearTimeout(flashHideTimer); flashHideTimer = null; }
+    chatPhaseFlash.classList.remove("show");
     if (roomUnsub) { roomUnsub(); roomUnsub = null; }
     if (playersUnsub) { playersUnsub(); playersUnsub = null; }
     if (rolesUnsub) { rolesUnsub(); rolesUnsub = null; }
@@ -1231,6 +1354,7 @@
     playersMap = {};
     rolesMap = {};
     recentChatTexts = [];
+    lastFlashedPhaseKey = "";
     spokenTurnKeys.clear();
     Object.keys(aiPastLinesMap).forEach((k) => delete aiPastLinesMap[k]);
     roomState = {
