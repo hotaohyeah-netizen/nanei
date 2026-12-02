@@ -191,11 +191,29 @@
     margin-bottom: 12px;
     font-size: 12px;
   }
+  .gm-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
   .gm-title {
     font-weight: bold;
     color: #7dd3fc;
-    margin-bottom: 6px;
   }
+  .gm-collapse-btn {
+    padding: 4px 10px;
+    font-size: 11.5px;
+  }
+  .gm-body {
+    margin-top: 10px;
+  }
+  .gm-box.collapsed .gm-body {
+    display: none;
+  }
+
   .ai-control-bar {
     display: flex;
     flex-wrap: wrap;
@@ -552,43 +570,48 @@
   </div>
 
   <div id="gmBox" class="gm-box">
-    <div class="gm-title" id="gmHeaderText">GM（ゲームマスター）役職人数・AI参加設定</div>
-    <div class="ai-control-bar">
-      <label style="font-weight:bold; color:#ede9fe;">
-        追加するAI人数（0〜5人）:
-        <input id="aiAddCountInput" class="num-role" type="number" min="0" max="5" value="4">
-      </label>
-      <button id="addAiBtn" type="button" class="ai-btn" disabled>指定人数だけAI追加（最大5人）</button>
-      <button id="clearAiBtn" type="button" class="secondary" disabled>AIを全削除</button>
-      <span id="aiStatusText" style="font-size:12px; color:#ddd6fe;">現在AI: 0人 / 上限: 5人</span>
+    <div id="gmHeaderBar" class="gm-header-bar">
+      <div class="gm-title" id="gmHeaderText">GM（ゲームマスター）役職人数・AI参加設定</div>
+      <button id="toggleGmBoxBtn" type="button" class="secondary gm-collapse-btn">折りたたむ</button>
     </div>
+    <div id="gmBody" class="gm-body">
+      <div class="ai-control-bar">
+        <label style="font-weight:bold; color:#ede9fe;">
+          追加するAI人数（0〜5人）:
+          <input id="aiAddCountInput" class="num-role" type="number" min="0" max="5" value="4">
+        </label>
+        <button id="addAiBtn" type="button" class="ai-btn" disabled>指定人数だけAI追加（最大5人）</button>
+        <button id="clearAiBtn" type="button" class="secondary" disabled>AIを全削除</button>
+        <span id="aiStatusText" style="font-size:12px; color:#ddd6fe;">現在AI: 0人 / 上限: 5人</span>
+      </div>
 
-    <div class="role-counts-grid">
-      <label>ナンザン(狼) <input id="cnt_nanzan" class="num-role" type="number" min="1" max="10" value="1"></label>
-      <label>狂人(狼陣営) <input id="cnt_madman" class="num-role" type="number" min="0" max="6" value="0"></label>
-      <label>マダガスカル謀略官(狼) <input id="cnt_conspirator" class="num-role" type="number" min="0" max="4" value="0"></label>
-      <label>王都の扇動スピーカー(狼) <input id="cnt_propagandist" class="num-role" type="number" min="0" max="4" value="0"></label>
-      <label>フランス兵(占) <input id="cnt_french_seer" class="num-role" type="number" min="0" max="6" value="1"></label>
-      <label>フランス兵(騎) <input id="cnt_french_knight" class="num-role" type="number" min="0" max="6" value="1"></label>
-      <label>王宮の記録官(霊) <input id="cnt_royal_archivist" class="num-role" type="number" min="0" max="4" value="0"></label>
-      <label>総督府の二重スパイ(村) <input id="cnt_double_spy" class="num-role" type="number" min="0" max="4" value="0"></label>
-      <label>密約の使者(村) <input id="cnt_pact_messenger" class="num-role" type="number" min="0" max="6" value="0"></label>
-      <label>独裁者(村) <input id="cnt_dictator" class="num-role" type="number" min="0" max="4" value="0"></label>
-      <label>独立義勇軍の爆弾魔(村) <input id="cnt_bomber" class="num-role" type="number" min="0" max="4" value="0"></label>
-      <label>平民(村) <input id="cnt_commoner" class="num-role" type="number" min="0" max="20" value="2"></label>
-      <label>ナンエイ(第三) <input id="cnt_nanei" class="num-role" type="number" min="0" max="4" value="0"></label>
-      <label>ハゲ(第三) <input id="cnt_hage" class="num-role" type="number" min="0" max="4" value="0"></label>
-      <label>ワオキツネザル(第三) <input id="cnt_lemur" class="num-role" type="number" min="0" max="4" value="0"></label>
-      <label>復讐の亡命貴族(第三) <input id="cnt_avenger" class="num-role" type="number" min="0" max="4" value="0"></label>
-      <label>双子キツネザル(第三) <input id="cnt_twin_lemur" class="num-role" type="number" min="0" max="2" value="0"></label>
-      <label>南映の闇ブローカー(第三) <input id="cnt_gambler" class="num-role" type="number" min="0" max="4" value="0"></label>
-    </div>
-    <div class="row">
-      <button id="preset5Btn" type="button" class="secondary" disabled>5人戦プリセット適用</button>
-      <button id="preset14Btn" type="button" class="secondary" disabled>14人戦プリセット適用</button>
-      <button id="saveRoleConfigBtn" type="button" class="secondary" disabled>配分を保存</button>
-      <span id="roleSumText" style="font-size:12px; color:#fde68a;">合計: 5人（現在 0人）</span>
-      <span class="consensus-note" id="consensusStatusText">｜ 合意状況：ロビー待機中</span>
+      <div class="role-counts-grid">
+        <label>ナンザン(狼) <input id="cnt_nanzan" class="num-role" type="number" min="1" max="10" value="1"></label>
+        <label>狂人(狼陣営) <input id="cnt_madman" class="num-role" type="number" min="0" max="6" value="0"></label>
+        <label>マダガスカル謀略官(狼) <input id="cnt_conspirator" class="num-role" type="number" min="0" max="4" value="0"></label>
+        <label>王都の扇動スピーカー(狼) <input id="cnt_propagandist" class="num-role" type="number" min="0" max="4" value="0"></label>
+        <label>フランス兵(占) <input id="cnt_french_seer" class="num-role" type="number" min="0" max="6" value="1"></label>
+        <label>フランス兵(騎) <input id="cnt_french_knight" class="num-role" type="number" min="0" max="6" value="1"></label>
+        <label>王宮の記録官(霊) <input id="cnt_royal_archivist" class="num-role" type="number" min="0" max="4" value="0"></label>
+        <label>総督府の二重スパイ(村) <input id="cnt_double_spy" class="num-role" type="number" min="0" max="4" value="0"></label>
+        <label>密約の使者(村) <input id="cnt_pact_messenger" class="num-role" type="number" min="0" max="6" value="0"></label>
+        <label>独裁者(村) <input id="cnt_dictator" class="num-role" type="number" min="0" max="4" value="0"></label>
+        <label>独立義勇軍の爆弾魔(村) <input id="cnt_bomber" class="num-role" type="number" min="0" max="4" value="0"></label>
+        <label>平民(村) <input id="cnt_commoner" class="num-role" type="number" min="0" max="20" value="2"></label>
+        <label>ナンエイ(第三) <input id="cnt_nanei" class="num-role" type="number" min="0" max="4" value="0"></label>
+        <label>ハゲ(第三) <input id="cnt_hage" class="num-role" type="number" min="0" max="4" value="0"></label>
+        <label>ワオキツネザル(第三) <input id="cnt_lemur" class="num-role" type="number" min="0" max="4" value="0"></label>
+        <label>復讐の亡命貴族(第三) <input id="cnt_avenger" class="num-role" type="number" min="0" max="4" value="0"></label>
+        <label>双子キツネザル(第三) <input id="cnt_twin_lemur" class="num-role" type="number" min="0" max="2" value="0"></label>
+        <label>南映の闇ブローカー(第三) <input id="cnt_gambler" class="num-role" type="number" min="0" max="4" value="0"></label>
+      </div>
+      <div class="row">
+        <button id="preset5Btn" type="button" class="secondary" disabled>5人戦プリセット適用</button>
+        <button id="preset14Btn" type="button" class="secondary" disabled>14人戦プリセット適用</button>
+        <button id="saveRoleConfigBtn" type="button" class="secondary" disabled>配分を保存</button>
+        <span id="roleSumText" style="font-size:12px; color:#fde68a;">合計: 5人（現在 0人）</span>
+        <span class="consensus-note" id="consensusStatusText">｜ 合意状況：ロビー待機中</span>
+      </div>
     </div>
   </div>
 
@@ -781,6 +804,26 @@
   document.getElementById("closeManualBtn").addEventListener("click", () => manualModal.classList.add("hidden"));
   manualModal.addEventListener("click", (e) => {
     if (e.target === manualModal) manualModal.classList.add("hidden");
+  });
+
+  // GM設定エリアの折りたたみ状態制御
+  const gmBox = document.getElementById("gmBox");
+  const gmHeaderBar = document.getElementById("gmHeaderBar");
+  const toggleGmBoxBtn = document.getElementById("toggleGmBoxBtn");
+  let isGmBoxCollapsed = false;
+
+  function setGmBoxCollapsed(collapsed) {
+    isGmBoxCollapsed = Boolean(collapsed);
+    gmBox.classList.toggle("collapsed", isGmBoxCollapsed);
+    toggleGmBoxBtn.textContent = isGmBoxCollapsed ? "開く" : "折りたたむ";
+  }
+
+  toggleGmBoxBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setGmBoxCollapsed(!isGmBoxCollapsed);
+  });
+  gmHeaderBar.addEventListener("click", () => {
+    setGmBoxCollapsed(!isGmBoxCollapsed);
   });
 
   // CO制限はプレイヤー1人あたり最大3回まで
@@ -1357,6 +1400,7 @@
     lastFlashedPhaseKey = "";
     spokenTurnKeys.clear();
     Object.keys(aiPastLinesMap).forEach((k) => delete aiPastLinesMap[k]);
+    setGmBoxCollapsed(false);
     roomState = {
       phase: "lobby",
       day: 0,
@@ -1789,6 +1833,7 @@
       turnVersion: nextTurnVer
     });
 
+    setGmBoxCollapsed(true);
     await addSysMsg(`ゲーム開始（参加者${ids.length}人）。1日目【昼の議論時間（${dayDurationSec}秒）】開始。COは1人あたり3回まで使用可能です。`);
     setTimeout(() => runAiBotTurnActions("day", playersMap, roleObj, { day: 1, coUsedByPlayer: {}, coMap: {}, turnVersion: nextTurnVer }), 800);
   }
@@ -2016,6 +2061,7 @@
         }
         await remove(ref(db, `wolfRooms/${roomId}/roles`));
         await remove(ref(db, `wolfRooms/${roomId}/deadChats`));
+        setGmBoxCollapsed(false);
         await addSysMsg("全員の合意によりロビーへ戻りました。GMはAI人数や役職を調整して次の試合を開始できます。");
       }
     } finally {
@@ -2398,8 +2444,8 @@
 
     const gmName = playersMap[roomState.gmId]?.name || "未定";
     document.getElementById("gmHeaderText").textContent = isGm
-      ? "GM（ゲームマスター）役職人数・AI参加設定【あなたがGMです】"
-      : `GM（ゲームマスター）役職人数・AI参加設定【現在のGM：${gmName}】`;
+      ? `GM（ゲームマスター）役職人数・AI参加設定【あなたがGMです・合計${roleTotal}人】`
+      : `GM（ゲームマスター）役職人数・AI参加設定【現在のGM：${gmName}・合計${roleTotal}人】`;
 
     aiAddCountInput.disabled = !isGm || phase !== "lobby" || currentAiCount >= MAX_AI_COUNT;
     addAiBtn.disabled = !isGm || phase !== "lobby" || currentAiCount >= MAX_AI_COUNT;
