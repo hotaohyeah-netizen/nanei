@@ -593,6 +593,7 @@
         <label>フランス兵(占) <input id="cnt_french_seer" class="num-role" type="number" min="0" max="6" value="1"></label>
         <label>フランス兵(騎) <input id="cnt_french_knight" class="num-role" type="number" min="0" max="6" value="1"></label>
         <label>王宮の記録官(霊) <input id="cnt_royal_archivist" class="num-role" type="number" min="0" max="4" value="0"></label>
+        <label>王都の天秤官(村) <input id="cnt_scale_judge" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>総督府の二重スパイ(村) <input id="cnt_double_spy" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>密約の使者(村) <input id="cnt_pact_messenger" class="num-role" type="number" min="0" max="6" value="0"></label>
         <label>独裁者(村) <input id="cnt_dictator" class="num-role" type="number" min="0" max="4" value="0"></label>
@@ -646,6 +647,7 @@
           <option value="フランス兵（占い）">フランス兵（占い） CO</option>
           <option value="フランス兵（騎士）">フランス兵（騎士） CO</option>
           <option value="王宮の記録官">王宮の記録官 CO</option>
+          <option value="王都の天秤官">王都の天秤官 CO</option>
           <option value="総督府の二重スパイ">総督府の二重スパイ CO</option>
           <option value="密約の使者">密約の使者 CO</option>
           <option value="独裁者">独裁者 CO</option>
@@ -734,6 +736,7 @@
         <li><strong>フランス兵（占い）：</strong>夜に1人が「ナンザン（または謀略官に偽装された人物）か」を占える。</li>
         <li><strong>フランス兵（騎士）：</strong>夜に1人をナンザンの襲撃から護衛できる。</li>
         <li><strong>王宮の記録官：</strong>投票時間の処刑で吊られた人物が「ナンザンだったか」を翌朝に確認できる。</li>
+        <li><strong>王都の天秤官：</strong>夜に生存者2人を天秤にかける対象として指定できる。次の投票時間ではその2人の得票を比較し、多い方を処刑（<strong>同数投票の場合は2人とも処刑</strong>）。</li>
         <li><strong>総督府の二重スパイ：</strong>夜に1人を選び、「その夜に夜アクションを実行したか」を探れる。</li>
         <li><strong>密約の使者：</strong>1ゲームに1回、夜に1人が「村陣営かどうか」を調査できる。</li>
         <li><strong>独裁者：</strong>1ゲームに1回、昼に<strong>「独裁者CO発動」</strong>を押すと議論がスキップされ、独裁者専用の投票時間へ移行する。</li>
@@ -833,15 +836,15 @@
 
   const ROLE_KEYS = [
     "nanzan", "madman", "conspirator", "propagandist",
-    "french_seer", "french_knight", "royal_archivist", "double_spy",
-    "pact_messenger", "dictator", "bomber", "commoner",
+    "french_seer", "french_knight", "royal_archivist", "scale_judge",
+    "double_spy", "pact_messenger", "dictator", "bomber", "commoner",
     "nanei", "hage", "lemur", "avenger", "twin_lemur", "gambler"
   ];
 
   const ALL_CO_NAMES = [
     "ナンザン", "狂人", "マダガスカル謀略官", "王都の扇動スピーカー",
-    "フランス兵（占い）", "フランス兵（騎士）", "王宮の記録官", "総督府の二重スパイ",
-    "密約の使者", "独裁者", "独立義勇軍の爆弾魔", "平民",
+    "フランス兵（占い）", "フランス兵（騎士）", "王宮の記録官", "王都の天秤官",
+    "総督府の二重スパイ", "密約の使者", "独裁者", "独立義勇軍の爆弾魔", "平民",
     "ナンエイ", "ハゲ", "ワオキツネザル", "復讐の亡命貴族", "双子キツネザル", "南映の闇ブローカー"
   ];
 
@@ -853,6 +856,7 @@
     french_seer: { label: "フランス兵（占い）（村陣営）", coName: "フランス兵（占い）", side: "village", desc: "夜に1人を占い、「ナンザンか」を知れます。" },
     french_knight: { label: "フランス兵（騎士）（村陣営）", coName: "フランス兵（騎士）", side: "village", desc: "夜に1人をナンザンの襲撃から護衛できます。" },
     royal_archivist: { label: "王宮の記録官（村陣営）", coName: "王宮の記録官", side: "village", desc: "投票時間の処刑で吊られた人物が「ナンザンだったか」を翌朝に自動で知れます。" },
+    scale_judge: { label: "王都の天秤官（村陣営）", coName: "王都の天秤官", side: "village", desc: "夜に生存者2人を天秤にかけ、次の投票時間ではその2人の得票が多い方を処刑します（同数なら両方処刑）。" },
     double_spy: { label: "総督府の二重スパイ（村陣営）", coName: "総督府の二重スパイ", side: "village", desc: "夜に1人を選び、「その夜に夜アクションを実行したか」を探れます。" },
     pact_messenger: { label: "密約の使者（村陣営）", coName: "密約の使者", side: "village", desc: "1ゲームに1回だけ夜に1人が「村陣営かどうか」を確認できます。" },
     dictator: { label: "独裁者（村陣営）", coName: "独裁者", side: "village", desc: "1ゲームに1回、昼に「独裁者CO発動」を押すと強制投票へ移行します。" },
@@ -868,15 +872,15 @@
 
   const DEFAULT_5_CONFIG = {
     nanzan: 1, madman: 0, conspirator: 0, propagandist: 0,
-    french_seer: 1, french_knight: 1, royal_archivist: 0, double_spy: 0,
-    pact_messenger: 0, dictator: 0, bomber: 0, commoner: 2,
+    french_seer: 1, french_knight: 1, royal_archivist: 0, scale_judge: 0,
+    double_spy: 0, pact_messenger: 0, dictator: 0, bomber: 0, commoner: 2,
     nanei: 0, hage: 0, lemur: 0, avenger: 0, twin_lemur: 0, gambler: 0
   };
 
   const DEFAULT_14_CONFIG = {
     nanzan: 2, madman: 1, conspirator: 1, propagandist: 0,
-    french_seer: 1, french_knight: 1, royal_archivist: 1, double_spy: 1,
-    pact_messenger: 1, dictator: 1, bomber: 0, commoner: 1,
+    french_seer: 1, french_knight: 1, royal_archivist: 1, scale_judge: 1,
+    double_spy: 1, pact_messenger: 1, dictator: 1, bomber: 0, commoner: 0,
     nanei: 1, hage: 1, lemur: 1, avenger: 0, twin_lemur: 0, gambler: 0
   };
 
@@ -927,6 +931,7 @@
     usedOnceIds: {},
     activeDictatorId: "",
     framedTargetId: "",
+    scalePair: null,
     lastExecutedInfo: null,
     avengerTargets: {},
     twinPair: [],
@@ -1016,7 +1021,13 @@
       subTitle = "推理を話し合い、必要ならCO宣言を行ってください";
     } else if (phase === "vote") {
       mainTitle = "投票時間";
-      subTitle = "追放したいプレイヤーを1人選んで投票してください";
+      if (roomState.scalePair?.a && roomState.scalePair?.b) {
+        const nameA = playersMap[roomState.scalePair.a]?.name || "候補A";
+        const nameB = playersMap[roomState.scalePair.b]?.name || "候補B";
+        subTitle = `天秤処刑投票中：${nameA} vs ${nameB}（同数なら両方処刑）`;
+      } else {
+        subTitle = "追放したいプレイヤーを1人選んで投票してください";
+      }
     } else if (phase === "dictator_vote") {
       mainTitle = "独裁者 強制投票時間";
       subTitle = "独裁者が処刑対象を1人決定します";
@@ -1276,6 +1287,7 @@
         usedOnceIds: {},
         activeDictatorId: "",
         framedTargetId: "",
+        scalePair: null,
         lastExecutedInfo: null,
         avengerTargets: {},
         twinPair: [],
@@ -1416,6 +1428,7 @@
       usedOnceIds: {},
       activeDictatorId: "",
       framedTargetId: "",
+      scalePair: null,
       lastExecutedInfo: null,
       avengerTargets: {},
       twinPair: [],
@@ -1622,7 +1635,6 @@
       const coUpdates = {};
       const aiUsedUpdates = {};
 
-      // 昼の第1ラウンド：1人あたり3回上限内でのCO判断 ＋ 盤面整理発言
       for (let i = 0; i < aiAliveIds.length; i++) {
         const aiId = aiAliveIds[i];
         const aiName = pMap[aiId].name;
@@ -1667,7 +1679,6 @@
         await update(ref(db, `wolfRooms/${roomId}/state/coUsedByPlayer`), aiUsedUpdates);
       }
 
-      // 昼の第2ラウンド：他者の発言・COを踏まえた反論・投票誘導
       setTimeout(async () => {
         if (!roomId || roomState.gmId !== clientId || roomState.phase !== "day") return;
         const curAliveIds = Object.keys(playersMap).filter((id) => playersMap[id]?.alive && playersMap[id]?.isAi);
@@ -1703,8 +1714,16 @@
       }, 4500);
     } else if (phase === "vote") {
       const voteUpdates = {};
+      const scalePair = stateObj.scalePair;
       for (const aiId of aiAliveIds) {
         if (stateObj.votes?.[aiId]) continue;
+        if (scalePair?.a && scalePair?.b) {
+          const candidates = [scalePair.a, scalePair.b].filter((id) => id !== aiId && pMap[id]?.alive);
+          if (candidates.length > 0) {
+            voteUpdates[aiId] = candidates[Math.floor(Math.random() * candidates.length)];
+            continue;
+          }
+        }
         const pool = aliveIds.filter((id) => id !== aiId);
         if (pool.length > 0) {
           voteUpdates[aiId] = pool[Math.floor(Math.random() * pool.length)];
@@ -1756,6 +1775,10 @@
           doneUpdates[aiId] = true;
         } else if (r === "french_knight") {
           nightUpdates[aiId] = { role: "french_knight", target: pick };
+          doneUpdates[aiId] = true;
+        } else if (r === "scale_judge" && targets.length >= 2) {
+          const shuffled = [...targets].sort(() => Math.random() - 0.5);
+          nightUpdates[aiId] = { role: "scale_judge", targetA: shuffled[0], targetB: shuffled[1] };
           doneUpdates[aiId] = true;
         }
       }
@@ -1821,6 +1844,7 @@
       usedOnceIds: {},
       activeDictatorId: "",
       framedTargetId: "",
+      scalePair: null,
       lastExecutedInfo: null,
       avengerTargets,
       twinPair: [],
@@ -1944,6 +1968,16 @@
 
       if (!targetId) return;
 
+      if (myRole === "scale_judge") {
+        if (!extraVal || targetId === extraVal) return;
+        await update(ref(db, `wolfRooms/${roomId}/state/nightActions`), {
+          [clientId]: { role: "scale_judge", targetA: targetId, targetB: extraVal }
+        });
+        await update(ref(db, `wolfRooms/${roomId}/state/nightDoneIds`), { [clientId]: true });
+        alert(`【王都の天秤官】${playersMap[targetId]?.name} と ${playersMap[extraVal]?.name} を天秤にかけました。次の投票時間で多い方（同数なら両方）が処刑されます。`);
+        return;
+      }
+
       if (myRole === "nanzan") {
         await update(ref(db, `wolfRooms/${roomId}/state/nightActions`), {
           [clientId]: { role: "nanzan", target: targetId }
@@ -2042,6 +2076,7 @@
           usedOnceIds: {},
           activeDictatorId: "",
           framedTargetId: "",
+          scalePair: null,
           lastExecutedInfo: null,
           avengerTargets: {},
           twinPair: [],
@@ -2114,13 +2149,24 @@
 
         if (phase === "day") {
           nextPhaseForAi = "vote";
-          logsToPost.push({
-            type: "sys",
-            text: `${cur.day}日目【投票時間（${voteSec}秒）】へ移行しました。追放する相手を選んで投票してください。`
-          });
+          const activeScale = cur.scalePair?.a && cur.scalePair?.b && pCopy[cur.scalePair.a]?.alive && pCopy[cur.scalePair.b]?.alive
+            ? cur.scalePair
+            : null;
+          if (activeScale) {
+            logsToPost.push({
+              type: "sys",
+              text: `${cur.day}日目【投票時間（${voteSec}秒）】へ移行しました。王都の天秤官により ${pCopy[activeScale.a].name} と ${pCopy[activeScale.b].name} が天秤にかけられています（多い方を処刑・同数なら両方処刑）。`
+            });
+          } else {
+            logsToPost.push({
+              type: "sys",
+              text: `${cur.day}日目【投票時間（${voteSec}秒）】へ移行しました。追放する相手を選んで投票してください。`
+            });
+          }
           return {
             ...cur,
             phase: "vote",
+            scalePair: activeScale,
             votes: {},
             nextPhaseVotes: {},
             phaseEndsAt: Date.now() + voteSec * 1000,
@@ -2130,89 +2176,125 @@
 
         if (phase === "vote" || phase === "dictator_vote") {
           const votes = cur.votes || {};
-          let topTarget = "";
+          let targetsToExecute = [];
+          const tally = {};
+          Object.entries(votes).forEach(([voterId, tId]) => {
+            if (pCopy[voterId]?.alive && pCopy[tId]?.alive) {
+              tally[tId] = (tally[tId] || 0) + 1;
+            }
+          });
 
           if (phase === "dictator_vote" && cur.activeDictatorId) {
-            topTarget = votes[cur.activeDictatorId] || "";
-            if (!topTarget) {
+            let pickId = votes[cur.activeDictatorId] || "";
+            if (!pickId) {
               const others = aliveIds.filter((id) => id !== cur.activeDictatorId);
-              if (others.length > 0) topTarget = others[Math.floor(Math.random() * others.length)];
+              if (others.length > 0) pickId = others[Math.floor(Math.random() * others.length)];
+            }
+            if (pickId) targetsToExecute = [pickId];
+          } else if (cur.scalePair?.a && cur.scalePair?.b && pCopy[cur.scalePair.a]?.alive && pCopy[cur.scalePair.b]?.alive) {
+            const idA = cur.scalePair.a;
+            const idB = cur.scalePair.b;
+            const countA = tally[idA] || 0;
+            const countB = tally[idB] || 0;
+            if (countA === 0 && countB === 0) {
+              logsToPost.push({
+                type: "sys",
+                text: `天秤処刑投票（${pCopy[idA].name}：${countA}票 vs ${pCopy[idB].name}：${countB}票）は票が集まらなかったため処刑はありませんでした。`
+              });
+            } else if (countA > countB) {
+              targetsToExecute = [idA];
+              logsToPost.push({
+                type: "sys",
+                text: `天秤処刑投票の結果（${pCopy[idA].name}：${countA}票 vs ${pCopy[idB].name}：${countB}票）、${pCopy[idA].name} が重く傾き処刑されます。`
+              });
+            } else if (countB > countA) {
+              targetsToExecute = [idB];
+              logsToPost.push({
+                type: "sys",
+                text: `天秤処刑投票の結果（${pCopy[idA].name}：${countA}票 vs ${pCopy[idB].name}：${countB}票）、${pCopy[idB].name} が重く傾き処刑されます。`
+              });
+            } else {
+              targetsToExecute = [idA, idB];
+              logsToPost.push({
+                type: "sys",
+                text: `天秤処刑投票は同数（${pCopy[idA].name}：${countA}票 vs ${pCopy[idB].name}：${countB}票）のため、2人とも処刑されます。`
+              });
             }
           } else {
-            const tally = {};
-            Object.entries(votes).forEach(([voterId, tId]) => {
-              if (pCopy[voterId]?.alive && pCopy[tId]?.alive) {
-                tally[tId] = (tally[tId] || 0) + 1;
-              }
-            });
             let maxV = 0;
+            let topTarget = "";
             Object.entries(tally).forEach(([tId, c]) => {
               if (c > maxV) {
                 maxV = c;
                 topTarget = tId;
               }
             });
+            if (topTarget) targetsToExecute = [topTarget];
           }
 
           let execInfo = null;
-          if (topTarget && pCopy[topTarget]) {
-            pCopy[topTarget].alive = false;
-            playerAlivePatch[`${topTarget}/alive`] = false;
-            const prefix = phase === "dictator_vote" ? "独裁者の権限により" : "投票の結果、";
-            logsToPost.push({ type: "sys", text: `${prefix}${pCopy[topTarget].name} が処刑されました。` });
+          if (targetsToExecute.length > 0) {
+            for (const targetId of targetsToExecute) {
+              if (!pCopy[targetId]?.alive) continue;
+              pCopy[targetId].alive = false;
+              playerAlivePatch[`${targetId}/alive`] = false;
+              const prefix = phase === "dictator_vote" ? "独裁者の権限により" : "処刑の結果、";
+              logsToPost.push({ type: "sys", text: `${prefix}${pCopy[targetId].name} が吊られました。` });
 
-            const twinLogs = [];
-            applyTwinChainDeath(topTarget, pCopy, cur, twinLogs);
-            twinLogs.forEach((tMsg) => logsToPost.push({ type: "sys", text: tMsg }));
-            Object.keys(pCopy).forEach((id) => {
-              if (!pCopy[id].alive) playerAlivePatch[`${id}/alive`] = false;
-            });
+              const twinLogs = [];
+              applyTwinChainDeath(targetId, pCopy, cur, twinLogs);
+              twinLogs.forEach((tMsg) => logsToPost.push({ type: "sys", text: tMsg }));
+              Object.keys(pCopy).forEach((id) => {
+                if (!pCopy[id].alive) playerAlivePatch[`${id}/alive`] = false;
+              });
 
-            execInfo = {
-              day: cur.day,
-              id: topTarget,
-              name: pCopy[topTarget].name,
-              isNanzan: rolesMap[topTarget] === "nanzan"
-            };
-
-            if (rolesMap[topTarget] === "hage") {
-              const extra = buildExtraWinnersNote("第三陣営【ハゲ】単独勝利", pCopy, rolesMap, cur);
-              logsToPost.push({ type: "sys", text: `決着：第三陣営【ハゲ】単独勝利${extra}` });
-              return {
-                ...cur,
-                phase: "ended",
-                winner: `第三陣営【ハゲ】単独勝利${extra}`,
-                votes: {},
-                nextPhaseVotes: {},
-                returnLobbyVotes: {},
-                activeDictatorId: "",
-                lastExecutedInfo: execInfo,
-                phaseEndsAt: 0,
-                turnVersion: nextTurnVer
+              execInfo = {
+                day: cur.day,
+                id: targetId,
+                name: pCopy[targetId].name,
+                isNanzan: rolesMap[targetId] === "nanzan"
               };
-            }
 
-            if (rolesMap[topTarget] === "bomber") {
-              const voters = Object.entries(votes)
-                .filter(([vId, tId]) => tId === topTarget && pCopy[vId]?.alive && vId !== topTarget)
-                .map(([vId]) => vId);
-              if (voters.length > 0) {
-                const victimId = voters[Math.floor(Math.random() * voters.length)];
-                pCopy[victimId].alive = false;
-                playerAlivePatch[`${victimId}/alive`] = false;
-                logsToPost.push({
-                  type: "sys",
-                  text: `【独立義勇軍の爆弾魔 発動】処刑された ${pCopy[topTarget].name} の道連れで ${pCopy[victimId].name} が爆死しました。`
-                });
-                const twinLogs2 = [];
-                applyTwinChainDeath(victimId, pCopy, cur, twinLogs2);
-                twinLogs2.forEach((tMsg) => logsToPost.push({ type: "sys", text: tMsg }));
-                Object.keys(pCopy).forEach((id) => {
-                  if (!pCopy[id].alive) playerAlivePatch[`${id}/alive`] = false;
-                });
+              if (rolesMap[targetId] === "hage") {
+                const extra = buildExtraWinnersNote("第三陣営【ハゲ】単独勝利", pCopy, rolesMap, cur);
+                logsToPost.push({ type: "sys", text: `決着：第三陣営【ハゲ】単独勝利${extra}` });
+                return {
+                  ...cur,
+                  phase: "ended",
+                  winner: `第三陣営【ハゲ】単独勝利${extra}`,
+                  votes: {},
+                  nextPhaseVotes: {},
+                  returnLobbyVotes: {},
+                  activeDictatorId: "",
+                  scalePair: null,
+                  lastExecutedInfo: execInfo,
+                  phaseEndsAt: 0,
+                  turnVersion: nextTurnVer
+                };
+              }
+
+              if (rolesMap[targetId] === "bomber") {
+                const voters = Object.entries(votes)
+                  .filter(([vId, tId]) => tId === targetId && pCopy[vId]?.alive && vId !== targetId)
+                  .map(([vId]) => vId);
+                if (voters.length > 0) {
+                  const victimId = voters[Math.floor(Math.random() * voters.length)];
+                  pCopy[victimId].alive = false;
+                  playerAlivePatch[`${victimId}/alive`] = false;
+                  logsToPost.push({
+                    type: "sys",
+                    text: `【独立義勇軍の爆弾魔 発動】処刑された ${pCopy[targetId].name} の道連れで ${pCopy[victimId].name} が爆死しました。`
+                  });
+                  const twinLogs2 = [];
+                  applyTwinChainDeath(victimId, pCopy, cur, twinLogs2);
+                  twinLogs2.forEach((tMsg) => logsToPost.push({ type: "sys", text: tMsg }));
+                  Object.keys(pCopy).forEach((id) => {
+                    if (!pCopy[id].alive) playerAlivePatch[`${id}/alive`] = false;
+                  });
+                }
               }
             }
-          } else {
+          } else if (!(cur.scalePair?.a && cur.scalePair?.b)) {
             logsToPost.push({ type: "sys", text: "投票は引き分け（または投票なし）のため処刑はありませんでした。" });
           }
 
@@ -2228,6 +2310,7 @@
               nextPhaseVotes: {},
               returnLobbyVotes: {},
               activeDictatorId: "",
+              scalePair: null,
               lastExecutedInfo: execInfo,
               phaseEndsAt: 0,
               turnVersion: nextTurnVer
@@ -2242,6 +2325,7 @@
           return {
             ...cur,
             phase: "night",
+            scalePair: null,
             votes: {},
             nightActions: {},
             nightDoneIds: {},
@@ -2259,6 +2343,7 @@
           let attackerWolfId = "";
           const guardedSet = new Set();
           let nextFramedId = "";
+          let nextScalePair = null;
           const nextCoMap = { ...(cur.coMap || {}) };
           const activeActorsSet = new Set();
 
@@ -2274,6 +2359,11 @@
             }
             if (act.role === "conspirator" && act.target) {
               nextFramedId = act.target;
+            }
+            if (act.role === "scale_judge" && act.targetA && act.targetB && act.targetA !== act.targetB) {
+              if (pCopy[act.targetA]?.alive && pCopy[act.targetB]?.alive) {
+                nextScalePair = { a: act.targetA, b: act.targetB };
+              }
             }
             if (act.role === "propagandist" && act.target && act.fakeCo && pCopy[act.target]?.alive) {
               nextCoMap[act.target] = act.fakeCo;
@@ -2326,6 +2416,7 @@
                   nextPhaseVotes: {},
                   returnLobbyVotes: {},
                   framedTargetId: nextFramedId,
+                  scalePair: nextScalePair,
                   coMap: nextCoMap,
                   phaseEndsAt: 0,
                   turnVersion: nextTurnVer
@@ -2365,6 +2456,7 @@
               nextPhaseVotes: {},
               returnLobbyVotes: {},
               framedTargetId: nextFramedId,
+              scalePair: nextScalePair,
               coMap: nextCoMap,
               phaseEndsAt: 0,
               turnVersion: nextTurnVer
@@ -2385,6 +2477,7 @@
             nightDoneIds: {},
             nextPhaseVotes: {},
             framedTargetId: nextFramedId,
+            scalePair: nextScalePair,
             coMap: nextCoMap,
             phaseEndsAt: Date.now() + daySec * 1000,
             turnVersion: nextTurnVer
@@ -2427,7 +2520,6 @@
     const aliveEntries = pEntries.filter(([, p]) => p.alive);
     const humanAliveEntries = aliveEntries.filter(([, p]) => !p.isAi);
 
-    // 自分自身のCO使用回数（1人あたり3回まで）
     const myCoUsed = Number(roomState.coUsedByPlayer?.[clientId] || 0);
     const coRem = Math.max(0, MAX_CO_LIMIT - myCoUsed);
     const aiSlotMap = getAiSlotMap(playersMap);
@@ -2474,7 +2566,13 @@
       guideEl.textContent = "推理を話し合い、必要なら選択式CO（1人あたり残り3回まで）を使ってください";
     } else if (phase === "vote") {
       badge.textContent = "投票時間";
-      guideEl.textContent = "追放したいプレイヤーを1人選んで投票してください";
+      if (roomState.scalePair?.a && roomState.scalePair?.b) {
+        const nameA = playersMap[roomState.scalePair.a]?.name || "候補A";
+        const nameB = playersMap[roomState.scalePair.b]?.name || "候補B";
+        guideEl.textContent = `天秤処刑投票：${nameA} と ${nameB} のうち得票が多い方を処刑（同数なら両方処刑）`;
+      } else {
+        guideEl.textContent = "追放したいプレイヤーを1人選んで投票してください";
+      }
     } else if (phase === "dictator_vote") {
       badge.textContent = "独裁者 強制投票時間";
       guideEl.textContent = "独裁者が処刑する相手を1人決定します";
@@ -2620,6 +2718,7 @@
 
     let canAct = false;
     let needsTarget = true;
+    let voteCandidateIds = aliveEntries.filter(([id]) => id !== clientId).map(([id]) => id);
 
     if (!roomId || phase === "lobby" || phase === "ended") {
       hint.textContent = phase === "ended" ? `決着：${roomState.winner}` : "ロビー待機中：GMがAI人数を指定してゲームを開始してください。";
@@ -2631,10 +2730,21 @@
         : "昼の議論時間です。議論・COを行ってください（終了後に投票時間へ進みます）。";
       if (canPickTwin) canAct = true;
     } else if (phase === "vote") {
-      const alreadyVoted = Boolean(roomState.votes?.[clientId]);
-      hint.textContent = alreadyVoted
-        ? `投票済み（対象：${playersMap[roomState.votes[clientId]]?.name || "対象"}）。変更も可能です。`
-        : "投票時間です。追放したい相手を1人選んで投票してください。";
+      const sp = roomState.scalePair;
+      if (sp?.a && sp?.b && playersMap[sp.a]?.alive && playersMap[sp.b]?.alive) {
+        voteCandidateIds = [sp.a, sp.b];
+        const nameA = playersMap[sp.a]?.name || "候補A";
+        const nameB = playersMap[sp.b]?.name || "候補B";
+        const alreadyVoted = Boolean(roomState.votes?.[clientId]);
+        hint.textContent = alreadyVoted
+          ? `天秤投票済み（対象：${playersMap[roomState.votes[clientId]]?.name || "対象"}）。${nameA} vs ${nameB}（同数なら両方処刑）。`
+          : `天秤処刑投票：${nameA} と ${nameB} から1人を選んで投票してください（同数なら2人とも処刑）。`;
+      } else {
+        const alreadyVoted = Boolean(roomState.votes?.[clientId]);
+        hint.textContent = alreadyVoted
+          ? `投票済み（対象：${playersMap[roomState.votes[clientId]]?.name || "対象"}）。変更も可能です。`
+          : "投票時間です。追放したい相手を1人選んで投票してください。";
+      }
       canAct = true;
     } else if (phase === "dictator_vote") {
       if (roomState.activeDictatorId === clientId) {
@@ -2647,6 +2757,20 @@
       const alreadyDone = Boolean(roomState.nightDoneIds?.[clientId]);
       if (alreadyDone) {
         hint.textContent = "今夜の行動は実行済みです（1夜1回制限）。朝になるのを待っています。";
+      } else if (myRole === "scale_judge") {
+        hint.textContent = "夜の行動（天秤）：天秤にかける2人（左プルダウン・右プルダウン）を選んでください。";
+        extraSelect.style.display = "inline-block";
+        extraSelect.disabled = false;
+        extraSelect.innerHTML = `<option value="">天秤のもう1人を選択...</option>`;
+        aliveEntries.forEach(([id, p]) => {
+          if (id !== clientId) {
+            const o = document.createElement("option");
+            o.value = id;
+            o.textContent = p.name;
+            extraSelect.appendChild(o);
+          }
+        });
+        canAct = true;
       } else if (myRole === "nanzan") {
         hint.textContent = "夜の行動：襲撃する相手を1人選択してください。";
         canAct = true;
@@ -2714,13 +2838,16 @@
     }
 
     if (canAct && needsTarget) {
-      aliveEntries.forEach(([id, p]) => {
-        if (id !== clientId) {
-          const opt = document.createElement("option");
-          opt.value = id;
-          opt.textContent = p.name;
-          targetSelect.appendChild(opt);
-        }
+      const optionIds = (phase === "vote")
+        ? voteCandidateIds
+        : aliveEntries.filter(([id]) => id !== clientId).map(([id]) => id);
+      optionIds.forEach((id) => {
+        const p = playersMap[id];
+        if (!p) return;
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = p.name;
+        targetSelect.appendChild(opt);
       });
     }
 
