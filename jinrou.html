@@ -330,7 +330,6 @@
     text-decoration: none;
   }
 
-  /* チャット欄と前面1秒フェーズカットイン演出 */
   .chat-stage-wrap {
     position: relative;
     margin-bottom: 8px;
@@ -590,6 +589,7 @@
         <label>狂人(狼陣営) <input id="cnt_madman" class="num-role" type="number" min="0" max="6" value="0"></label>
         <label>マダガスカル謀略官(狼) <input id="cnt_conspirator" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>王都の扇動スピーカー(狼) <input id="cnt_propagandist" class="num-role" type="number" min="0" max="4" value="0"></label>
+        <label>闇の使徒(狼陣営) <input id="cnt_dark_apostle" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>フランス兵(占) <input id="cnt_french_seer" class="num-role" type="number" min="0" max="6" value="1"></label>
         <label>フランス兵(騎) <input id="cnt_french_knight" class="num-role" type="number" min="0" max="6" value="1"></label>
         <label>王宮の記録官(霊) <input id="cnt_royal_archivist" class="num-role" type="number" min="0" max="4" value="0"></label>
@@ -598,6 +598,7 @@
         <label>密約の使者(村) <input id="cnt_pact_messenger" class="num-role" type="number" min="0" max="6" value="0"></label>
         <label>独裁者(村) <input id="cnt_dictator" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>独立義勇軍の爆弾魔(村) <input id="cnt_bomber" class="num-role" type="number" min="0" max="4" value="0"></label>
+        <label>光の使徒(村陣営) <input id="cnt_light_apostle" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>平民(村) <input id="cnt_commoner" class="num-role" type="number" min="0" max="20" value="2"></label>
         <label>ナンエイ(第三) <input id="cnt_nanei" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>ハゲ(第三) <input id="cnt_hage" class="num-role" type="number" min="0" max="4" value="0"></label>
@@ -605,6 +606,7 @@
         <label>復讐の亡命貴族(第三) <input id="cnt_avenger" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>双子キツネザル(第三) <input id="cnt_twin_lemur" class="num-role" type="number" min="0" max="2" value="0"></label>
         <label>南映の闇ブローカー(第三) <input id="cnt_gambler" class="num-role" type="number" min="0" max="4" value="0"></label>
+        <label>狭間の使徒(第三) <input id="cnt_twilight_apostle" class="num-role" type="number" min="0" max="4" value="0"></label>
       </div>
       <div class="row">
         <button id="preset5Btn" type="button" class="secondary" disabled>5人戦プリセット適用</button>
@@ -644,6 +646,7 @@
           <option value="狂人">狂人 CO</option>
           <option value="マダガスカル謀略官">マダガスカル謀略官 CO</option>
           <option value="王都の扇動スピーカー">王都の扇動スピーカー CO</option>
+          <option value="闇の使徒">闇の使徒 CO</option>
           <option value="フランス兵（占い）">フランス兵（占い） CO</option>
           <option value="フランス兵（騎士）">フランス兵（騎士） CO</option>
           <option value="王宮の記録官">王宮の記録官 CO</option>
@@ -652,6 +655,7 @@
           <option value="密約の使者">密約の使者 CO</option>
           <option value="独裁者">独裁者 CO</option>
           <option value="独立義勇軍の爆弾魔">独立義勇軍の爆弾魔 CO</option>
+          <option value="光の使徒">光の使徒 CO</option>
           <option value="平民">平民 CO</option>
           <option value="ナンエイ">ナンエイ CO</option>
           <option value="ハゲ">ハゲ CO</option>
@@ -659,12 +663,13 @@
           <option value="復讐の亡命貴族">復讐の亡命貴族 CO</option>
           <option value="双子キツネザル">双子キツネザル CO</option>
           <option value="南映の闇ブローカー">南映の闇ブローカー CO</option>
+          <option value="狭間の使徒">狭間の使徒 CO</option>
         </select>
         <button id="doCoBtn" type="button" class="co-btn" disabled>選択式CO宣言（残り3回）</button>
         <button id="dictatorPowerBtn" type="button" class="dictator-btn" style="display:none;" disabled>独裁者CO発動（強制投票へ）</button>
-        <label class="secret-toggle wolf-whisper-toggle" title="人狼陣営は昼でも密談を送れます">
+        <label class="secret-toggle wolf-whisper-toggle" title="人狼陣営は昼夜問わず密談を送れます">
           <input id="dayWolfWhisperChk" type="checkbox" disabled>
-          昼人狼密談
+          人狼密談
         </label>
         <label class="secret-toggle twin-whisper-toggle" title="双子キツネザルと選ばれた相方だけの秘密談話">
           <input id="twinWhisperChk" type="checkbox" disabled>
@@ -715,8 +720,8 @@
       <ul>
         <li><strong>昼 → 投票時間 → 夜の3段階進行：</strong>昼の議論時間が終わると独立した「投票時間」へ移行し、投票完了後に「夜」へ進みます。</li>
         <li><strong>CO（カミングアウト）1人3回限定ルール：</strong>1ゲームにつきプレイヤー1人あたり選択式COは合計3回まで使用できます。</li>
+        <li><strong>人狼密談ルール：</strong>人狼陣営（ナンザン・狂人・マダガスカル謀略官・王都の扇動スピーカー・闇の使徒）は夜に人狼密談で相談でき、昼でも「人狼密談」チェックを入れることで人狼陣営同士の密談が可能です。</li>
         <li><strong>GM権限でAI人数指定（最大5人）：</strong>GMがロビー画面から追加するAI人数（0〜5人、最大5人まで）を指定して参加させられます。</li>
-        <li><strong>AIごとのAPIスロット割当：</strong>AIプレイヤー1人ごとに `jinro1`〜`jinro5` が順番に割り当てられ、`misty-bread-4feb` の `/api/jinro` から盤面を深く考えたセリフを生成します。</li>
       </ul>
     </div>
 
@@ -727,6 +732,7 @@
         <li><strong>狂人：</strong>襲撃はできないが、昼夜問わずナンザンと密談可能。占われても「ナンザンではない」と判定される。</li>
         <li><strong>マダガスカル謀略官：</strong>1ゲーム1回、夜に1人の占い結果を次の夜まで「ナンザン（黒）」に偽装する。</li>
         <li><strong>王都の扇動スピーカー：</strong>1ゲーム1回、夜に1人と偽装役職名を選び、翌朝にその人の名前で勝手に嘘COログを流す。</li>
+        <li><strong>闇の使徒：</strong>1ゲーム1回、夜に実行すると人狼陣営の役職からランダムで1つに変身できる。</li>
       </ul>
     </div>
 
@@ -741,6 +747,7 @@
         <li><strong>密約の使者：</strong>1ゲームに1回、夜に1人が「村陣営かどうか」を調査できる。</li>
         <li><strong>独裁者：</strong>1ゲームに1回、昼に<strong>「独裁者CO発動」</strong>を押すと議論がスキップされ、独裁者専用の投票時間へ移行する。</li>
         <li><strong>独立義勇軍の爆弾魔：</strong>処刑または夜の襲撃で死亡すると、投票者（または襲撃したナンザン）からランダムで1人を道連れにする。</li>
+        <li><strong>光の使徒：</strong>1ゲーム1回、夜に実行すると村陣営の役職からランダムで1つに変身できる。</li>
         <li><strong>平民：</strong>特殊能力なし。議論・ブラフCO・投票で村を勝利へ導く。</li>
       </ul>
     </div>
@@ -754,6 +761,7 @@
         <li><strong>復讐の亡命貴族：</strong>開始時に指定された「宿敵1人」が死亡した状態で決着時まで生き残っていれば勝利。</li>
         <li><strong>双子キツネザル：</strong>1人を選んで「秘密の相方」にし、2人だけの秘密談話が可能。運命を共有し2人生存で単独勝利。</li>
         <li><strong>南映の闇ブローカー：</strong>1日目の夜に「最終勝利陣営」を1つ賭け、決着時に的中していれば一緒に勝利。</li>
+        <li><strong>狭間の使徒：</strong>1ゲーム1回、夜に実行すると第三陣営の役職からランダムで1つに変身できる。</li>
       </ul>
     </div>
   </div>
@@ -776,7 +784,6 @@
     measurementId: "G-7SVS8JJ0BJ"
   };
 
-  // Cloudflare Worker (misty-bread-4feb) の /api/jinro へ送信する設定
   const EXTRA_API_CONFIG = {
     enabled: true,
     endpoint: "https://misty-bread-4feb.hotaohyeah.workers.dev/api/jinro",
@@ -809,7 +816,6 @@
     if (e.target === manualModal) manualModal.classList.add("hidden");
   });
 
-  // GM設定エリアの折りたたみ状態制御
   const gmBox = document.getElementById("gmBox");
   const gmHeaderBar = document.getElementById("gmHeaderBar");
   const toggleGmBoxBtn = document.getElementById("toggleGmBoxBtn");
@@ -829,23 +835,35 @@
     setGmBoxCollapsed(!isGmBoxCollapsed);
   });
 
-  // CO制限はプレイヤー1人あたり最大3回まで
   const MAX_CO_LIMIT = 3;
   const MAX_AI_COUNT = 5;
   const AI_NAME_CANDIDATES = ["AIケンタ", "AIミサキ", "AIタクミ", "AIハルカ", "AIレン"];
 
   const ROLE_KEYS = [
-    "nanzan", "madman", "conspirator", "propagandist",
+    "nanzan", "madman", "conspirator", "propagandist", "dark_apostle",
     "french_seer", "french_knight", "royal_archivist", "scale_judge",
-    "double_spy", "pact_messenger", "dictator", "bomber", "commoner",
-    "nanei", "hage", "lemur", "avenger", "twin_lemur", "gambler"
+    "double_spy", "pact_messenger", "dictator", "bomber", "light_apostle", "commoner",
+    "nanei", "hage", "lemur", "avenger", "twin_lemur", "gambler", "twilight_apostle"
   ];
 
   const ALL_CO_NAMES = [
-    "ナンザン", "狂人", "マダガスカル謀略官", "王都の扇動スピーカー",
+    "ナンザン", "狂人", "マダガスカル謀略官", "王都の扇動スピーカー", "闇の使徒",
     "フランス兵（占い）", "フランス兵（騎士）", "王宮の記録官", "王都の天秤官",
-    "総督府の二重スパイ", "密約の使者", "独裁者", "独立義勇軍の爆弾魔", "平民",
-    "ナンエイ", "ハゲ", "ワオキツネザル", "復讐の亡命貴族", "双子キツネザル", "南映の闇ブローカー"
+    "総督府の二重スパイ", "密約の使者", "独裁者", "独立義勇軍の爆弾魔", "光の使徒", "平民",
+    "ナンエイ", "ハゲ", "ワオキツネザル", "復讐の亡命貴族", "双子キツネザル", "南映の闇ブローカー", "狭間の使徒"
+  ];
+
+  const LIGHT_APOSTLE_POOL = [
+    "french_seer", "french_knight", "royal_archivist", "scale_judge",
+    "double_spy", "pact_messenger", "dictator", "bomber", "commoner"
+  ];
+
+  const DARK_APOSTLE_POOL = [
+    "nanzan", "madman", "conspirator", "propagandist"
+  ];
+
+  const TWILIGHT_APOSTLE_POOL = [
+    "nanei", "hage", "lemur", "avenger", "twin_lemur", "gambler"
   ];
 
   const ROLE_META = {
@@ -853,6 +871,7 @@
     madman: { label: "狂人（人狼陣営）", coName: "狂人", side: "wolf", desc: "ナンザンと昼夜問わず密談可能。占われても「ナンザンではない」と判定されます。" },
     conspirator: { label: "マダガスカル謀略官（人狼陣営）", coName: "マダガスカル謀略官", side: "wolf", desc: "1ゲーム1回、夜に1人の占い結果を次の夜まで「ナンザン（黒）」に偽装できます。" },
     propagandist: { label: "王都の扇動スピーカー（人狼陣営）", coName: "王都の扇動スピーカー", side: "wolf", desc: "1ゲーム1回、夜に1人と偽装役職を選び、翌朝にその人の名前で勝手に偽COログを流せます。" },
+    dark_apostle: { label: "闇の使徒（人狼陣営）", coName: "闇の使徒", side: "wolf", desc: "1ゲーム1回、夜に実行すると人狼陣営の役職からランダムで1つに変身します。" },
     french_seer: { label: "フランス兵（占い）（村陣営）", coName: "フランス兵（占い）", side: "village", desc: "夜に1人を占い、「ナンザンか」を知れます。" },
     french_knight: { label: "フランス兵（騎士）（村陣営）", coName: "フランス兵（騎士）", side: "village", desc: "夜に1人をナンザンの襲撃から護衛できます。" },
     royal_archivist: { label: "王宮の記録官（村陣営）", coName: "王宮の記録官", side: "village", desc: "投票時間の処刑で吊られた人物が「ナンザンだったか」を翌朝に自動で知れます。" },
@@ -861,27 +880,29 @@
     pact_messenger: { label: "密約の使者（村陣営）", coName: "密約の使者", side: "village", desc: "1ゲームに1回だけ夜に1人が「村陣営かどうか」を確認できます。" },
     dictator: { label: "独裁者（村陣営）", coName: "独裁者", side: "village", desc: "1ゲームに1回、昼に「独裁者CO発動」を押すと強制投票へ移行します。" },
     bomber: { label: "独立義勇軍の爆弾魔（村陣営）", coName: "独立義勇軍の爆弾魔", side: "village", desc: "処刑または夜の襲撃で殺されると、投票者または襲撃者から1人を道連れにします。" },
+    light_apostle: { label: "光の使徒（村陣営）", coName: "光の使徒", side: "village", desc: "1ゲーム1回、夜に実行すると村陣営の役職からランダムで1つに変身します。" },
     commoner: { label: "平民（村陣営）", coName: "平民", side: "village", desc: "特殊能力はありません。議論・CO・投票で村を勝利へ導きます。" },
     nanei: { label: "ナンエイ（第三陣営）", coName: "ナンエイ", side: "third", desc: "夜のナンザンの襲撃で殺された場合のみ即【ナンエイ単独勝利】。" },
     hage: { label: "ハゲ（第三陣営）", coName: "ハゲ", side: "third", desc: "投票時間の処刑で吊られた場合のみ即【ハゲ単独勝利】。" },
     lemur: { label: "ワオキツネザル（第三陣営・陣営変化）", coName: "ワオキツネザル", side: "third", desc: "日数ごとに所属陣営が「1日目:村陣営 → 2日目:人狼陣営 → 3日目:第三陣営…」と変化します。" },
     avenger: { label: "復讐の亡命貴族（第三陣営）", coName: "復讐の亡命貴族", side: "third", desc: "指定された「宿敵」が死亡した状態で決着時まで生き残っていれば勝利。" },
     twin_lemur: { label: "双子キツネザル（第三陣営）", coName: "双子キツネザル", side: "third", desc: "対象を選んで「秘密の相方」にすると2人だけの秘密談話が可能になり運命を共有します。" },
-    gambler: { label: "南映の闇ブローカー（第三陣営）", coName: "南映の闇ブローカー", side: "third", desc: "1日目の夜に「最終勝利陣営」を1つ賭け、的中すると一緒に勝利。" }
+    gambler: { label: "南映の闇ブローカー（第三陣営）", coName: "南映の闇ブローカー", side: "third", desc: "1日目の夜に「最終勝利陣営」を1つ賭け、的中すると一緒に勝利。" },
+    twilight_apostle: { label: "狭間の使徒（第三陣営）", coName: "狭間の使徒", side: "third", desc: "1ゲーム1回、夜に実行すると第三陣営の役職からランダムで1つに変身します。" }
   };
 
   const DEFAULT_5_CONFIG = {
-    nanzan: 1, madman: 0, conspirator: 0, propagandist: 0,
+    nanzan: 1, madman: 0, conspirator: 0, propagandist: 0, dark_apostle: 0,
     french_seer: 1, french_knight: 1, royal_archivist: 0, scale_judge: 0,
-    double_spy: 0, pact_messenger: 0, dictator: 0, bomber: 0, commoner: 2,
-    nanei: 0, hage: 0, lemur: 0, avenger: 0, twin_lemur: 0, gambler: 0
+    double_spy: 0, pact_messenger: 0, dictator: 0, bomber: 0, light_apostle: 0, commoner: 2,
+    nanei: 0, hage: 0, lemur: 0, avenger: 0, twin_lemur: 0, gambler: 0, twilight_apostle: 0
   };
 
   const DEFAULT_14_CONFIG = {
-    nanzan: 2, madman: 1, conspirator: 1, propagandist: 0,
+    nanzan: 2, madman: 1, conspirator: 1, propagandist: 0, dark_apostle: 0,
     french_seer: 1, french_knight: 1, royal_archivist: 1, scale_judge: 1,
-    double_spy: 1, pact_messenger: 1, dictator: 1, bomber: 0, commoner: 0,
-    nanei: 1, hage: 1, lemur: 1, avenger: 0, twin_lemur: 0, gambler: 0
+    double_spy: 1, pact_messenger: 1, dictator: 1, bomber: 0, light_apostle: 0, commoner: 0,
+    nanei: 1, hage: 1, lemur: 1, avenger: 0, twin_lemur: 0, gambler: 0, twilight_apostle: 0
   };
 
   function getLemurCurrentSide(day) {
@@ -1004,7 +1025,6 @@
     return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
   }
 
-  // チャット欄の前面に1秒間フェーズを表示するカットイン演出
   function triggerChatPhaseFlash(phase, day, winnerText = "") {
     if (!roomId || phase === "lobby") {
       chatPhaseFlash.classList.remove("show");
@@ -1056,7 +1076,6 @@
     if (aiPastLinesMap[aiId].length > 6) aiPastLinesMap[aiId].shift();
   }
 
-  // AIプレイヤー1人ごとに jinro1〜jinro5 (slot 1〜5) を順番に割り当て
   function getAiSlotMap(pMap) {
     const aiEntries = Object.entries(pMap || {})
       .filter(([, p]) => Boolean(p?.isAi))
@@ -1155,7 +1174,6 @@
     await addSysMsg(`${entries[0][1]?.name || "参加者"} さんがGM（ゲームマスター）になりました。`);
   }
 
-  // GM権限で指定人数（0〜5人、全体AI最大5人）を追加し、各AIに jinro1〜jinro5 (slot 1〜5) を順番割当
   async function addAiByRequestedCount() {
     if (!roomId || roomState.gmId !== clientId || roomState.phase !== "lobby") return;
     const requested = Math.max(0, Math.min(MAX_AI_COUNT, Number(aiAddCountInput.value) || 0));
@@ -1545,7 +1563,6 @@
     renderAll();
   }
 
-  // 思考ステップ式・強化プロンプトを使ってWorker (/api/jinro) からセリフを生成
   async function generateAiLineViaWorker({ aiId, aiName, slot, aiRole, phase, day, aliveNames, coSummary, recentLogs, intent, roundNo = 1 }) {
     const side = aiRole === "lemur"
       ? getSideLabel(getLemurCurrentSide(day))
@@ -1862,7 +1879,6 @@
     setTimeout(() => runAiBotTurnActions("day", playersMap, roleObj, { day: 1, coUsedByPlayer: {}, coMap: {}, turnVersion: nextTurnVer }), 800);
   }
 
-  // 1人あたり3回制限でCOを宣言
   async function declareCo() {
     if (!roomId || !myAlive) return;
     if (roomState.phase !== "day") return;
@@ -1901,15 +1917,17 @@
     if (!text || !roomId) return;
     const phase = roomState.phase;
     const iAmWolfSide = ROLE_META[myRole]?.side === "wolf";
+    const wantTwinWhisper = twinWhisperChk.checked && hasTwinPartner() && phase !== "ended";
+    const wantWolfWhisper = !wantTwinWhisper && iAmWolfSide && (
+      phase === "night" || (phase === "day" && dayWolfWhisperChk.checked)
+    );
 
-    if (phase === "night" && !iAmWolfSide && !twinWhisperChk.checked) return;
+    if (phase === "night" && !iAmWolfSide && !wantTwinWhisper) return;
 
     chatInput.value = "";
-    if (twinWhisperChk.checked && hasTwinPartner() && phase !== "ended") {
+    if (wantTwinWhisper) {
       await addChatMsg("twin", myName, text);
-    } else if (phase === "night" && iAmWolfSide) {
-      await addChatMsg("wolf", myName, text);
-    } else if (phase === "day" && iAmWolfSide && dayWolfWhisperChk.checked) {
+    } else if (wantWolfWhisper) {
       await addChatMsg("wolf", myName, text);
     } else {
       await addChatMsg("chat", myName, text);
@@ -1936,6 +1954,42 @@
     renderAll();
   }
 
+  async function performApostleTransform(apostleType) {
+    if (!roomId || !myAlive || roomState.phase !== "night") return;
+    if (roomState.usedOnceIds?.[clientId] || roomState.nightDoneIds?.[clientId]) return;
+
+    let pool = LIGHT_APOSTLE_POOL;
+    let title = "光の使徒";
+    if (apostleType === "dark_apostle") {
+      pool = DARK_APOSTLE_POOL;
+      title = "闇の使徒";
+    } else if (apostleType === "twilight_apostle") {
+      pool = TWILIGHT_APOSTLE_POOL;
+      title = "狭間の使徒";
+    }
+
+    const pickedRole = pool[Math.floor(Math.random() * pool.length)];
+
+    if (pickedRole === "avenger") {
+      const others = Object.keys(playersMap).filter((id) => id !== clientId);
+      if (others.length > 0) {
+        const nemesisId = others[Math.floor(Math.random() * others.length)];
+        await update(ref(db, `wolfRooms/${roomId}/state/avengerTargets`), { [clientId]: nemesisId });
+      }
+    }
+
+    await set(ref(db, `wolfRooms/${roomId}/roles/${clientId}`), pickedRole);
+    await update(ref(db, `wolfRooms/${roomId}/state`), { [`usedOnceIds/${clientId}`]: true });
+    await update(ref(db, `wolfRooms/${roomId}/state/nightDoneIds`), { [clientId]: true });
+    myRole = pickedRole;
+
+    if (ROLE_META[pickedRole]?.side === "wolf") {
+      await addChatMsg("wolf", myName, `【${title} 変身】ランダムで「${ROLE_META[pickedRole]?.label || pickedRole}」になりました。`);
+    }
+    alert(`【${title} ランダム変身】\nあなたは「${ROLE_META[pickedRole]?.label || pickedRole}」になりました！`);
+    renderAll();
+  }
+
   async function submitAction() {
     if (!roomId || !myAlive) return;
     const phase = roomState.phase;
@@ -1955,6 +2009,12 @@
 
     if (phase === "night") {
       if (roomState.nightDoneIds?.[clientId]) return;
+
+      if (["light_apostle", "dark_apostle", "twilight_apostle"].includes(myRole)) {
+        if (roomState.usedOnceIds?.[clientId]) return;
+        await performApostleTransform(myRole);
+        return;
+      }
 
       if (myRole === "gambler") {
         if (Number(roomState.day) !== 1 || roomState.usedOnceIds?.[clientId]) return;
@@ -2757,6 +2817,19 @@
       const alreadyDone = Boolean(roomState.nightDoneIds?.[clientId]);
       if (alreadyDone) {
         hint.textContent = "今夜の行動は実行済みです（1夜1回制限）。朝になるのを待っています。";
+      } else if (["light_apostle", "dark_apostle", "twilight_apostle"].includes(myRole)) {
+        if (roomState.usedOnceIds?.[clientId]) {
+          hint.textContent = "使徒の変身能力は使用済みです。";
+        } else {
+          const labelMap = {
+            light_apostle: "光の使徒（村陣営からランダムに1つへ変身）",
+            dark_apostle: "闇の使徒（人狼陣営からランダムに1つへ変身）",
+            twilight_apostle: "狭間の使徒（第三陣営からランダムに1つへ変身）"
+          };
+          hint.textContent = `夜の行動（1回限り）：${labelMap[myRole]}。「決定」を押すとランダムで役職が変化します。`;
+          needsTarget = false;
+          canAct = true;
+        }
       } else if (myRole === "scale_judge") {
         hint.textContent = "夜の行動（天秤）：天秤にかける2人（左プルダウン・右プルダウン）を選んでください。";
         extraSelect.style.display = "inline-block";
