@@ -478,7 +478,7 @@
     <div class="hero-phase-guide" id="phaseGuideText">GMがAI人数（最大5人）を設定してゲームを開始してください</div>
     <div class="hero-controls-row">
       <span id="timerPill" class="timer-pill">残り --:--</span>
-      <span id="coRemainPill" class="co-limit-pill">CO残り回数: 3 / 3 回</span>
+      <span id="coRemainPill" class="co-limit-pill">あなたのCO残り回数: 3 / 3 回</span>
       <button id="startGameBtn" type="button" disabled>ゲーム開始</button>
       <button id="agreeNextBtn" type="button" class="secondary" disabled>次フェーズ合意（0/0）</button>
       <button id="gmForceNextBtn" type="button" class="secondary" disabled>GM強制進行</button>
@@ -617,9 +617,9 @@
       <h3>1. 基本ルール・新ルール</h3>
       <ul>
         <li><strong>昼 → 投票時間 → 夜の3段階進行：</strong>昼の議論時間が終わると独立した「投票時間」へ移行し、投票完了後に「夜」へ進みます。</li>
-        <li><strong>CO（カミングアウト）3回限定ルール：</strong>1ゲームにつき選択式COは合計3回までしか使えません。</li>
+        <li><strong>CO（カミングアウト）1人3回限定ルール：</strong>1ゲームにつきプレイヤー1人あたり選択式COは合計3回まで使用できます。</li>
         <li><strong>GM権限でAI人数指定（最大5人）：</strong>GMがロビー画面から追加するAI人数（0〜5人、最大5人まで）を指定して参加させられます。</li>
-        <li><strong>AIごとのAPIスロット割当：</strong>AIプレイヤー1人ごとに `jinro1`〜`jinro5` が順番に割り当てられ、`misty-bread-4feb` の `/api/jinro` からセリフを生成してチャットに流します。</li>
+        <li><strong>AIごとのAPIスロット割当：</strong>AIプレイヤー1人ごとに `jinro1`〜`jinro5` が順番に割り当てられ、`misty-bread-4feb` の `/api/jinro` から盤面を深く考えたセリフを生成します。</li>
       </ul>
     </div>
 
@@ -711,6 +711,7 @@
     if (e.target === manualModal) manualModal.classList.add("hidden");
   });
 
+  // CO制限はプレイヤー1人あたり最大3回まで
   const MAX_CO_LIMIT = 3;
   const MAX_AI_COUNT = 5;
   const AI_NAME_CANDIDATES = ["AIケンタ", "AIミサキ", "AIタクミ", "AIハルカ", "AIレン"];
@@ -792,13 +793,14 @@
   let lastNotifiedArchivistDay = 0;
   let recentChatTexts = [];
   const spokenTurnKeys = new Set();
+  const aiPastLinesMap = {};
 
   let roomState = {
     phase: "lobby",
     day: 0,
     winner: "",
     gmId: "",
-    coUsedCount: 0,
+    coUsedByPlayer: {},
     votes: {},
     nightActions: {},
     nightDoneIds: {},
@@ -873,6 +875,12 @@
     const m = Math.floor(s / 60);
     const r = s % 60;
     return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  }
+
+  function recordAiLine(aiId, line) {
+    if (!aiPastLinesMap[aiId]) aiPastLinesMap[aiId] = [];
+    aiPastLinesMap[aiId].push(line);
+    if (aiPastLinesMap[aiId].length > 6) aiPastLinesMap[aiId].shift();
   }
 
   // AIプレイヤー1人ごとに jinro1〜jinro5 (slot 1〜5) を順番に割り当て
@@ -1095,7 +1103,7 @@
         day: 0,
         winner: "",
         gmId: clientId,
-        coUsedCount: 0,
+        coUsedByPlayer: {},
         votes: {},
         nightActions: {},
         nightDoneIds: {},
@@ -1150,7 +1158,7 @@
       const msgs = Object.values(s.val() || {});
       recentChatTexts = msgs
         .filter((m) => m.type === "chat" || m.type === "co" || m.type === "sys")
-        .slice(-10)
+        .slice(-12)
         .map((m) => `${m.sender}: ${m.text}`);
 
       const iAmWolfSide = ROLE_META[myRole]?.side === "wolf";
@@ -1224,12 +1232,13 @@
     rolesMap = {};
     recentChatTexts = [];
     spokenTurnKeys.clear();
+    Object.keys(aiPastLinesMap).forEach((k) => delete aiPastLinesMap[k]);
     roomState = {
       phase: "lobby",
       day: 0,
       winner: "",
       gmId: "",
-      coUsedCount: 0,
+      coUsedByPlayer: {},
       votes: {},
       nightActions: {},
       nightDoneIds: {},
@@ -1355,27 +1364,38 @@
     renderAll();
   }
 
-  async function generateAiLineViaWorker({ aiId, aiName, slot, aiRole, phase, day, aliveNames, coSummary, recentLogs, intent }) {
+  // 思考ステップ式・強化プロンプトを使ってWorker (/api/jinro) からセリフを生成
+  async function generateAiLineViaWorker({ aiId, aiName, slot, aiRole, phase, day, aliveNames, coSummary, recentLogs, intent, roundNo = 1 }) {
     const side = aiRole === "lemur"
       ? getSideLabel(getLemurCurrentSide(day))
       : getSideLabel(ROLE_META[aiRole]?.side || "village");
 
+    const myPastLines = (aiPastLinesMap[aiId] || []).join(" / ") || "まだなし";
+    const angleGuide = roundNo === 1
+      ? "まずは現在のCO状況や直近の発言を整理し、矛盾や不自然な点がある人物を1人具体的に指摘すること。"
+      : "前回の議論を踏まえて、投票先や誰を吊るべきか・誰が信用できるかの踏み込んだ結論を述べること。";
+
     const systemPrompt = [
-      `あなたは「ナンザン人狼（マダガスカル王国 × 南映 拡張版）」の参加者「${aiName}」です。`,
+      `あなたはブラウザ人狼ゲーム「ナンザン人狼（マダガスカル王国 × 南映 拡張版）」の参加者「${aiName}」です。`,
       `現在の盤面：${day}日目 / フェーズ「${phase}」 / あなたの実際の役職は「${ROLE_META[aiRole]?.label || aiRole}」（陣営：${side}）。`,
+      "【頭の中で順番に考える思考ステップ】",
+      "1. 生存者・CO状況・直近ログから、矛盾や不自然な動きをしている人物を1人特定する。",
+      "2. 自分の陣営（村／人狼／第三）が勝つための狙い（疑う・守る・票を誘導する・COを促す・潜伏する）を決める。",
+      `3. ${angleGuide}`,
+      "4. 自分の過去の発言と似た言い回しや同じ結論を避け、別の切り口から語る。",
       "【厳守ルール】",
-      "1. 自分の本当の役職名やシステム用語をそのままバラさないこと（潜伏やブラフCOは状況に合わせて自然に判断）。",
-      "2. 日本語で1〜2文（全角75文字以内）の自然なチャット発言のみを出力すること。",
-      "3. 生存者の名前やCO状況・直近ログを踏まえ、根拠のある推理や意見を短く語ること。",
-      "4. 「私はAIです」などのメタ発言や前置きは禁止。"
+      "- 思考メモや前置きは出力せず、チャットに流すセリフのみを日本語1〜2文（全角85文字以内）で出力すること。",
+      "- 毎回「怪しい」「様子を見る」だけの抽象的な表現にせず、具体的な名前やCO・直近のやり取りに触れること。",
+      "- 自分の本当の役職名やシステム用語をそのままバラさないこと（「私はAIです」等のメタ発言も禁止）。"
     ].join("\n");
 
     const userPrompt = [
-      `目的：${intent}`,
+      `目的：${intent}（第${roundNo}ラウンド）`,
       `生存者：${aliveNames.join("、") || "不明"}`,
       `CO状況：${coSummary || "COなし"}`,
-      `直近ログ：${recentLogs.slice(-6).join(" / ") || "なし"}`,
-      "今のチャットに流すセリフを1つ作成してください。"
+      `直近ログ：${recentLogs.slice(-8).join(" / ") || "なし"}`,
+      `あなたの過去発言：${myPastLines}`,
+      "今の盤面を深く考えた上でのチャット発言を1つ出力してください。"
     ].join("\n");
 
     const res = await callExtraApi({
@@ -1387,21 +1407,33 @@
       day,
       aliveNames,
       coSummary,
-      recentLogs: recentLogs.slice(-6),
+      recentLogs: recentLogs.slice(-8),
+      myPastLines,
       intent,
+      roundNo,
       systemPrompt,
       userPrompt
     }, slot);
 
     const apiText = (res?.replyText || "").trim();
-    if (apiText) return apiText.slice(0, 110);
+    if (apiText) {
+      const cleaned = apiText.slice(0, 115);
+      recordAiLine(aiId, cleaned);
+      return cleaned;
+    }
 
     const others = aliveNames.filter((n) => n !== aiName);
-    const pick = others[Math.floor(Math.random() * others.length)] || "みんな";
+    const pick = others[(day + roundNo + (slot || 1)) % Math.max(1, others.length)] || "みんな";
+    let fallback = "";
     if (phase === "night") {
-      return `夜のうちに次の手を詰めておこう。まずは ${pick} の動きが鍵になりそうだ。`;
+      fallback = `今夜は護衛や潜伏を踏まえて、${pick} をどう扱うか慎重に決めよう。`;
+    } else if (roundNo === 1) {
+      fallback = `${pick} のさっきの立ち回り、これまでのCO状況と照らすと少し引っかかるな。`;
+    } else {
+      fallback = `時間もないし、今の議論を踏まえると ${pick} の真意を投票前に詰めておきたい。`;
     }
-    return `${pick} の発言とこれまでの流れを照らし合わせると、まだ見極めが必要だね。`;
+    recordAiLine(aiId, fallback);
+    return fallback;
   }
 
   async function runAiBotTurnActions(phase, pMap, rMap, stateObj) {
@@ -1418,26 +1450,32 @@
     const turnTag = `${Number(stateObj.turnVersion) || 0}_${phase}`;
 
     if (phase === "day") {
-      let coCount = Number(stateObj.coUsedCount || 0);
+      const aiUsedMap = { ...(stateObj.coUsedByPlayer || {}) };
       const coUpdates = {};
+      const aiUsedUpdates = {};
 
+      // 昼の第1ラウンド：1人あたり3回上限内でのCO判断 ＋ 盤面整理発言
       for (let i = 0; i < aiAliveIds.length; i++) {
         const aiId = aiAliveIds[i];
         const aiName = pMap[aiId].name;
         const aiRole = rMap[aiId];
         const slot = slotMap[aiId] || ((i % 5) + 1);
-        const speakKey = `${turnTag}_${aiId}_slot${slot}`;
+        const speakKey1 = `${turnTag}_${aiId}_r1_slot${slot}`;
 
-        if (!stateObj.coMap?.[aiId] && coCount < MAX_CO_LIMIT && Math.random() < 0.25) {
+        const aiUsed = Number(aiUsedMap[aiId] || 0);
+        if (!stateObj.coMap?.[aiId] && aiUsed < MAX_CO_LIMIT && Math.random() < 0.3) {
           const claimRole = aiRole === "nanzan" ? "フランス兵（占い）" : (ROLE_META[aiRole]?.coName || "平民");
-          coCount++;
+          const nextAiUsed = aiUsed + 1;
+          const nextAiRem = Math.max(0, MAX_CO_LIMIT - nextAiUsed);
+          aiUsedMap[aiId] = nextAiUsed;
+          aiUsedUpdates[aiId] = nextAiUsed;
           coUpdates[aiId] = claimRole;
-          await addChatMsg("co", aiName, `私は【${claimRole}】です（残りCO ${MAX_CO_LIMIT - coCount}回）`, { aiSlot: slot });
+          await addChatMsg("co", aiName, `私は【${claimRole}】です（自分の残りCO ${nextAiRem}回）`, { aiSlot: slot });
         }
 
-        if (!spokenTurnKeys.has(speakKey)) {
-          spokenTurnKeys.add(speakKey);
-          const line = await generateAiLineViaWorker({
+        if (!spokenTurnKeys.has(speakKey1)) {
+          spokenTurnKeys.add(speakKey1);
+          const line1 = await generateAiLineViaWorker({
             aiId,
             aiName,
             slot,
@@ -1447,16 +1485,54 @@
             aliveNames,
             coSummary,
             recentLogs: recentChatTexts,
-            intent: "day_discussion"
+            intent: "day_analysis_and_suspect",
+            roundNo: 1
           });
-          await addChatMsg("chat", aiName, line, { aiSlot: slot });
+          await addChatMsg("chat", aiName, line1, { aiSlot: slot });
         }
       }
 
       if (Object.keys(coUpdates).length > 0) {
         await update(ref(db, `wolfRooms/${roomId}/state/coMap`), coUpdates);
-        await update(ref(db, `wolfRooms/${roomId}/state`), { coUsedCount: coCount });
       }
+      if (Object.keys(aiUsedUpdates).length > 0) {
+        await update(ref(db, `wolfRooms/${roomId}/state/coUsedByPlayer`), aiUsedUpdates);
+      }
+
+      // 昼の第2ラウンド：他者の発言・COを踏まえた反論・投票誘導
+      setTimeout(async () => {
+        if (!roomId || roomState.gmId !== clientId || roomState.phase !== "day") return;
+        const curAliveIds = Object.keys(playersMap).filter((id) => playersMap[id]?.alive && playersMap[id]?.isAi);
+        const curAliveNames = Object.keys(playersMap).filter((id) => playersMap[id]?.alive).map((id) => playersMap[id]?.name);
+        const curCoSummary = Object.entries(roomState.coMap || {})
+          .map(([id, coName]) => `${playersMap[id]?.name || "参加者"}:${coName}CO`)
+          .join("、") || "COなし";
+
+        for (let i = 0; i < curAliveIds.length; i++) {
+          const aiId = curAliveIds[i];
+          const aiName = playersMap[aiId].name;
+          const aiRole = rolesMap[aiId];
+          const slot = slotMap[aiId] || ((i % 5) + 1);
+          const speakKey2 = `${turnTag}_${aiId}_r2_slot${slot}`;
+          if (spokenTurnKeys.has(speakKey2)) continue;
+          spokenTurnKeys.add(speakKey2);
+
+          const line2 = await generateAiLineViaWorker({
+            aiId,
+            aiName,
+            slot,
+            aiRole,
+            phase: "day",
+            day: Number(roomState.day) || 1,
+            aliveNames: curAliveNames,
+            coSummary: curCoSummary,
+            recentLogs: recentChatTexts,
+            intent: "day_rebuttal_and_vote_push",
+            roundNo: 2
+          });
+          await addChatMsg("chat", aiName, line2, { aiSlot: slot });
+        }
+      }, 4500);
     } else if (phase === "vote") {
       const voteUpdates = {};
       for (const aiId of aiAliveIds) {
@@ -1492,7 +1568,8 @@
             aliveNames,
             coSummary,
             recentLogs: recentChatTexts,
-            intent: "wolf_night_whisper"
+            intent: "wolf_night_strategy",
+            roundNo: 1
           });
           await addChatMsg("wolf", aiName, wolfLine, { aiSlot: slot });
         }
@@ -1555,6 +1632,7 @@
       }
     });
 
+    Object.keys(aiPastLinesMap).forEach((k) => delete aiPastLinesMap[k]);
     const nextTurnVer = (Number(roomState.turnVersion) || 0) + 1;
     await remove(ref(db, `wolfRooms/${roomId}/chats`));
     await remove(ref(db, `wolfRooms/${roomId}/deadChats`));
@@ -1565,7 +1643,7 @@
       day: 1,
       winner: "",
       gmId: clientId,
-      coUsedCount: 0,
+      coUsedByPlayer: {},
       votes: {},
       nightActions: {},
       nightDoneIds: {},
@@ -1587,22 +1665,26 @@
       turnVersion: nextTurnVer
     });
 
-    await addSysMsg(`ゲーム開始（参加者${ids.length}人）。1日目【昼の議論時間（${dayDurationSec}秒）】開始。COは全体で3回まで使用可能です。`);
-    setTimeout(() => runAiBotTurnActions("day", playersMap, roleObj, { day: 1, coUsedCount: 0, coMap: {}, turnVersion: nextTurnVer }), 800);
+    await addSysMsg(`ゲーム開始（参加者${ids.length}人）。1日目【昼の議論時間（${dayDurationSec}秒）】開始。COは1人あたり3回まで使用可能です。`);
+    setTimeout(() => runAiBotTurnActions("day", playersMap, roleObj, { day: 1, coUsedByPlayer: {}, coMap: {}, turnVersion: nextTurnVer }), 800);
   }
 
+  // 1人あたり3回制限でCOを宣言
   async function declareCo() {
     if (!roomId || !myAlive) return;
     if (roomState.phase !== "day") return;
-    const currentCoUsed = Number(roomState.coUsedCount || 0);
-    if (currentCoUsed >= MAX_CO_LIMIT) return;
+
+    const myUsed = Number(roomState.coUsedByPlayer?.[clientId] || 0);
+    if (myUsed >= MAX_CO_LIMIT) return;
 
     const chosenCo = coSelect.value;
     if (!chosenCo) return;
-    const nextCount = currentCoUsed + 1;
+    const nextUsed = myUsed + 1;
+    const nextRem = Math.max(0, MAX_CO_LIMIT - nextUsed);
+
     await update(ref(db, `wolfRooms/${roomId}/state/coMap`), { [clientId]: chosenCo });
-    await update(ref(db, `wolfRooms/${roomId}/state`), { coUsedCount: nextCount });
-    await addChatMsg("co", myName, `私は【${chosenCo}】です（残りCO ${MAX_CO_LIMIT - nextCount}回）`);
+    await update(ref(db, `wolfRooms/${roomId}/state/coUsedByPlayer`), { [clientId]: nextUsed });
+    await addChatMsg("co", myName, `私は【${chosenCo}】です（自分の残りCO ${nextRem}回）`);
   }
 
   async function triggerDictatorPower() {
@@ -1781,7 +1863,7 @@
           phase: "lobby",
           day: 0,
           winner: "",
-          coUsedCount: 0,
+          coUsedByPlayer: {},
           votes: {},
           nightActions: {},
           nightDoneIds: {},
@@ -2174,11 +2256,13 @@
     const currentAiCount = pEntries.filter(([, p]) => p.isAi).length;
     const aliveEntries = pEntries.filter(([, p]) => p.alive);
     const humanAliveEntries = aliveEntries.filter(([, p]) => !p.isAi);
-    const coUsed = Number(roomState.coUsedCount || 0);
-    const coRem = Math.max(0, MAX_CO_LIMIT - coUsed);
+
+    // 自分自身のCO使用回数（1人あたり3回まで）
+    const myCoUsed = Number(roomState.coUsedByPlayer?.[clientId] || 0);
+    const coRem = Math.max(0, MAX_CO_LIMIT - myCoUsed);
     const aiSlotMap = getAiSlotMap(playersMap);
 
-    coRemainPill.textContent = `CO残り回数: ${coRem} / ${MAX_CO_LIMIT} 回`;
+    coRemainPill.textContent = `あなたのCO残り回数: ${coRem} / ${MAX_CO_LIMIT} 回`;
     document.getElementById("aiStatusText").textContent = `現在AI: ${currentAiCount}人 / 上限: ${MAX_AI_COUNT}人`;
 
     if (!isGm && roomState.roleConfig) {
@@ -2217,7 +2301,7 @@
       guideEl.textContent = "GMがAI人数（最大5人）を設定してゲーム開始を押してください";
     } else if (phase === "day") {
       badge.textContent = "昼の議論時間";
-      guideEl.textContent = "推理を話し合い、必要なら選択式CO（残り3回まで）を使ってください";
+      guideEl.textContent = "推理を話し合い、必要なら選択式CO（1人あたり残り3回まで）を使ってください";
     } else if (phase === "vote") {
       badge.textContent = "投票時間";
       guideEl.textContent = "追放したいプレイヤーを1人選んで投票してください";
@@ -2373,7 +2457,7 @@
       hint.textContent = "あなたは死亡しています。霊界チャットで他の死亡者と会話できます。";
     } else if (phase === "day") {
       hint.textContent = canPickTwin
-        ? "昼の議論時間です（CO残り3回まで）。双子キツネザルはここで相方を選べます。"
+        ? "昼の議論時間です（COは1人3回まで）。双子キツネザルはここで相方を選べます。"
         : "昼の議論時間です。議論・COを行ってください（終了後に投票時間へ進みます）。";
       if (canPickTwin) canAct = true;
     } else if (phase === "vote") {
