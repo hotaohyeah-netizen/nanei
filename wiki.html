@@ -1,0 +1,302 @@
+<script>
+if (sessionStorage.getItem("nanei_login") !== "ok") {
+  location.replace("login.html");
+}
+</script>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ナンエイ WIKI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="wikiSection" class="wiki-container">
+    <div class="wiki-header">
+      <h2>ナンエイ WIKI</h2>
+      <div class="wiki-controls">
+        <input type="text" id="wikiSearchInput" placeholder="記事を検索">
+        <button id="wikiNewBtn" class="wiki-btn primary">新規記事作成</button>
+      </div>
+    </div>
+
+    <div class="wiki-body">
+      <aside class="wiki-sidebar">
+        <div class="wiki-sidebar-title">記事一覧</div>
+        <div class="wiki-category-filter">
+          <button class="cat-btn active" data-cat="ALL">すべて</button>
+          <button class="cat-btn" data-cat="キャラクター">キャラクター</button>
+          <button class="cat-btn" data-cat="ルール・技">ルール・技</button>
+          <button class="cat-btn" data-cat="世界観・歴史">世界観・歴史</button>
+          <button class="cat-btn" data-cat="その他">その他</button>
+        </div>
+        <ul id="wikiArticleList" class="wiki-list"></ul>
+      </aside>
+
+      <main class="wiki-main">
+        <div id="wikiViewMode">
+          <div class="wiki-article-header">
+            <div>
+              <span id="viewCategory" class="wiki-badge">カテゴリ</span>
+              <h1 id="viewTitle">記事を選択してください</h1>
+            </div>
+            <div id="viewActions" class="wiki-actions" style="display: none;">
+              <button id="wikiEditBtn" class="wiki-btn">編集</button>
+              <button id="wikiDeleteBtn" class="wiki-btn danger">削除</button>
+            </div>
+          </div>
+          <div id="viewMeta" class="wiki-meta"></div>
+          <div id="viewContent" class="wiki-content">左の一覧から記事を選ぶか、新規記事作成から追加してください。</div>
+        </div>
+
+        <div id="wikiEditMode" style="display: none;">
+          <h3 id="editModeHeading">記事の作成</h3>
+          <div class="wiki-form-group">
+            <label>タイトル</label>
+            <input type="text" id="editTitle" placeholder="記事タイトルを入力">
+          </div>
+          <div class="wiki-form-group">
+            <label>カテゴリ</label>
+            <select id="editCategory">
+              <option value="キャラクター">キャラクター</option>
+              <option value="ルール・技">ルール・技</option>
+              <option value="世界観・歴史">世界観・歴史</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+          <div class="wiki-form-group">
+            <label>本文</label>
+            <textarea id="editContent" rows="12" placeholder="本文を入力してください。行頭に ## をつけると見出しになります。"></textarea>
+          </div>
+          <div class="wiki-form-actions">
+            <button id="wikiSaveBtn" class="wiki-btn primary">保存する</button>
+            <button id="wikiCancelBtn" class="wiki-btn">キャンセル</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (function() {
+      const SUPABASE_URL = 'https://pdtbppfqxbnwryhoysuc.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'YOUR_PUBLISHABLE_KEY';
+
+      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+      let articlesMap = {};
+      let currentArticleId = null;
+      let currentFilter = 'ALL';
+      let searchQuery = '';
+
+      const listEl = document.getElementById('wikiArticleList');
+      const searchInput = document.getElementById('wikiSearchInput');
+      const viewMode = document.getElementById('wikiViewMode');
+      const editMode = document.getElementById('wikiEditMode');
+
+      async function loadArticles() {
+        const { data, error } = await db
+          .from('articles')
+          .select('*')
+          .order('updated_at', { ascending: false });
+
+        if (error) {
+          alert('読み込みエラーが発生しました');
+          return;
+        }
+
+        articlesMap = {};
+        (data || []).forEach((row) => {
+          articlesMap[row.id] = row;
+        });
+
+        renderArticleList();
+        if (currentArticleId && articlesMap[currentArticleId]) {
+          showArticle(currentArticleId);
+        } else if (currentArticleId && !articlesMap[currentArticleId]) {
+          resetView();
+        }
+      }
+
+      function renderArticleList() {
+        listEl.innerHTML = '';
+        const list = Object.values(articlesMap).sort((a, b) => {
+          return (b.updated_at || 0) - (a.updated_at || 0);
+        });
+
+        list.forEach((item) => {
+          const matchCat = currentFilter === 'ALL' || item.category === currentFilter;
+          const matchQuery = !searchQuery ||
+            (item.title || '').toLowerCase().includes(searchQuery) ||
+            (item.content || '').toLowerCase().includes(searchQuery);
+
+          if (matchCat && matchQuery) {
+            const li = document.createElement('li');
+            li.textContent = item.title;
+            if (item.id === currentArticleId) li.classList.add('active');
+            li.addEventListener('click', () => showArticle(item.id));
+            listEl.appendChild(li);
+          }
+        });
+      }
+
+      function formatWikiText(text) {
+        const escaped = (text || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+        return escaped.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+      }
+
+      function showArticle(id) {
+        const item = articlesMap[id];
+        if (!item) return;
+
+        currentArticleId = id;
+        viewMode.style.display = 'block';
+        editMode.style.display = 'none';
+
+        document.getElementById('viewCategory').textContent = item.category || 'その他';
+        document.getElementById('viewTitle').textContent = item.title;
+        document.getElementById('viewContent').innerHTML = formatWikiText(item.content);
+        document.getElementById('viewActions').style.display = 'flex';
+
+        const dateStr = item.updated_at ? new Date(Number(item.updated_at)).toLocaleString('ja-JP') : '不明';
+        document.getElementById('viewMeta').textContent = '最終更新: ' + dateStr;
+
+        renderArticleList();
+      }
+
+      function resetView() {
+        currentArticleId = null;
+        viewMode.style.display = 'block';
+        editMode.style.display = 'none';
+        document.getElementById('viewCategory').textContent = 'カテゴリ';
+        document.getElementById('viewTitle').textContent = '記事を選択してください';
+        document.getElementById('viewContent').textContent = '左の一覧から記事を選ぶか、新規記事作成から追加してください。';
+        document.getElementById('viewActions').style.display = 'none';
+        document.getElementById('viewMeta').textContent = '';
+        renderArticleList();
+      }
+
+      document.getElementById('wikiNewBtn').addEventListener('click', () => {
+        currentArticleId = null;
+        document.getElementById('editModeHeading').textContent = '新規記事作成';
+        document.getElementById('editTitle').value = '';
+        document.getElementById('editCategory').value = 'キャラクター';
+        document.getElementById('editContent').value = '';
+        viewMode.style.display = 'none';
+        editMode.style.display = 'block';
+        renderArticleList();
+      });
+
+      document.getElementById('wikiEditBtn').addEventListener('click', () => {
+        if (!currentArticleId || !articlesMap[currentArticleId]) return;
+        const item = articlesMap[currentArticleId];
+        document.getElementById('editModeHeading').textContent = '記事の編集';
+        document.getElementById('editTitle').value = item.title;
+        document.getElementById('editCategory').value = item.category || 'その他';
+        document.getElementById('editContent').value = item.content;
+        viewMode.style.display = 'none';
+        editMode.style.display = 'block';
+      });
+
+      document.getElementById('wikiSaveBtn').addEventListener('click', async () => {
+        const title = document.getElementById('editTitle').value.trim();
+        const category = document.getElementById('editCategory').value;
+        const content = document.getElementById('editContent').value.trim();
+
+        if (!title || !content) {
+          alert('タイトルと本文を入力してください');
+          return;
+        }
+
+        const payload = {
+          title: title,
+          category: category,
+          content: content,
+          updated_at: Date.now()
+        };
+
+        if (currentArticleId) {
+          const { error } = await db
+            .from('articles')
+            .update(payload)
+            .eq('id', currentArticleId);
+
+          if (error) {
+            alert('更新に失敗しました');
+            return;
+          }
+          await loadArticles();
+          showArticle(currentArticleId);
+        } else {
+          const { data, error } = await db
+            .from('articles')
+            .insert([payload])
+            .select()
+            .single();
+
+          if (error) {
+            alert('保存に失敗しました');
+            return;
+          }
+          currentArticleId = data.id;
+          await loadArticles();
+          showArticle(currentArticleId);
+        }
+      });
+
+      document.getElementById('wikiCancelBtn').addEventListener('click', () => {
+        if (currentArticleId && articlesMap[currentArticleId]) {
+          showArticle(currentArticleId);
+        } else {
+          resetView();
+        }
+      });
+
+      document.getElementById('wikiDeleteBtn').addEventListener('click', async () => {
+        if (!currentArticleId) return;
+        if (confirm('この記事を削除しますか')) {
+          const { error } = await db
+            .from('articles')
+            .delete()
+            .eq('id', currentArticleId);
+
+          if (error) {
+            alert('削除に失敗しました');
+            return;
+          }
+          resetView();
+          await loadArticles();
+        }
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value.toLowerCase();
+        renderArticleList();
+      });
+
+      document.querySelectorAll('.cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter = btn.dataset.cat;
+          renderArticleList();
+        });
+      });
+
+      db.channel('nanei-wiki-changes')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'articles' }, () => {
+          loadArticles();
+        })
+        .subscribe();
+
+      loadArticles();
+    })();
+  </script>
+</body>
+</html>
