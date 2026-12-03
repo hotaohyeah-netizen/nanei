@@ -50,6 +50,59 @@ if (sessionStorage.getItem("nanei_login") !== "ok") {
     color:#fde68a;
     margin-top:6px;
 }
+
+.mode-switch{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:10px;
+}
+
+.mode-btn.active{
+    outline:2px solid #facc15;
+    font-weight:bold;
+}
+
+.online-box{
+    margin-top:12px;
+    padding:12px;
+    border:1px solid rgba(255,255,255,0.2);
+    border-radius:8px;
+}
+
+.phase-banner{
+    font-size:18px;
+    font-weight:bold;
+    padding:8px 12px;
+    border-radius:6px;
+    background:rgba(250,204,21,0.15);
+    margin-bottom:10px;
+}
+
+.outcome-box{
+    margin-top:12px;
+    padding:12px;
+    border-radius:8px;
+    background:rgba(0,0,0,0.35);
+    font-weight:bold;
+}
+
+.room-row{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:8px;
+}
+
+.room-row input{
+    padding:8px 10px;
+    font-size:16px;
+    width:160px;
+    text-transform:uppercase;
+}
 </style>
 
 </head>
@@ -58,37 +111,48 @@ if (sessionStorage.getItem("nanei_login") !== "ok") {
 
 <header>
 <h1>南山柊じゃんけんバトル</h1>
-<p>先に相手HPを0にしよう！</p>
+<p id="subtitleText">先に相手HPを0にしよう！</p>
+<div class="mode-switch">
+    <button type="button" id="modeCpuBtn" class="mode-btn active">CPU戦</button>
+    <button type="button" id="modeOnlineBtn" class="mode-btn">オンライン対人戦</button>
+</div>
 </header>
 
-<div class="card">
-
+<div id="cpuSettingsCard" class="card">
 <h2>難易度</h2>
-
 <select id="difficulty">
 <option value="easy">弱</option>
 <option value="normal">中</option>
 <option value="hard">強</option>
 </select>
+</div>
 
+<div id="onlineLobbyCard" class="card" style="display:none;">
+<h2>対人戦ルーム</h2>
+<div class="online-box">
+    <div id="onlinePhaseBanner" class="phase-banner">1. 部屋を作成するか、ルームコードを入力して参加してください</div>
+    <div class="room-row">
+        <button type="button" id="createRoomBtn">新しい部屋を作る</button>
+    </div>
+    <div class="room-row">
+        <input type="text" id="roomCodeInput" placeholder="ルームコード" maxlength="8">
+        <button type="button" id="joinRoomBtn">部屋に参加する</button>
+        <button type="button" id="leaveRoomBtn" style="display:none;">退出する</button>
+    </div>
+    <p id="roomStatusText">未入室</p>
+</div>
 </div>
 
 <div class="card">
-
-<h2>南山柊</h2>
-
+<h2 id="enemyTitle">南山柊</h2>
 <div class="hp">
 HP：<span id="enemyHP">5</span>
 </div>
-
 <br>
-
-<img src="images/actor.jpg" class="actor">
-
+<img src="images/actor.jpg" class="actor" id="enemyAvatar">
 <br><br>
-
 <img src="images/gu.jpeg" id="enemyHand" class="enemy-hand">
-
+<p id="enemyChoiceState" style="display:none;">相手の状態：選択中...</p>
 </div>
 
 <div class="vs">
@@ -96,102 +160,68 @@ VS
 </div>
 
 <div class="card">
-
 <img src="images/gu.jpeg" id="playerHand" class="player-hand">
-
 <br><br>
-
 <div class="hp">
 HP：<span id="myHP">5</span>
 </div>
-
-<p>あなた</p>
-
+<p id="myTitle">あなた</p>
+<p id="myChoiceState" style="display:none;">あなたの状態：未選択</p>
 </div>
 
 <div class="card">
-
 <h2>手を選ぶ</h2>
-
 <div class="buttons">
-
-<button onclick="play('gu')">
-グー
-</button>
-
-<button onclick="play('choki')">
-チョキ
-</button>
-
-<button onclick="play('pa')">
-パー
-</button>
-
-<button onclick="play('gyuin')" id="gyuinBtn">
-ギュイーン
-</button>
-
-<button onclick="play('bubu')">
-ブーブー
-</button>
-
+<button type="button" id="btnGu">グー</button>
+<button type="button" id="btnChoki">チョキ</button>
+<button type="button" id="btnPa">パー</button>
+<button type="button" id="btnGyuin" id="gyuinBtn">ギュイーン</button>
+<button type="button" id="btnBubu">ブーブー</button>
 </div>
 
 <p id="message">
 勝負開始！
 </p>
 
-<p>
-ブーブーあいこ：
-<span id="bubuCount">0</span>/3
-</p>
+<div id="roundOutcomeBox" class="outcome-box" style="display:none;"></div>
 
 <p>
-南山のブーブー：
-<span id="enemyBubuCount">0</span>/3
+ブーブーあいこ：<span id="bubuCount">0</span>/3
 </p>
 
+<p id="enemyBubuRow">
+南山のブーブー：<span id="enemyBubuCount">0</span>/3
+</p>
+
+<div id="cpuStatsArea">
 <p>
-最高連勝：
-<span id="bestStreak">0</span>
+最高連勝：<span id="bestStreak">0</span>
 </p>
-
 <p>
-ハードコア最高：
-<span id="hardcoreBest">0</span>
+ハードコア最高：<span id="hardcoreBest">0</span>
 </p>
-
 <div class="cloud-status" id="jankenCloudStatus">
 Firebase 最高スコア同期中...
 </div>
-
 <div id="hardcoreArea" style="display:none;">
-
 <h2>ハードコアモード</h2>
-
-<button onclick="startHardcore()">
-ハードコア開始
-</button>
-
+<button type="button" id="startHardcoreBtn">ハードコア開始</button>
 <p id="hardcoreStreak">
 現在連勝：0
 </p>
-
 </div>
-
+</div>
 </div>
 
 <div class="card">
-
 <a href="menu.html">
-<button>会員ページへ戻る</button>
+<button type="button">会員ページへ戻る</button>
 </a>
-
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, get, set, update, onValue, off, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyA7C2Vz4IHK0OvF-tpDfxtkKxURHrQIJ4g",
@@ -208,27 +238,57 @@ const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const jankenScoreRef = ref(db, "jankenScores");
 
+const handImage = {
+    gu: "images/gu.jpeg",
+    choki: "images/choki.jpeg",
+    pa: "images/pa.jpeg",
+    gyuin: "images/gyuin.jpeg",
+    bubu: "images/bubu.jpeg"
+};
+
+const handLabel = {
+    gu: "グー",
+    choki: "チョキ",
+    pa: "パー",
+    gyuin: "ギュイーン",
+    bubu: "ブーブー"
+};
+
+const gyuinSound = new Audio("sounds/gyuin.mp3");
+const bubuSound = new Audio("sounds/nz.m4a");
+const winSound = new Audio("sounds/win.mp3");
+const loseSound = new Audio("sounds/lose.mp3");
+
+// モード管理: "cpu" | "online"
+let battleMode = "cpu";
+
+// CPU戦状態
 let myHP = 5;
 let enemyHP = 5;
-
 let gyuinUsed = false;
-
 let bubuDraws = 0;
 let enemyBubuDraws = 0;
-
 let streak = 0;
-
 let lastPlayerHand = null;
 let enemyGyuinUsed = false;
-
 let bestStreak = Number(localStorage.getItem("bestStreak") || 0);
-document.getElementById("bestStreak").textContent = bestStreak;
-
 let hardcoreMode = false;
 let hardcoreStreak = 0;
 let hardcoreBest = Number(localStorage.getItem("hardcoreBest") || 0);
-document.getElementById("hardcoreBest").textContent = hardcoreBest;
 
+// 対人戦状態
+let myPlayerId = sessionStorage.getItem("janken_uid");
+if (!myPlayerId) {
+    myPlayerId = "p_" + Math.random().toString(36).slice(2, 10);
+    sessionStorage.setItem("janken_uid", myPlayerId);
+}
+let currentRoomCode = null;
+let roomRef = null;
+let latestRoomData = null;
+let lastResolvedRound = 0;
+
+document.getElementById("bestStreak").textContent = bestStreak;
+document.getElementById("hardcoreBest").textContent = hardcoreBest;
 if (localStorage.getItem("hardcoreUnlocked") === "true") {
     document.getElementById("hardcoreArea").style.display = "block";
 }
@@ -284,18 +344,13 @@ async function saveJankenScoresToFirebase() {
 
 loadJankenScoresFromFirebase();
 
-const handImage = {
-    gu: "images/gu.jpeg",
-    choki: "images/choki.jpeg",
-    pa: "images/pa.jpeg",
-    gyuin: "images/gyuin.jpeg",
-    bubu: "images/bubu.jpeg"
-};
-
-const gyuinSound = new Audio("sounds/gyuin.mp3");
-const bubuSound = new Audio("music/bgm1.mp3");
-const winSound = new Audio("sounds/win.mp3");
-const loseSound = new Audio("sounds/lose.mp3");
+function setHandButtonsDisabled(disabled, gyuinAlreadyUsed) {
+    document.getElementById("btnGu").disabled = disabled;
+    document.getElementById("btnChoki").disabled = disabled;
+    document.getElementById("btnPa").disabled = disabled;
+    document.getElementById("btnBubu").disabled = disabled;
+    document.getElementById("btnGyuin").disabled = disabled || Boolean(gyuinAlreadyUsed);
+}
 
 function updateEnemyHPDisplay() {
     document.getElementById("enemyHP").textContent = hardcoreMode ? "∞" : enemyHP;
@@ -311,6 +366,62 @@ function updateHardcoreStreakDisplay() {
     }
 }
 
+function switchMode(mode) {
+    battleMode = mode;
+    const isOnline = mode === "online";
+
+    document.getElementById("modeCpuBtn").classList.toggle("active", !isOnline);
+    document.getElementById("modeOnlineBtn").classList.toggle("active", isOnline);
+
+    document.getElementById("cpuSettingsCard").style.display = isOnline ? "none" : "block";
+    document.getElementById("onlineLobbyCard").style.display = isOnline ? "block" : "none";
+    document.getElementById("cpuStatsArea").style.display = isOnline ? "none" : "block";
+
+    document.getElementById("enemyTitle").textContent = isOnline ? "対戦相手" : "南山柊";
+    document.getElementById("myTitle").textContent = isOnline ? "あなた（プレイヤー）" : "あなた";
+    document.getElementById("enemyChoiceState").style.display = isOnline ? "block" : "none";
+    document.getElementById("myChoiceState").style.display = isOnline ? "block" : "none";
+    document.getElementById("enemyBubuRow").innerHTML = isOnline
+        ? '相手のブーブー：<span id="enemyBubuCount">0</span>/3'
+        : '南山のブーブー：<span id="enemyBubuCount">0</span>/3';
+
+    document.getElementById("roundOutcomeBox").style.display = "none";
+
+    if (!isOnline) {
+        detachOnlineRoom();
+        resetCpuMatch();
+        document.getElementById("subtitleText").textContent = "先に相手HPを0にしよう！";
+        document.getElementById("message").textContent = "勝負開始！";
+    } else {
+        document.getElementById("subtitleText").textContent = "部屋を作って友達と1対1のじゃんけん勝負！";
+        setHandButtonsDisabled(true, false);
+        document.getElementById("message").textContent = "ルームを作成または参加してください";
+    }
+}
+
+function resetCpuMatch() {
+    myHP = 5;
+    enemyHP = 5;
+    gyuinUsed = false;
+    bubuDraws = 0;
+    enemyBubuDraws = 0;
+    streak = 0;
+    lastPlayerHand = null;
+    enemyGyuinUsed = false;
+    hardcoreMode = false;
+    hardcoreStreak = 0;
+
+    document.getElementById("difficulty").disabled = false;
+    document.getElementById("myHP").textContent = myHP;
+    updateEnemyHPDisplay();
+    document.getElementById("bubuCount").textContent = 0;
+    document.getElementById("enemyBubuCount").textContent = 0;
+    document.getElementById("playerHand").src = handImage.gu;
+    document.getElementById("enemyHand").src = handImage.gu;
+    setHandButtonsDisabled(false, false);
+}
+
+// --- CPU戦ロジック ---
 function getEnemyHand() {
     const level = document.getElementById("difficulty").value;
     const hands = ["gu", "choki", "pa", "bubu"];
@@ -354,21 +465,66 @@ function getEnemyHand() {
     return "gu";
 }
 
-function play(player) {
+function judge(me, ai) {
+    if (me === "bubu") {
+        if (ai === "pa") {
+            return "lose";
+        }
+
+        bubuDraws++;
+        document.getElementById("bubuCount").textContent = bubuDraws;
+
+        if (bubuDraws >= 3) {
+            if (!hardcoreMode) {
+                enemyHP = 0;
+            } else {
+                hardcoreStreak++;
+                updateHardcoreStreakDisplay();
+                bubuDraws = 0;
+                document.getElementById("bubuCount").textContent = 0;
+            }
+        }
+
+        return "draw";
+    }
+
+    if (me === "gyuin") {
+        if (ai === "bubu" || ai === "gyuin") {
+            return "draw";
+        }
+        return "win";
+    }
+
+    if (me === ai) {
+        return "draw";
+    }
+
+    if (
+        (me === "gu" && ai === "choki") ||
+        (me === "choki" && ai === "pa") ||
+        (me === "pa" && ai === "gu")
+    ) {
+        return "win";
+    }
+
+    return "lose";
+}
+
+function playCpu(player) {
     if (player === "gyuin") {
         if (gyuinUsed) {
             alert("ギュイーンは1回だけ！");
             return;
         }
         gyuinUsed = true;
-        document.getElementById("gyuinBtn").disabled = true;
+        document.getElementById("btnGyuin").disabled = true;
         gyuinSound.currentTime = 0;
-        gyuinSound.play();
+        gyuinSound.play().catch(() => {});
     }
 
     if (player === "bubu") {
         bubuSound.currentTime = 0;
-        bubuSound.play();
+        bubuSound.play().catch(() => {});
     }
 
     const enemy = getEnemyHand();
@@ -425,7 +581,7 @@ function play(player) {
             alert("ハードコアモード解放！");
         }
 
-        winSound.play();
+        winSound.play().catch(() => {});
         streak++;
 
         if (streak > bestStreak) {
@@ -443,7 +599,7 @@ function play(player) {
     }
 
     if (myHP <= 0) {
-        loseSound.play();
+        loseSound.play().catch(() => {});
         streak = 0;
 
         const msg = hardcoreMode
@@ -455,51 +611,6 @@ function play(player) {
             location.reload();
         }, 300);
     }
-}
-
-function judge(me, ai) {
-    if (me === "bubu") {
-        if (ai === "pa") {
-            return "lose";
-        }
-
-        bubuDraws++;
-        document.getElementById("bubuCount").textContent = bubuDraws;
-
-        if (bubuDraws >= 3) {
-            if (!hardcoreMode) {
-                enemyHP = 0;
-            } else {
-                hardcoreStreak++;
-                updateHardcoreStreakDisplay();
-                bubuDraws = 0;
-                document.getElementById("bubuCount").textContent = 0;
-            }
-        }
-
-        return "draw";
-    }
-
-    if (me === "gyuin") {
-        if (ai === "bubu" || ai === "gyuin") {
-            return "draw";
-        }
-        return "win";
-    }
-
-    if (me === ai) {
-        return "draw";
-    }
-
-    if (
-        (me === "gu" && ai === "choki") ||
-        (me === "choki" && ai === "pa") ||
-        (me === "pa" && ai === "gu")
-    ) {
-        return "win";
-    }
-
-    return "lose";
 }
 
 function startHardcore() {
@@ -514,7 +625,7 @@ function startHardcore() {
     lastPlayerHand = null;
     enemyGyuinUsed = false;
 
-    document.getElementById("gyuinBtn").disabled = false;
+    document.getElementById("btnGyuin").disabled = false;
     document.getElementById("bubuCount").textContent = 0;
     document.getElementById("enemyBubuCount").textContent = 0;
     document.getElementById("myHP").textContent = myHP;
@@ -526,8 +637,426 @@ function startHardcore() {
     document.getElementById("message").textContent = "ハードコアモード開始！";
 }
 
-window.play = play;
-window.startHardcore = startHardcore;
+// --- オンライン対人戦ロジック ---
+function generateRoomCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i = 0; i < 5; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return code;
+}
+
+function detachOnlineRoom() {
+    if (roomRef) {
+        off(roomRef);
+        roomRef = null;
+    }
+    currentRoomCode = null;
+    latestRoomData = null;
+    lastResolvedRound = 0;
+    document.getElementById("leaveRoomBtn").style.display = "none";
+    document.getElementById("roomStatusText").textContent = "未入室";
+}
+
+async function createRoom() {
+    detachOnlineRoom();
+    const code = generateRoomCode();
+    const newRoomRef = ref(db, `jankenRooms/${code}`);
+    const initialState = {
+        code: code,
+        hostId: myPlayerId,
+        guestId: null,
+        round: 1,
+        status: "waiting",
+        winnerId: null,
+        players: {
+            [myPlayerId]: {
+                hp: 5,
+                gyuinUsed: false,
+                bubuCombo: 0,
+                choice: null
+            }
+        },
+        lastResult: null,
+        updatedAt: Date.now()
+    };
+
+    await set(newRoomRef, initialState);
+    document.getElementById("roomCodeInput").value = code;
+    attachOnlineRoom(code);
+}
+
+async function joinRoom() {
+    const inputEl = document.getElementById("roomCodeInput");
+    const code = (inputEl.value || "").trim().toUpperCase();
+    if (!code) {
+        alert("ルームコードを入力してください");
+        return;
+    }
+
+    const targetRef = ref(db, `jankenRooms/${code}`);
+    const snap = await get(targetRef);
+    if (!snap.exists()) {
+        alert("そのルームは見つかりません");
+        return;
+    }
+
+    const data = snap.val();
+    const players = data.players || {};
+    const playerIds = Object.keys(players);
+
+    if (!players[myPlayerId]) {
+        if (playerIds.length >= 2) {
+            alert("この部屋は満員です");
+            return;
+        }
+        await update(ref(db, `jankenRooms/${code}/players/${myPlayerId}`), {
+            hp: 5,
+            gyuinUsed: false,
+            bubuCombo: 0,
+            choice: null
+        });
+        await update(targetRef, {
+            guestId: myPlayerId,
+            status: "playing",
+            updatedAt: Date.now()
+        });
+    }
+
+    detachOnlineRoom();
+    attachOnlineRoom(code);
+}
+
+function attachOnlineRoom(code) {
+    currentRoomCode = code;
+    roomRef = ref(db, `jankenRooms/${code}`);
+    document.getElementById("leaveRoomBtn").style.display = "inline-block";
+
+    onValue(roomRef, (snap) => {
+        if (!snap.exists()) {
+            document.getElementById("onlinePhaseBanner").textContent = "部屋が終了しました";
+            setHandButtonsDisabled(true, false);
+            return;
+        }
+        latestRoomData = snap.val();
+        renderOnlineRoom(latestRoomData);
+    });
+}
+
+async function leaveRoom() {
+    if (!currentRoomCode) return;
+    const codeToLeave = currentRoomCode;
+    detachOnlineRoom();
+    try {
+        await remove(ref(db, `jankenRooms/${codeToLeave}/players/${myPlayerId}`));
+    } catch (e) {
+        console.warn("退出処理エラー:", e);
+    }
+    document.getElementById("onlinePhaseBanner").textContent = "1. 部屋を作成するか、ルームコードを入力して参加してください";
+    document.getElementById("message").textContent = "ルームから退出しました";
+    setHandButtonsDisabled(true, false);
+}
+
+function evaluatePairTurn(p1, p2) {
+    // 戻り値: p1へのダメージ, p2へのダメージ, 勝敗ラベル, 解説文
+    let p1Dmg = 0;
+    let p2Dmg = 0;
+    let p1Bubu = p1.bubuCombo || 0;
+    let p2Bubu = p2.bubuCombo || 0;
+    let summary = "";
+
+    const h1 = p1.choice;
+    const h2 = p2.choice;
+
+    // ブーブー連続カウント処理
+    if (h1 === "bubu") {
+        if (h2 === "pa") {
+            p1Dmg += 1;
+            p1Bubu = 0;
+            p2Bubu = 0;
+            summary = "あなたのブーブーを相手のパーが打ち破った（あなたに1ダメージ）";
+        } else {
+            p1Bubu += 1;
+            if (h2 !== "bubu") p2Bubu = 0;
+            if (p1Bubu >= 3) {
+                p2Dmg = p2.hp;
+                p1Bubu = 0;
+                summary = "あなたのブーブーが3回連続達成！相手に大ダメージ！";
+            } else {
+                summary = `あなたのブーブーあいこ（${p1Bubu}/3）`;
+            }
+        }
+    } else {
+        p1Bubu = 0;
+    }
+
+    if (h2 === "bubu") {
+        if (h1 === "pa") {
+            p2Dmg += 1;
+            p2Bubu = 0;
+            p1Bubu = 0;
+            summary = "相手のブーブーをあなたのパーが打ち破った（相手に1ダメージ）";
+        } else {
+            p2Bubu += 1;
+            if (h1 !== "bubu") p1Bubu = 0;
+            if (p2Bubu >= 3) {
+                p1Dmg = p1.hp;
+                p2Bubu = 0;
+                summary = "相手のブーブーが3回連続達成！あなたが致命傷！";
+            } else if (!summary) {
+                summary = `相手のブーブーあいこ（${p2Bubu}/3）`;
+            }
+        }
+    } else if (h1 !== "bubu") {
+        p2Bubu = 0;
+    }
+
+    // 通常・ギュイーン勝敗判定（ブーブーが絡まない、またはギュイーン判定）
+    if (h1 !== "bubu" && h2 !== "bubu") {
+        if (h1 === "gyuin" && h2 === "gyuin") {
+            summary = "お互いギュイーンでぶつかりあい！あいこ";
+        } else if (h1 === "gyuin") {
+            p2Dmg += 1;
+            summary = "あなたのギュイーン炸裂！相手に1ダメージ";
+        } else if (h2 === "gyuin") {
+            p1Dmg += 1;
+            summary = "相手のギュイーン炸裂！あなたに1ダメージ";
+        } else if (h1 === h2) {
+            summary = `お互い${handLabel[h1]}であいこ`;
+        } else if (
+            (h1 === "gu" && h2 === "choki") ||
+            (h1 === "choki" && h2 === "pa") ||
+            (h1 === "pa" && h2 === "gu")
+        ) {
+            p2Dmg += 1;
+            summary = `${handLabel[h1]}が${handLabel[h2]}に勝利！相手に1ダメージ`;
+        } else {
+            p1Dmg += 1;
+            summary = `${handLabel[h2]}が${handLabel[h1]}に勝利！あなたに1ダメージ`;
+        }
+    }
+
+    return { p1Dmg, p2Dmg, p1Bubu, p2Bubu, summary };
+}
+
+async function resolveRoundIfReady(room) {
+    const players = room.players || {};
+    const ids = Object.keys(players);
+    if (ids.length < 2) return;
+
+    const idA = room.hostId && players[room.hostId] ? room.hostId : ids[0];
+    const idB = ids.find((id) => id !== idA);
+    if (!idA || !idB) return;
+
+    const pA = players[idA];
+    const pB = players[idB];
+    if (!pA.choice || !pB.choice) return;
+
+    // 決着はホスト側が確定してDBへ書き込む
+    if (myPlayerId !== idA) return;
+
+    const roundNum = room.round || 1;
+    if (lastResolvedRound === roundNum) return;
+    lastResolvedRound = roundNum;
+
+    const res = evaluatePairTurn(pA, pB);
+    const nextHpA = Math.max(0, Number(pA.hp ?? 5) - res.p1Dmg);
+    const nextHpB = Math.max(0, Number(pB.hp ?? 5) - res.p2Dmg);
+
+    let winnerId = null;
+    let nextStatus = "playing";
+    if (nextHpA <= 0 && nextHpB <= 0) {
+        winnerId = "draw";
+        nextStatus = "finished";
+    } else if (nextHpB <= 0) {
+        winnerId = idA;
+        nextStatus = "finished";
+    } else if (nextHpA <= 0) {
+        winnerId = idB;
+        nextStatus = "finished";
+    }
+
+    await update(ref(db, `jankenRooms/${currentRoomCode}`), {
+        status: nextStatus,
+        winnerId: winnerId,
+        lastResult: {
+            round: roundNum,
+            choices: {
+                [idA]: pA.choice,
+                [idB]: pB.choice
+            },
+            summaryForA: res.summary,
+            summaryForB: res.summary
+                .replace(/あなた/g, "相手_TMP")
+                .replace(/相手/g, "あなた")
+                .replace(/相手_TMP/g, "相手"),
+            updatedAt: Date.now()
+        },
+        [`players/${idA}/hp`]: nextHpA,
+        [`players/${idA}/bubuCombo`]: res.p1Bubu,
+        [`players/${idB}/hp`]: nextHpB,
+        [`players/${idB}/bubuCombo`]: res.p2Bubu,
+        updatedAt: Date.now()
+    });
+
+    // 決着がついていなければ次のラウンドへ手だけリセット
+    if (nextStatus === "playing") {
+        setTimeout(async () => {
+            if (!currentRoomCode) return;
+            await update(ref(db, `jankenRooms/${currentRoomCode}`), {
+                round: roundNum + 1,
+                [`players/${idA}/choice`]: null,
+                [`players/${idB}/choice`]: null,
+                updatedAt: Date.now()
+            });
+        }, 1800);
+    }
+}
+
+function renderOnlineRoom(room) {
+    const players = room.players || {};
+    const ids = Object.keys(players);
+    const me = players[myPlayerId] || { hp: 5, gyuinUsed: false, bubuCombo: 0, choice: null };
+    const oppId = ids.find((id) => id !== myPlayerId);
+    const opp = oppId ? players[oppId] : null;
+
+    document.getElementById("myHP").textContent = me.hp ?? 5;
+    document.getElementById("enemyHP").textContent = opp ? (opp.hp ?? 5) : 5;
+    document.getElementById("bubuCount").textContent = me.bubuCombo ?? 0;
+    document.getElementById("enemyBubuCount").textContent = opp ? (opp.bubuCombo ?? 0) : 0;
+
+    document.getElementById("roomStatusText").textContent =
+        `ルーム：${room.code}（参加者 ${ids.length}/2人・第${room.round || 1}ラウンド）`;
+
+    const banner = document.getElementById("onlinePhaseBanner");
+    const myStateEl = document.getElementById("myChoiceState");
+    const oppStateEl = document.getElementById("enemyChoiceState");
+    const outcomeBox = document.getElementById("roundOutcomeBox");
+
+    if (ids.length < 2) {
+        banner.textContent = "1. 対戦相手の参加待ちです（ルームコードを伝えてください）";
+        myStateEl.textContent = "あなたの状態：待機中";
+        oppStateEl.textContent = "相手の状態：未入室";
+        setHandButtonsDisabled(true, false);
+        return;
+    }
+
+    if (room.status === "finished") {
+        setHandButtonsDisabled(true, true);
+        outcomeBox.style.display = "block";
+        if (room.winnerId === myPlayerId) {
+            banner.textContent = "勝敗確定：あなたの勝利です！";
+            document.getElementById("message").textContent = "対人戦 勝利！";
+            outcomeBox.textContent = "相手のHPが0になりました。あなたの勝ちです。";
+        } else if (room.winnerId === "draw") {
+            banner.textContent = "勝敗確定：引き分けです";
+            document.getElementById("message").textContent = "同時KO・引き分け";
+            outcomeBox.textContent = "お互いのHPが同時に0になりました。";
+        } else {
+            banner.textContent = "勝敗確定：あなたの敗北です";
+            document.getElementById("message").textContent = "対人戦 敗北...";
+            outcomeBox.textContent = "あなたのHPが0になりました。相手の勝ちです。";
+        }
+        return;
+    }
+
+    // プレイ中の状態表示（人狼の議論・投票フェーズのようにわかりやすく）
+    const iChose = Boolean(me.choice);
+    const oppChose = Boolean(opp && opp.choice);
+
+    myStateEl.textContent = iChose ? "あなたの状態：選択済み（公開待ち）" : "あなたの状態：未選択";
+    oppStateEl.textContent = oppChose ? "相手の状態：選択済み！" : "相手の状態：選択中...";
+
+    if (!iChose && !oppChose) {
+        banner.textContent = `第${room.round || 1}ラウンド：手を選んでください`;
+        setHandButtonsDisabled(false, me.gyuinUsed);
+    } else if (iChose && !oppChose) {
+        banner.textContent = "あなたは選択完了。相手が選ぶのを待っています...";
+        setHandButtonsDisabled(true, me.gyuinUsed);
+    } else if (!iChose && oppChose) {
+        banner.textContent = "相手はすでに手を選びました！あなたの手を選んでください";
+        setHandButtonsDisabled(false, me.gyuinUsed);
+    }
+
+    if (room.lastResult && room.lastResult.choices) {
+        const myLast = room.lastResult.choices[myPlayerId];
+        const oppLast = oppId ? room.lastResult.choices[oppId] : null;
+        if (myLast && handImage[myLast]) {
+            document.getElementById("playerHand").src = handImage[myLast];
+        }
+        if (oppLast && handImage[oppLast]) {
+            document.getElementById("enemyHand").src = handImage[oppLast];
+        }
+
+        const isHost = myPlayerId === (room.hostId && players[room.hostId] ? room.hostId : ids[0]);
+        const detailText = isHost ? room.lastResult.summaryForA : room.lastResult.summaryForB;
+        outcomeBox.style.display = "block";
+        outcomeBox.textContent = `直前の結果（第${room.lastResult.round}R）：${detailText}`;
+        document.getElementById("message").textContent = detailText;
+    }
+
+    resolveRoundIfReady(room);
+}
+
+async function submitOnlineChoice(playerHand) {
+    if (!currentRoomCode || !latestRoomData) return;
+    const players = latestRoomData.players || {};
+    const me = players[myPlayerId];
+    if (!me || me.choice) return;
+
+    if (playerHand === "gyuin") {
+        if (me.gyuinUsed) {
+            alert("ギュイーンは1回だけ！");
+            return;
+        }
+        gyuinSound.currentTime = 0;
+        gyuinSound.play().catch(() => {});
+        await update(ref(db, `jankenRooms/${currentRoomCode}/players/${myPlayerId}`), {
+            choice: playerHand,
+            gyuinUsed: true
+        });
+    } else {
+        if (playerHand === "bubu") {
+            bubuSound.currentTime = 0;
+            bubuSound.play().catch(() => {});
+        }
+        await update(ref(db, `jankenRooms/${currentRoomCode}/players/${myPlayerId}`), {
+            choice: playerHand
+        });
+    }
+
+    await update(ref(db, `jankenRooms/${currentRoomCode}`), {
+        updatedAt: Date.now()
+    });
+}
+
+function handleHandClick(hand) {
+    if (battleMode === "online") {
+        submitOnlineChoice(hand);
+    } else {
+        playCpu(hand);
+    }
+}
+
+document.getElementById("modeCpuBtn").addEventListener("click", () => switchMode("cpu"));
+document.getElementById("modeOnlineBtn").addEventListener("click", () => switchMode("online"));
+document.getElementById("createRoomBtn").addEventListener("click", createRoom);
+document.getElementById("joinRoomBtn").addEventListener("click", joinRoom);
+document.getElementById("leaveRoomBtn").addEventListener("click", leaveRoom);
+
+document.getElementById("btnGu").addEventListener("click", () => handleHandClick("gu"));
+document.getElementById("btnChoki").addEventListener("click", () => handleHandClick("choki"));
+document.getElementById("btnPa").addEventListener("click", () => handleHandClick("pa"));
+document.getElementById("btnGyuin").addEventListener("click", () => handleHandClick("gyuin"));
+document.getElementById("btnBubu").addEventListener("click", () => handleHandClick("bubu"));
+document.getElementById("startHardcoreBtn").addEventListener("click", startHardcore);
+
+window.addEventListener("beforeunload", () => {
+    if (currentRoomCode) {
+        remove(ref(db, `jankenRooms/${currentRoomCode}/players/${myPlayerId}`)).catch(() => {});
+    }
+});
 </script>
 
 </body>
