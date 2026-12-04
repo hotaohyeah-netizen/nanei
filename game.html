@@ -179,7 +179,7 @@ HP：<span id="myHP">5</span>
 <button type="button" id="btnGu">グー</button>
 <button type="button" id="btnChoki">チョキ</button>
 <button type="button" id="btnPa">パー</button>
-<button type="button" id="btnGyuin" id="gyuinBtn">ギュイーン</button>
+<button type="button" id="btnGyuin">ギュイーン</button>
 <button type="button" id="btnBubu">ブーブー</button>
 </div>
 
@@ -227,12 +227,9 @@ HP：<span id="myHP">5</span>
 </a>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function() {
-    const SUPABASE_URL = "https://pdtbppfqxbnwryhoysuc.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_YprdZ9OvjKhoCevTU9xnUw_rLW61qmM";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const JANKEN_WORKER_URL = "https://misty-bread-4feb.hotaohyeah.workers.dev/api/janken";
 
     const handImage = {
         gu: "images/gu.jpeg",
@@ -281,8 +278,8 @@ HP：<span id="myHP">5</span>
     let currentRoomCode = null;
     let latestRoomRow = null;
     let pollTimer = null;
-    let realtimeChannel = null;
-    let lastResolvedRound = 0;
+    let lastShownRound = 0;
+    let lastSoundRound = 0;
 
     document.getElementById("bestStreak").textContent = bestStreak;
     document.getElementById("hardcoreBest").textContent = hardcoreBest;
@@ -291,6 +288,24 @@ HP：<span id="myHP">5</span>
 
     if (localStorage.getItem("hardcoreUnlocked") === "true") {
         document.getElementById("hardcoreArea").style.display = "block";
+    }
+
+    async function callJankenApi(payload) {
+        const res = await fetch(JANKEN_WORKER_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) {
+            const err = new Error(data.error || `HTTP_${res.status}`);
+            err.code = data.error || `HTTP_${res.status}`;
+            err.status = res.status;
+            throw err;
+        }
+        return data;
     }
 
     function syncBestDisplays() {
@@ -605,79 +620,53 @@ HP：<span id="myHP">5</span>
         document.getElementById("message").textContent = "ハードコアモード開始！";
     }
 
-    function generateRoomCode() {
-        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-        let code = "";
-        for (let i = 0; i < 5; i++) {
-            code += chars[Math.floor(Math.random() * chars.length)];
-        }
-        return code;
-    }
-
     function detachOnlineRoom() {
         if (pollTimer) {
             clearInterval(pollTimer);
             pollTimer = null;
         }
-        if (realtimeChannel) {
-            db.removeChannel(realtimeChannel);
-            realtimeChannel = null;
-        }
         currentRoomCode = null;
         latestRoomRow = null;
-        lastResolvedRound = 0;
+        lastShownRound = 0;
+        lastSoundRound = 0;
         document.getElementById("leaveRoomBtn").style.display = "none";
         document.getElementById("roomStatusText").textContent = "未入室";
     }
 
     async function fetchRoomOnce(code) {
-        const { data, error } = await db
-            .from("janken_rooms")
-            .select("*")
-            .eq("room_code", code)
-            .maybeSingle();
-
-        if (error || !data) return;
-        latestRoomRow = data;
-        renderOnlineRoom(data);
+        try {
+            const data = await callJankenApi({
+                action: "state",
+                roomCode: code,
+                playerId: myPlayerId
+            });
+            if (!data.room) return;
+            latestRoomRow = data.room;
+            renderOnlineRoom(data.room);
+        } catch (err) {
+            if (err.code === "ROOM_NOT_FOUND") {
+                detachOnlineRoom();
+                setRematchVisible(false);
+                setHandButtonsDisabled(true, false);
+                document.getElementById("onlinePhaseBanner").textContent = "1. 部屋を作成するか、ルームコードを入力して参加してください";
+                document.getElementById("message").textContent = "ルームが終了しました";
+            }
+        }
     }
 
     async function createRoom() {
         detachOnlineRoom();
-        const code = generateRoomCode();
-        const row = {
-            room_code: code,
-            host_id: myPlayerId,
-            guest_id: null,
-            round: 1,
-            status: "waiting",
-            winner_id: null,
-            p1_id: myPlayerId,
-            p1_hp: 5,
-            p1_gyuin: false,
-            p1_bubu: 0,
-            p1_choice: null,
-            p2_id: null,
-            p2_hp: 5,
-            p2_gyuin: false,
-            p2_bubu: 0,
-            p2_choice: null,
-            last_summary_p1: null,
-            last_summary_p2: null,
-            last_p1_choice: null,
-            last_p2_choice: null,
-            last_round: 0,
-            updated_at: Date.now()
-        };
-
-        const { error } = await db.from("janken_rooms").insert([row]);
-        if (error) {
+        try {
+            const data = await callJankenApi({
+                action: "create",
+                playerId: myPlayerId
+            });
+            const code = data.room.room_code;
+            document.getElementById("roomCodeInput").value = code;
+            attachOnlineRoom(code);
+        } catch {
             alert("部屋の作成に失敗しました");
-            return;
         }
-
-        document.getElementById("roomCodeInput").value = code;
-        attachOnlineRoom(code);
     }
 
     async function joinRoom() {
@@ -687,45 +676,23 @@ HP：<span id="myHP">5</span>
             return;
         }
 
-        const { data, error } = await db
-            .from("janken_rooms")
-            .select("*")
-            .eq("room_code", code)
-            .maybeSingle();
-
-        if (error || !data) {
-            alert("そのルームは見つかりません");
-            return;
-        }
-
-        if (data.p1_id !== myPlayerId && data.p2_id && data.p2_id !== myPlayerId) {
-            alert("この部屋は満員です");
-            return;
-        }
-
-        if (data.p1_id !== myPlayerId && !data.p2_id) {
-            const { error: updErr } = await db
-                .from("janken_rooms")
-                .update({
-                    guest_id: myPlayerId,
-                    p2_id: myPlayerId,
-                    p2_hp: 5,
-                    p2_gyuin: false,
-                    p2_bubu: 0,
-                    p2_choice: null,
-                    status: "playing",
-                    updated_at: Date.now()
-                })
-                .eq("room_code", code);
-
-            if (updErr) {
+        try {
+            await callJankenApi({
+                action: "join",
+                roomCode: code,
+                playerId: myPlayerId
+            });
+            detachOnlineRoom();
+            attachOnlineRoom(code);
+        } catch (err) {
+            if (err.code === "ROOM_NOT_FOUND") {
+                alert("そのルームは見つかりません");
+            } else if (err.code === "ROOM_FULL") {
+                alert("この部屋は満員です");
+            } else {
                 alert("参加処理に失敗しました");
-                return;
             }
         }
-
-        detachOnlineRoom();
-        attachOnlineRoom(code);
     }
 
     function attachOnlineRoom(code) {
@@ -733,26 +700,11 @@ HP：<span id="myHP">5</span>
         document.getElementById("leaveRoomBtn").style.display = "inline-block";
         fetchRoomOnce(code);
 
-        realtimeChannel = db
-            .channel("room-" + code)
-            .on("postgres_changes", {
-                event: "*",
-                schema: "public",
-                table: "janken_rooms",
-                filter: "room_code=eq." + code
-            }, (payload) => {
-                if (payload.new) {
-                    latestRoomRow = payload.new;
-                    renderOnlineRoom(payload.new);
-                }
-            })
-            .subscribe();
-
         pollTimer = setInterval(() => {
-            if (currentRoomCode) {
+            if (currentRoomCode && battleMode === "online") {
                 fetchRoomOnce(currentRoomCode);
             }
-        }, 1200);
+        }, 1000);
     }
 
     async function leaveRoom() {
@@ -760,201 +712,72 @@ HP：<span id="myHP">5</span>
         const code = currentRoomCode;
         detachOnlineRoom();
         setRematchVisible(false);
-        await db.from("janken_rooms").delete().eq("room_code", code);
+        setHandButtonsDisabled(true, false);
+        document.getElementById("roundOutcomeBox").style.display = "none";
         document.getElementById("onlinePhaseBanner").textContent = "1. 部屋を作成するか、ルームコードを入力して参加してください";
         document.getElementById("message").textContent = "ルームを終了しました";
-        setHandButtonsDisabled(true, false);
+        await callJankenApi({
+            action: "leave",
+            roomCode: code,
+            playerId: myPlayerId
+        }).catch(() => {});
     }
 
     async function rematchOnline() {
-        if (!currentRoomCode || !latestRoomRow) return;
-        lastResolvedRound = 0;
-        const { error } = await db
-            .from("janken_rooms")
-            .update({
-                round: 1,
-                status: "playing",
-                winner_id: null,
-                p1_hp: 5,
-                p1_gyuin: false,
-                p1_bubu: 0,
-                p1_choice: null,
-                p2_hp: 5,
-                p2_gyuin: false,
-                p2_bubu: 0,
-                p2_choice: null,
-                last_summary_p1: null,
-                last_summary_p2: null,
-                last_p1_choice: null,
-                last_p2_choice: null,
-                last_round: 0,
-                updated_at: Date.now()
-            })
-            .eq("room_code", currentRoomCode);
-
-        if (error) {
+        if (!currentRoomCode) return;
+        try {
+            const data = await callJankenApi({
+                action: "rematch",
+                roomCode: currentRoomCode,
+                playerId: myPlayerId
+            });
+            lastShownRound = 0;
+            lastSoundRound = 0;
+            document.getElementById("roundOutcomeBox").style.display = "none";
+            setRematchVisible(false);
+            if (data.room) {
+                latestRoomRow = data.room;
+                renderOnlineRoom(data.room);
+            }
+        } catch {
             alert("再戦の開始に失敗しました");
+        }
+    }
+
+    async function playOnline(hand) {
+        if (!currentRoomCode || !latestRoomRow) return;
+        const amIPlayer1 = myPlayerId === latestRoomRow.p1_id;
+        const myGyuin = amIPlayer1 ? Boolean(latestRoomRow.p1_gyuin) : Boolean(latestRoomRow.p2_gyuin);
+
+        if (hand === "gyuin" && myGyuin) {
+            alert("ギュイーンは1回だけ！");
             return;
         }
 
-        document.getElementById("roundOutcomeBox").style.display = "none";
-        setRematchVisible(false);
-        await fetchRoomOnce(currentRoomCode);
-    }
+        if (hand === "gyuin") {
+            gyuinSound.currentTime = 0;
+            gyuinSound.play().catch(() => {});
+        } else if (hand === "bubu") {
+            bubuSound.currentTime = 0;
+            bubuSound.play().catch(() => {});
+        }
 
-    function evaluatePairTurn(h1, h2, hp1, hp2, bubu1, bubu2) {
-        let dmg1 = 0;
-        let dmg2 = 0;
-        let nextBubu1 = bubu1 || 0;
-        let nextBubu2 = bubu2 || 0;
-        let summaryForP1 = "";
+        setHandButtonsDisabled(true, myGyuin || hand === "gyuin");
 
-        if (h1 === "bubu") {
-            if (h2 === "pa") {
-                dmg1 += 1;
-                nextBubu1 = 0;
-                nextBubu2 = 0;
-                summaryForP1 = "あなたのブーブーを相手のパーが打ち破った（あなたに1ダメージ）";
-            } else {
-                nextBubu1 += 1;
-                if (h2 !== "bubu") nextBubu2 = 0;
-                if (nextBubu1 >= 3) {
-                    dmg2 = hp2;
-                    nextBubu1 = 0;
-                    summaryForP1 = "あなたのブーブーが3回連続達成！相手に大ダメージ！";
-                } else {
-                    summaryForP1 = `あなたのブーブーあいこ（${nextBubu1}/3）`;
-                }
+        try {
+            const data = await callJankenApi({
+                action: "choose",
+                roomCode: currentRoomCode,
+                playerId: myPlayerId,
+                hand
+            });
+            if (data.room) {
+                latestRoomRow = data.room;
+                renderOnlineRoom(data.room);
             }
-        } else {
-            nextBubu1 = 0;
-        }
-
-        if (h2 === "bubu") {
-            if (h1 === "pa") {
-                dmg2 += 1;
-                nextBubu2 = 0;
-                nextBubu1 = 0;
-                summaryForP1 = "相手のブーブーをあなたのパーが打ち破った（相手に1ダメージ）";
-            } else {
-                nextBubu2 += 1;
-                if (h1 !== "bubu") nextBubu1 = 0;
-                if (nextBubu2 >= 3) {
-                    dmg1 = hp1;
-                    nextBubu2 = 0;
-                    summaryForP1 = "相手のブーブーが3回連続達成！あなたが致命傷！";
-                } else if (!summaryForP1) {
-                    summaryForP1 = `相手のブーブーあいこ（${nextBubu2}/3）`;
-                }
-            }
-        } else if (h1 !== "bubu") {
-            nextBubu2 = 0;
-        }
-
-        if (h1 !== "bubu" && h2 !== "bubu") {
-            if (h1 === "gyuin" && h2 === "gyuin") {
-                summaryForP1 = "お互いギュイーンでぶつかりあい！あいこ";
-            } else if (h1 === "gyuin") {
-                dmg2 += 1;
-                summaryForP1 = "あなたのギュイーン炸裂！相手に1ダメージ";
-            } else if (h2 === "gyuin") {
-                dmg1 += 1;
-                summaryForP1 = "相手のギュイーン炸裂！あなたに1ダメージ";
-            } else if (h1 === h2) {
-                summaryForP1 = `お互い${handLabel[h1]}であいこ`;
-            } else if (
-                (h1 === "gu" && h2 === "choki") ||
-                (h1 === "choki" && h2 === "pa") ||
-                (h1 === "pa" && h2 === "gu")
-            ) {
-                dmg2 += 1;
-                summaryForP1 = `${handLabel[h1]}が${handLabel[h2]}に勝利！相手に1ダメージ`;
-            } else {
-                dmg1 += 1;
-                summaryForP1 = `${handLabel[h2]}が${handLabel[h1]}に勝利！あなたに1ダメージ`;
-            }
-        }
-
-        const summaryForP2 = summaryForP1
-            .replace(/あなた/g, "相手_TMP")
-            .replace(/相手/g, "あなた")
-            .replace(/相手_TMP/g, "相手");
-
-        return {
-            dmg1,
-            dmg2,
-            nextBubu1,
-            nextBubu2,
-            summaryForP1,
-            summaryForP2
-        };
-    }
-
-    async function resolveRoomRoundIfReady(room) {
-        if (!room.p1_id || !room.p2_id) return;
-        if (!room.p1_choice || !room.p2_choice) return;
-        if (myPlayerId !== room.p1_id) return;
-
-        const roundNum = Number(room.round || 1);
-        if (lastResolvedRound === roundNum) return;
-        lastResolvedRound = roundNum;
-
-        const res = evaluatePairTurn(
-            room.p1_choice,
-            room.p2_choice,
-            Number(room.p1_hp ?? 5),
-            Number(room.p2_hp ?? 5),
-            Number(room.p1_bubu ?? 0),
-            Number(room.p2_bubu ?? 0)
-        );
-
-        const nextHp1 = Math.max(0, Number(room.p1_hp ?? 5) - res.dmg1);
-        const nextHp2 = Math.max(0, Number(room.p2_hp ?? 5) - res.dmg2);
-
-        let winnerId = null;
-        let nextStatus = "playing";
-        if (nextHp1 <= 0 && nextHp2 <= 0) {
-            winnerId = "draw";
-            nextStatus = "finished";
-        } else if (nextHp2 <= 0) {
-            winnerId = room.p1_id;
-            nextStatus = "finished";
-        } else if (nextHp1 <= 0) {
-            winnerId = room.p2_id;
-            nextStatus = "finished";
-        }
-
-        await db
-            .from("janken_rooms")
-            .update({
-                status: nextStatus,
-                winner_id: winnerId,
-                p1_hp: nextHp1,
-                p2_hp: nextHp2,
-                p1_bubu: res.nextBubu1,
-                p2_bubu: res.nextBubu2,
-                last_summary_p1: res.summaryForP1,
-                last_summary_p2: res.summaryForP2,
-                last_p1_choice: room.p1_choice,
-                last_p2_choice: room.p2_choice,
-                last_round: roundNum,
-                updated_at: Date.now()
-            })
-            .eq("room_code", room.room_code);
-
-        if (nextStatus === "playing") {
-            setTimeout(async () => {
-                if (!currentRoomCode) return;
-                await db
-                    .from("janken_rooms")
-                    .update({
-                        round: roundNum + 1,
-                        p1_choice: null,
-                        p2_choice: null,
-                        updated_at: Date.now()
-                    })
-                    .eq("room_code", room.room_code);
-            }, 1800);
+        } catch (err) {
+            alert("手出しの送信に失敗しました");
+            setHandButtonsDisabled(false, myGyuin);
         }
     }
 
@@ -982,6 +805,23 @@ HP：<span id="myHP">5</span>
         const oppStateEl = document.getElementById("enemyChoiceState");
         const outcomeBox = document.getElementById("roundOutcomeBox");
 
+        const lastRound = Number(room.last_round || 0);
+        if (lastRound > 0 && lastRound !== lastShownRound && room.last_p1_choice && room.last_p2_choice) {
+            lastShownRound = lastRound;
+            const myLastHand = amIPlayer1 ? room.last_p1_choice : room.last_p2_choice;
+            const oppLastHand = amIPlayer1 ? room.last_p2_choice : room.last_p1_choice;
+            const summary = amIPlayer1 ? room.last_summary_p1 : room.last_summary_p2;
+
+            document.getElementById("playerHand").src = handImage[myLastHand] || handImage.gu;
+            document.getElementById("enemyHand").src = handImage[oppLastHand] || handImage.gu;
+            outcomeBox.style.display = "block";
+            outcomeBox.textContent = `第${lastRound}R（${handLabel[myLastHand] || myLastHand} vs ${handLabel[oppLastHand] || oppLastHand}）：${summary || ""}`;
+        } else if (lastRound === 0) {
+            outcomeBox.style.display = "none";
+            document.getElementById("playerHand").src = handImage.gu;
+            document.getElementById("enemyHand").src = handImage.gu;
+        }
+
         if (playerCount < 2) {
             banner.textContent = "1. 対戦相手の参加待ちです（ルームコードを伝えてください）";
             myStateEl.textContent = "あなたの状態：待機中";
@@ -995,6 +835,16 @@ HP：<span id="myHP">5</span>
             setHandButtonsDisabled(true, true);
             setRematchVisible(true);
             outcomeBox.style.display = "block";
+
+            if (lastRound > 0 && lastRound !== lastSoundRound) {
+                lastSoundRound = lastRound;
+                if (room.winner_id === myPlayerId) {
+                    winSound.play().catch(() => {});
+                } else if (room.winner_id && room.winner_id !== "draw") {
+                    loseSound.play().catch(() => {});
+                }
+            }
+
             if (room.winner_id === myPlayerId) {
                 banner.textContent = "勝敗確定：あなたの勝利です！";
                 document.getElementById("message").textContent = "対人戦 勝利！";
@@ -1020,119 +870,64 @@ HP：<span id="myHP">5</span>
 
         if (!iChose && !oppChose) {
             banner.textContent = `第${room.round || 1}ラウンド：手を選んでください`;
+            document.getElementById("message").textContent = `第${room.round || 1}ラウンド勝負！`;
             setHandButtonsDisabled(false, myGyuin);
         } else if (iChose && !oppChose) {
             banner.textContent = "あなたは選択完了。相手が選ぶのを待っています...";
+            document.getElementById("message").textContent = "相手の選択待ち...";
             setHandButtonsDisabled(true, myGyuin);
         } else if (!iChose && oppChose) {
             banner.textContent = "相手はすでに手を選びました！あなたの手を選んでください";
+            document.getElementById("message").textContent = "相手は選択済み！手を選ぼう";
             setHandButtonsDisabled(false, myGyuin);
         }
-
-        if (room.last_round && room.last_round > 0) {
-            const myLast = amIPlayer1 ? room.last_p1_choice : room.last_p2_choice;
-            const oppLast = amIPlayer1 ? room.last_p2_choice : room.last_p1_choice;
-            if (myLast && handImage[myLast]) {
-                document.getElementById("playerHand").src = handImage[myLast];
-            }
-            if (oppLast && handImage[oppLast]) {
-                document.getElementById("enemyHand").src = handImage[oppLast];
-            }
-
-            const detailText = amIPlayer1 ? room.last_summary_p1 : room.last_summary_p2;
-            if (detailText) {
-                outcomeBox.style.display = "block";
-                outcomeBox.textContent = `直前の結果（第${room.last_round}R）：${detailText}`;
-                document.getElementById("message").textContent = detailText;
-            }
-        } else {
-            outcomeBox.style.display = "none";
-        }
-
-        resolveRoomRoundIfReady(room);
-    }
-
-    async function submitOnlineChoice(playerHand) {
-        if (!currentRoomCode || !latestRoomRow) return;
-        const amIPlayer1 = myPlayerId === latestRoomRow.p1_id;
-        const currentChoice = amIPlayer1 ? latestRoomRow.p1_choice : latestRoomRow.p2_choice;
-        const alreadyGyuin = amIPlayer1 ? Boolean(latestRoomRow.p1_gyuin) : Boolean(latestRoomRow.p2_gyuin);
-
-        if (currentChoice) return;
-
-        if (playerHand === "gyuin") {
-            if (alreadyGyuin) {
-                alert("ギュイーンは1回だけ！");
-                return;
-            }
-            gyuinSound.currentTime = 0;
-            gyuinSound.play().catch(() => {});
-        } else if (playerHand === "bubu") {
-            bubuSound.currentTime = 0;
-            bubuSound.play().catch(() => {});
-        }
-
-        const patch = amIPlayer1
-            ? {
-                p1_choice: playerHand,
-                p1_gyuin: playerHand === "gyuin" ? true : alreadyGyuin,
-                updated_at: Date.now()
-            }
-            : {
-                p2_choice: playerHand,
-                p2_gyuin: playerHand === "gyuin" ? true : alreadyGyuin,
-                updated_at: Date.now()
-            };
-
-        const { error } = await db
-            .from("janken_rooms")
-            .update(patch)
-            .eq("room_code", currentRoomCode);
-
-        if (error) {
-            alert("手の送信に失敗しました");
-            return;
-        }
-
-        await fetchRoomOnce(currentRoomCode);
     }
 
     function handleHandClick(hand) {
-        if (battleMode === "online") {
-            submitOnlineChoice(hand);
-        } else {
+        if (battleMode === "cpu") {
             playCpu(hand);
-        }
-    }
-
-    function handleRematchClick() {
-        if (battleMode === "online") {
-            rematchOnline();
         } else {
-            resetCpuMatch();
-            document.getElementById("message").textContent = "勝負開始！";
+            playOnline(hand);
         }
     }
 
     document.getElementById("modeCpuBtn").addEventListener("click", () => switchMode("cpu"));
     document.getElementById("modeOnlineBtn").addEventListener("click", () => switchMode("online"));
+
     document.getElementById("createRoomBtn").addEventListener("click", createRoom);
     document.getElementById("joinRoomBtn").addEventListener("click", joinRoom);
     document.getElementById("leaveRoomBtn").addEventListener("click", leaveRoom);
-    document.getElementById("rematchBtn").addEventListener("click", handleRematchClick);
+    document.getElementById("rematchBtn").addEventListener("click", rematchOnline);
 
     document.getElementById("btnGu").addEventListener("click", () => handleHandClick("gu"));
     document.getElementById("btnChoki").addEventListener("click", () => handleHandClick("choki"));
     document.getElementById("btnPa").addEventListener("click", () => handleHandClick("pa"));
     document.getElementById("btnGyuin").addEventListener("click", () => handleHandClick("gyuin"));
     document.getElementById("btnBubu").addEventListener("click", () => handleHandClick("bubu"));
+
+    document.getElementById("rematchBtn").addEventListener("click", () => {
+        if (battleMode === "cpu") {
+            resetCpuMatch();
+            document.getElementById("message").textContent = "勝負開始！";
+        }
+    });
+
     document.getElementById("startHardcoreBtn").addEventListener("click", startHardcore);
 
     window.addEventListener("beforeunload", () => {
-        if (currentRoomCode) {
-            db.from("janken_rooms").delete().eq("room_code", currentRoomCode);
+        if (battleMode === "online" && currentRoomCode) {
+            navigator.sendBeacon(
+                JANKEN_WORKER_URL,
+                JSON.stringify({
+                    action: "leave",
+                    roomCode: currentRoomCode,
+                    playerId: myPlayerId
+                })
+            );
         }
     });
+
+    resetCpuMatch();
 })();
 </script>
 
