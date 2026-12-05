@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ナンザン人狼（完全版）</title>
+<title>ナンザン人狼（完全版・全役職＆説明書収録）</title>
 <style>
   * {
     box-sizing: border-box;
@@ -192,7 +192,7 @@
 
   .role-counts-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
     gap: 7px;
     align-items: center;
     margin-bottom: 8px;
@@ -441,13 +441,13 @@
   .modal-backdrop.hidden { display: none; }
 
   .modal-box {
-    width: min(880px, 100%);
-    max-height: 86vh;
+    width: min(920px, 100%);
+    max-height: 88vh;
     overflow-y: auto;
     background: #121a2b;
     border: 2px solid #fbbf24;
     border-radius: 14px;
-    padding: 18px 20px;
+    padding: 18px 22px;
     box-shadow: 0 0 32px rgba(251, 191, 36, 0.25);
   }
 
@@ -461,10 +461,10 @@
   }
 
   .modal-header h2 { margin: 0; font-size: 18px; color: #fbbf24; }
-  .manual-section { margin-bottom: 14px; font-size: 13px; line-height: 1.6; color: #e2e8f0; }
-  .manual-section h3 { margin: 0 0 6px; font-size: 14.5px; color: #7dd3fc; }
+  .manual-section { margin-bottom: 16px; font-size: 13px; line-height: 1.65; color: #e2e8f0; }
+  .manual-section h3 { margin: 0 0 6px; font-size: 15px; color: #7dd3fc; border-left: 4px solid #38bdf8; padding-left: 8px; }
   .manual-section ul { margin: 4px 0; padding-left: 20px; }
-  .manual-section li { margin-bottom: 4px; }
+  .manual-section li { margin-bottom: 5px; }
 </style>
 </head>
 <body>
@@ -472,10 +472,10 @@
 <div class="card">
   <div class="top-header">
     <div>
-      <h1>ナンザン人狼（完全版）</h1>
-      <div class="sub-caption">対抗CO・嘘CO調整／疑惑スコア投票／襲撃・護衛優先度／個人調査ノート＆チャットフィルタ／1日目夜スタート・天秤即投票</div>
+      <h1>ナンザン人狼（完全版・全役職＆説明書収録）</h1>
+      <div class="sub-caption">1日目夜スタート・天秤即投票・全22役職・AI最大5人・霊界ミニゲーム＆観戦・個人調査ノート</div>
     </div>
-    <button id="openManualBtn" type="button" class="manual-btn">説明書を開く</button>
+    <button id="openManualBtn" type="button" class="manual-btn">説明書を開く（全ルール・全役職）</button>
   </div>
   <div class="row">
     <input id="nameInput" class="name" type="text" maxlength="12" placeholder="プレイヤー名">
@@ -507,7 +507,7 @@
 
   <div id="gmBox" class="gm-box">
     <div id="gmHeaderBar" class="gm-header-bar">
-      <div class="gm-title" id="gmHeaderText">GM（ゲームマスター）役職人数・AI設定</div>
+      <div class="gm-title" id="gmHeaderText">GM（ゲームマスター）役職人数・AI設定（全22役職）</div>
       <button id="toggleGmBoxBtn" type="button" class="secondary gm-collapse-btn">折りたたむ</button>
     </div>
     <div id="gmBody" class="gm-body">
@@ -635,15 +635,68 @@
 <div id="manualModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
   <div class="modal-box">
     <div class="modal-header">
-      <h2 id="manualTitle">ナンザン人狼 完全ルール＆役職説明書</h2>
+      <h2 id="manualTitle">ナンザン人狼 完全ルール＆全22役職説明書</h2>
       <button id="closeManualBtn" type="button" class="secondary">閉じる</button>
     </div>
+
     <div class="manual-section">
-      <h3>1. 進行・特殊ルール</h3>
+      <h3>1. 基本進行と勝利条件</h3>
       <ul>
-        <li><strong>1日目「夜」からスタート：</strong>開始直後は1日目の夜です。1日目夜から占い師（直接占い）と使徒（変身）が行動できます。</li>
-        <li><strong>王都の天秤官（発動で即投票時間）：</strong>昼の議論時間中に生存者2人を選んで決定すると、即座に「投票時間」へ移行し、その2人の得票を比較します（同数なら両方処刑）。</li>
-        <li><strong>使徒（闇・光・狭間）：</strong>1日目夜から変身アクションを実行でき、それぞれの陣営プールからランダム役職へ変身します。</li>
+        <li><strong>1日目「夜」スタート：</strong>開始時は1日目の夜です。1日目夜から「フランス兵（占い）」の直接占いと、「使徒（闇・光・狭間）」の変身が可能です。</li>
+        <li><strong>昼 → 投票時間 → 夜：</strong>昼の議論時間終了後に投票時間へ移行します。投票で最も票を集めたプレイヤーが処刑され、その後、夜の行動時間へ進みます。</li>
+        <li><strong>王都の天秤官（即投票時間へ移行）：</strong>昼の議論時間中に王都の天秤官が生存者2人を選んで決定すると、即座に「投票時間」へ移行し、選ばれた2人の得票を比較します（同数なら両方処刑）。</li>
+        <li><strong>独裁者能力：</strong>昼に「独裁者CO発動」を押すと議論を打ち切り、独裁者による1票決定の強制投票へ移行します（1ゲーム1回）。</li>
+        <li><strong>CO（カミングアウト）回数制限：</strong>各プレイヤーのCO宣言は1ゲームにつき最大3回までです。</li>
+        <li><strong>陣営勝利条件：</strong>生存人狼陣営が0人になれば「村陣営の勝利」、生存人狼陣営が生存非人狼陣営以上になれば「人狼陣営の勝利」です。第三陣営は独自の勝利条件を満たすと単独勝利または追加勝利となります。</li>
+      </ul>
+    </div>
+
+    <div class="manual-section">
+      <h3>2. 人狼陣営（5役職）</h3>
+      <ul>
+        <li><strong>ナンザン：</strong>2日目以降の夜に1人を襲撃します。昼夜問わず人狼陣営同士で密談できます。</li>
+        <li><strong>狂人：</strong>ナンザンと昼夜問わず密談できます。占われても「ナンザンではない（白）」と判定されます。</li>
+        <li><strong>マダガスカル謀略官：</strong>1ゲーム1回、夜に1人の占い結果を次の夜まで「ナンザン（黒）」に偽装できます。</li>
+        <li><strong>王都の扇動スピーカー：</strong>1ゲーム1回、夜に1人と偽装役職を選び、翌朝にその人の名前で嘘COログを流せます。</li>
+        <li><strong>闇の使徒：</strong>1日目夜から変身可能。人狼陣営プール（ナンザン・狂人・謀略官・扇動スピーカー）からランダムで1つに変身します。</li>
+      </ul>
+    </div>
+
+    <div class="manual-section">
+      <h3>3. 村陣営（10役職）</h3>
+      <ul>
+        <li><strong>フランス兵（占い）：</strong>1日目夜から直接1人を占い、「ナンザンか」を知れます。</li>
+        <li><strong>フランス兵（騎士）：</strong>2日目以降の夜に1人をナンザンの襲撃から護衛できます。</li>
+        <li><strong>王宮の記録官：</strong>投票時間の処刑で吊られた人物が「ナンザンだったか」を翌朝に自動で知れます。</li>
+        <li><strong>王都の天秤官：</strong>昼に生存者2人を選んで決定すると、即座に「投票時間」へ移行します。</li>
+        <li><strong>総督府の二重スパイ：</strong>2日目以降の夜に1人を選び、「その夜に夜アクションを実行したか」を探れます。</li>
+        <li><strong>密約の使者：</strong>1ゲーム1回、夜に1人が「村陣営かどうか」を確認できます。</li>
+        <li><strong>独裁者：</strong>1ゲーム1回、昼に「独裁者CO発動」を押して強制投票へ移行できます。</li>
+        <li><strong>独立義勇軍の爆弾魔：</strong>処刑または夜の襲撃で殺されると、投票者または襲撃者から1人を道連れにします。</li>
+        <li><strong>光の使徒：</strong>1日目夜から変身可能。村陣営プールからランダムで1つに変身します。</li>
+        <li><strong>平民：</strong>特殊能力はありません。議論・推理・CO・投票で村を勝利へ導きます。</li>
+      </ul>
+    </div>
+
+    <div class="manual-section">
+      <h3>4. 第三陣営（7役職）</h3>
+      <ul>
+        <li><strong>ナンエイ：</strong>夜のナンザンの襲撃で殺された場合のみ即【ナンエイ単独勝利】。</li>
+        <li><strong>ハゲ：</strong>投票時間の処刑で吊られると即【ハゲ単独勝利】。</li>
+        <li><strong>ワオキツネザル：</strong>1日目:村陣営 → 2日目:人狼陣営 → 3日目:第三陣営 と毎日陣営が変化します。</li>
+        <li><strong>復讐の亡命貴族：</strong>指定した「宿敵」が死亡した状態で決着時まで生き残っていれば勝利。</li>
+        <li><strong>双子キツネザル：</strong>対象を選んで「秘密の相方」にすると、2人だけの秘密談話が可能になり運命を共有します。</li>
+        <li><strong>南映の闇ブローカー：</strong>夜に「最終勝利陣営」を1つ賭け、的中すると一緒に勝利。</li>
+        <li><strong>狭間の使徒：</strong>1日目夜から変身可能。第三陣営プールからランダムで1つに変身します。</li>
+      </ul>
+    </div>
+
+    <div class="manual-section">
+      <h3>5. 霊界観戦・霊界ミニゲーム・AIプレイヤー</h3>
+      <ul>
+        <li><strong>霊界観戦＆霊界チャット：</strong>死亡後は生存者の役職が公開され、死亡者同士の霊界チャットが使えます。</li>
+        <li><strong>霊界ミニゲーム：</strong>死亡中に「ジャンプ！」を7回達成すると、次の投票で使える投票権「+1票」を獲得できます。</li>
+        <li><strong>AIプレイヤー（最大5人）：</strong>GMはロビーでAIを最大5人まで追加でき、Cloudflare Worker経由で直近チャットや立場に応じた自由な発言を行います。</li>
       </ul>
     </div>
   </div>
