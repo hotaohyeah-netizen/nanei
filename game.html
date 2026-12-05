@@ -16,32 +16,36 @@ if (sessionStorage.getItem("nanei_login") !== "ok") {
 <style>
 .enemy-hand,
 .player-hand{
-    width:120px;
+    width:110px;
     max-width:90%;
 }
 
 .actor{
-    width:200px;
+    width:170px;
     border-radius:10px;
 }
 
 .hp{
-    font-size:24px;
+    font-size:22px;
     font-weight:bold;
 }
 
 .vs{
-    font-size:36px;
-    margin:20px 0;
+    font-size:28px;
+    margin:10px 0;
 }
 
-.buttons button{
-    margin:5px;
+.buttons{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:8px 0;
 }
 
 #message{
     font-size:20px;
-    margin-top:15px;
+    margin:10px 0;
     font-weight:bold;
 }
 
@@ -65,31 +69,31 @@ if (sessionStorage.getItem("nanei_login") !== "ok") {
 }
 
 .online-box{
-    margin-top:12px;
+    margin-top:10px;
     padding:12px;
     border:1px solid rgba(255,255,255,0.2);
     border-radius:8px;
 }
 
 .phase-banner{
-    font-size:18px;
+    font-size:16px;
     font-weight:bold;
     padding:8px 12px;
     border-radius:6px;
     background:rgba(250,204,21,0.15);
-    margin-bottom:10px;
+    margin-bottom:8px;
 }
 
 .outcome-box{
-    margin-top:12px;
-    padding:12px;
+    margin-top:10px;
+    padding:10px 12px;
     border-radius:8px;
     background:rgba(0,0,0,0.35);
     font-weight:bold;
 }
 
 .rematch-area{
-    margin-top:14px;
+    margin-top:12px;
 }
 
 .room-row{
@@ -107,6 +111,15 @@ if (sessionStorage.getItem("nanei_login") !== "ok") {
     width:160px;
     text-transform:uppercase;
 }
+
+.status-counters{
+    display:flex;
+    justify-content:center;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-top:8px;
+    font-size:14px;
+}
 </style>
 
 </head>
@@ -122,6 +135,62 @@ if (sessionStorage.getItem("nanei_login") !== "ok") {
 </div>
 </header>
 
+<!-- 上段：自分エリア -->
+<div class="card">
+<p id="myTitle"><strong>あなた</strong></p>
+<div class="hp">
+HP：<span id="myHP">5</span>
+</div>
+<br>
+<img src="images/gu.jpeg" id="playerHand" class="player-hand">
+<p id="myChoiceState" style="display:none;">あなたの状態：未選択</p>
+</div>
+
+<div class="vs">
+VS
+</div>
+
+<!-- 下段：相手エリア -->
+<div class="card">
+<h2 id="enemyTitle">南山柊</h2>
+<div class="hp">
+HP：<span id="enemyHP">5</span>
+</div>
+<br>
+<img src="images/actor.jpg" class="actor" id="enemyAvatar">
+<br><br>
+<img src="images/gu.jpeg" id="enemyHand" class="enemy-hand">
+<p id="enemyChoiceState" style="display:none;">相手の状態：選択中...</p>
+</div>
+
+<!-- 操作・勝敗エリア -->
+<div class="card">
+<h2>手を選ぶ</h2>
+<div class="buttons">
+<button type="button" id="btnGu">グー</button>
+<button type="button" id="btnChoki">チョキ</button>
+<button type="button" id="btnPa">パー</button>
+<button type="button" id="btnGyuin">ギュイーン</button>
+<button type="button" id="btnBubu">ブーブー</button>
+</div>
+
+<p id="message">
+勝負開始！
+</p>
+
+<div id="roundOutcomeBox" class="outcome-box" style="display:none;"></div>
+
+<div id="rematchArea" class="rematch-area" style="display:none;">
+<button type="button" id="rematchBtn">もう一回</button>
+</div>
+
+<div class="status-counters">
+<span>ブーブーあいこ：<strong id="bubuCount">0</strong>/3</span>
+<span id="enemyBubuRow">南山のブーブー：<strong id="enemyBubuCount">0</strong>/3</span>
+</div>
+</div>
+
+<!-- モード設定・記録・リンクを下部に整理 -->
 <div id="cpuSettingsCard" class="card">
 <h2>難易度</h2>
 <select id="difficulty">
@@ -147,61 +216,7 @@ if (sessionStorage.getItem("nanei_login") !== "ok") {
 </div>
 </div>
 
-<div class="card">
-<h2 id="enemyTitle">南山柊</h2>
-<div class="hp">
-HP：<span id="enemyHP">5</span>
-</div>
-<br>
-<img src="images/actor.jpg" class="actor" id="enemyAvatar">
-<br><br>
-<img src="images/gu.jpeg" id="enemyHand" class="enemy-hand">
-<p id="enemyChoiceState" style="display:none;">相手の状態：選択中...</p>
-</div>
-
-<div class="vs">
-VS
-</div>
-
-<div class="card">
-<img src="images/gu.jpeg" id="playerHand" class="player-hand">
-<br><br>
-<div class="hp">
-HP：<span id="myHP">5</span>
-</div>
-<p id="myTitle">あなた</p>
-<p id="myChoiceState" style="display:none;">あなたの状態：未選択</p>
-</div>
-
-<div class="card">
-<h2>手を選ぶ</h2>
-<div class="buttons">
-<button type="button" id="btnGu">グー</button>
-<button type="button" id="btnChoki">チョキ</button>
-<button type="button" id="btnPa">パー</button>
-<button type="button" id="btnGyuin">ギュイーン</button>
-<button type="button" id="btnBubu">ブーブー</button>
-</div>
-
-<p id="message">
-勝負開始！
-</p>
-
-<div id="roundOutcomeBox" class="outcome-box" style="display:none;"></div>
-
-<div id="rematchArea" class="rematch-area" style="display:none;">
-<button type="button" id="rematchBtn">もう一回</button>
-</div>
-
-<p>
-ブーブーあいこ：<span id="bubuCount">0</span>/3
-</p>
-
-<p id="enemyBubuRow">
-南山のブーブー：<span id="enemyBubuCount">0</span>/3
-</p>
-
-<div id="cpuStatsArea">
+<div class="card" id="cpuStatsArea">
 <p>
 最高連勝：<span id="bestStreak">0</span>
 </p>
@@ -219,7 +234,6 @@ HP：<span id="myHP">5</span>
 </p>
 </div>
 </div>
-</div>
 
 <div class="card">
 <a href="menu.html">
@@ -229,8 +243,8 @@ HP：<span id="myHP">5</span>
 
 <script>
 (function() {
-    const JANKEN_WORKER_URL = "https://misty-bread-4feb.hotaohyeah.workers.dev/api/janken";
-
+    const JANKEN_WORKER_URL = "https://wranglerjsonc.hotaohyeah.workers.dev/api/janken";
+    
     const handImage = {
         gu: "images/gu.jpeg",
         choki: "images/choki.jpeg",
@@ -352,12 +366,12 @@ HP：<span id="myHP">5</span>
         document.getElementById("cpuStatsArea").style.display = isOnline ? "none" : "block";
 
         document.getElementById("enemyTitle").textContent = isOnline ? "対戦相手" : "南山柊";
-        document.getElementById("myTitle").textContent = isOnline ? "あなた（プレイヤー）" : "あなた";
+        document.getElementById("myTitle").innerHTML = isOnline ? "<strong>あなた（プレイヤー）</strong>" : "<strong>あなた</strong>";
         document.getElementById("enemyChoiceState").style.display = isOnline ? "block" : "none";
         document.getElementById("myChoiceState").style.display = isOnline ? "block" : "none";
         document.getElementById("enemyBubuRow").innerHTML = isOnline
-            ? '相手のブーブー：<span id="enemyBubuCount">0</span>/3'
-            : '南山のブーブー：<span id="enemyBubuCount">0</span>/3';
+            ? '相手のブーブー：<strong id="enemyBubuCount">0</strong>/3'
+            : '南山のブーブー：<strong id="enemyBubuCount">0</strong>/3';
 
         document.getElementById("roundOutcomeBox").style.display = "none";
         setRematchVisible(false);
@@ -897,7 +911,15 @@ HP：<span id="myHP">5</span>
     document.getElementById("createRoomBtn").addEventListener("click", createRoom);
     document.getElementById("joinRoomBtn").addEventListener("click", joinRoom);
     document.getElementById("leaveRoomBtn").addEventListener("click", leaveRoom);
-    document.getElementById("rematchBtn").addEventListener("click", rematchOnline);
+
+    document.getElementById("rematchBtn").addEventListener("click", () => {
+        if (battleMode === "online") {
+            rematchOnline();
+        } else {
+            resetCpuMatch();
+            document.getElementById("message").textContent = "勝負開始！";
+        }
+    });
 
     document.getElementById("btnGu").addEventListener("click", () => handleHandClick("gu"));
     document.getElementById("btnChoki").addEventListener("click", () => handleHandClick("choki"));
@@ -905,25 +927,19 @@ HP：<span id="myHP">5</span>
     document.getElementById("btnGyuin").addEventListener("click", () => handleHandClick("gyuin"));
     document.getElementById("btnBubu").addEventListener("click", () => handleHandClick("bubu"));
 
-    document.getElementById("rematchBtn").addEventListener("click", () => {
-        if (battleMode === "cpu") {
-            resetCpuMatch();
-            document.getElementById("message").textContent = "勝負開始！";
-        }
-    });
-
     document.getElementById("startHardcoreBtn").addEventListener("click", startHardcore);
 
     window.addEventListener("beforeunload", () => {
         if (battleMode === "online" && currentRoomCode) {
-            navigator.sendBeacon(
-                JANKEN_WORKER_URL,
-                JSON.stringify({
+            const blob = new Blob(
+                [JSON.stringify({
                     action: "leave",
                     roomCode: currentRoomCode,
                     playerId: myPlayerId
-                })
+                })],
+                { type: "application/json" }
             );
+            navigator.sendBeacon(JANKEN_WORKER_URL, blob);
         }
     });
 
