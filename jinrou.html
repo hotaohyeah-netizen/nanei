@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ナンザン人狼（完全統合版）</title>
+<title>ナンザン人狼（天秤即投票・占い師直接占い・全機能復元版）</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; background: #090d16; color: #f8fafc; font-family: "Yu Gothic", sans-serif; display: flex; flex-direction: column; align-items: center; padding: 14px; gap: 12px; }
@@ -104,7 +104,7 @@
 
 <div class="card">
   <div class="top-header">
-    <h1>ナンザン人狼（マダガスカル王国 × 南映 完全統合版）</h1>
+    <h1>ナンザン人狼（天秤即投票・占い師直接占い・全機能復元版）</h1>
     <button id="openManualBtn" type="button" class="manual-btn">説明書を開く</button>
   </div>
   <div class="row">
@@ -123,7 +123,7 @@
   <div id="heroPhaseBanner" class="hero-phase-banner phase-lobby">
     <div class="hero-day-sub" id="dayText">0日目 / 準備中</div>
     <div class="hero-phase-title" id="phaseBadge">ロビー待機中</div>
-    <div class="hero-phase-guide" id="phaseGuideText">1日目は「夜」からスタート（初日占いはGM可否設定次第・使徒は1日目夜から変身可能・天秤は昼に発動）</div>
+    <div class="hero-phase-guide" id="phaseGuideText">1日目は「夜」からスタート（占い師・使徒は1日目夜から行動可能／天秤発動で即投票時間へ移行）</div>
     <div class="hero-controls-row">
       <span id="timerPill" class="timer-pill">残り --:--</span>
       <span id="coRemainPill" class="co-limit-pill">あなたのCO残り回数: 3 / 3 回</span>
@@ -137,7 +137,7 @@
 
   <div id="gmBox" class="gm-box">
     <div id="gmHeaderBar" class="gm-header-bar">
-      <div class="gm-title" id="gmHeaderText">GM（ゲームマスター）役職人数・初日占い設定・AI設定</div>
+      <div class="gm-title" id="gmHeaderText">GM（ゲームマスター）役職人数・AI設定</div>
       <button id="toggleGmBoxBtn" type="button" class="secondary gm-collapse-btn">折りたたむ</button>
     </div>
     <div id="gmBody" class="gm-body">
@@ -148,36 +148,21 @@
         <span id="aiStatusText" style="font-size:12px; color:#ddd6fe;">現在AI: 0人 / 上限: 5人</span>
         <label style="margin-left:8px; color:#fde047;"><input id="noDupRandomChk" type="checkbox" checked> 役職かぶり防止ランダム抽選</label>
       </div>
-
-      <div class="row" style="margin-bottom:8px; background:rgba(15,23,42,0.85); padding:8px 10px; border-radius:8px; border:1px solid #334155;">
-        <label style="color:#fde047; font-weight:bold;">
-          <input id="gmAllowFirstDaySeerChk" type="checkbox"> 1日目夜の初日占いを許可する（占い師が行動可能）
-        </label>
-        <select id="gmFirstSeerTargetSelect" disabled><option value="">GM指定対象（任意）</option></select>
-        <select id="gmFirstSeerResultSelect" disabled>
-          <option value="auto">判定：実際の役職通り</option>
-          <option value="wolf">判定：ナンザン（黒）</option>
-          <option value="white">判定：ナンザンではない（白）</option>
-        </select>
-        <button id="saveGmSeerRuleBtn" type="button" class="secondary mini-btn" disabled>初日占い設定を保存</button>
-        <span id="gmFirstSeerStatus" style="font-size:11.5px; color:#93c5fd;">現在：1日目占いは不許可</span>
-      </div>
-
       <div class="role-counts-grid">
         <label>ナンザン(狼) <input id="cnt_nanzan" class="num-role" type="number" min="1" max="10" value="1"></label>
         <label>狂人(狼陣営) <input id="cnt_madman" class="num-role" type="number" min="0" max="6" value="0"></label>
         <label>マダガスカル謀略官(狼) <input id="cnt_conspirator" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>王都の扇動スピーカー(狼) <input id="cnt_propagandist" class="num-role" type="number" min="0" max="4" value="0"></label>
-        <label>闇の使徒(狼陣営・初日可) <input id="cnt_dark_apostle" class="num-role" type="number" min="0" max="4" value="1"></label>
-        <label>フランス兵(占・GM設定可) <input id="cnt_french_seer" class="num-role" type="number" min="0" max="6" value="1"></label>
+        <label>闇の使徒(狼陣営・初日変身可) <input id="cnt_dark_apostle" class="num-role" type="number" min="0" max="4" value="1"></label>
+        <label>フランス兵(占・初日直接可) <input id="cnt_french_seer" class="num-role" type="number" min="0" max="6" value="1"></label>
         <label>フランス兵(騎) <input id="cnt_french_knight" class="num-role" type="number" min="0" max="6" value="1"></label>
         <label>王宮の記録官(霊) <input id="cnt_royal_archivist" class="num-role" type="number" min="0" max="4" value="0"></label>
-        <label>王都の天秤官(村・昼発動) <input id="cnt_scale_judge" class="num-role" type="number" min="0" max="4" value="1"></label>
+        <label>王都の天秤官(村・発動で即投票) <input id="cnt_scale_judge" class="num-role" type="number" min="0" max="4" value="1"></label>
         <label>総督府の二重スパイ(村) <input id="cnt_double_spy" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>密約の使者(村) <input id="cnt_pact_messenger" class="num-role" type="number" min="0" max="6" value="0"></label>
         <label>独裁者(村) <input id="cnt_dictator" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>独立義勇軍の爆弾魔(村) <input id="cnt_bomber" class="num-role" type="number" min="0" max="4" value="0"></label>
-        <label>光の使徒(村陣営・初日可) <input id="cnt_light_apostle" class="num-role" type="number" min="0" max="4" value="0"></label>
+        <label>光の使徒(村陣営・初日変身可) <input id="cnt_light_apostle" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>平民(村) <input id="cnt_commoner" class="num-role" type="number" min="0" max="20" value="1"></label>
         <label>ナンエイ(第三) <input id="cnt_nanei" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>ハゲ(第三) <input id="cnt_hage" class="num-role" type="number" min="0" max="4" value="0"></label>
@@ -185,7 +170,7 @@
         <label>復讐の亡命貴族(第三) <input id="cnt_avenger" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>双子キツネザル(第三) <input id="cnt_twin_lemur" class="num-role" type="number" min="0" max="2" value="0"></label>
         <label>南映の闇ブローカー(第三) <input id="cnt_gambler" class="num-role" type="number" min="0" max="4" value="0"></label>
-        <label>狭間の使徒(第三・初日可) <input id="cnt_twilight_apostle" class="num-role" type="number" min="0" max="4" value="0"></label>
+        <label>狭間の使徒(第三・初日変身可) <input id="cnt_twilight_apostle" class="num-role" type="number" min="0" max="4" value="0"></label>
       </div>
       <div class="row">
         <button id="preset5Btn" type="button" class="secondary" disabled>5人戦プリセット適用</button>
@@ -197,7 +182,7 @@
     </div>
   </div>
 
-  <div id="myRoleBox" class="my-role-box">あなたの役職：<strong>未割り当て</strong>（1日目の夜からスタートし、1日目の夜は使徒変身とGM許可時の初日占いのみ実行できます）</div>
+  <div id="myRoleBox" class="my-role-box">あなたの役職：<strong>未割り当て</strong>（1日目の夜からスタートし、占い師と使徒は1日目夜から行動できます）</div>
 
   <div class="grid-2">
     <div>
@@ -230,9 +215,9 @@
   </div>
 
   <div class="action-box" id="actionBox">
-    <span id="actionHint" style="font-size:13px; color:#cbd5e1;">昼は議論とCO・天秤発動、投票時間は処刑投票、夜は各役職アクションを実行します。</span>
+    <span id="actionHint" style="font-size:13px; color:#cbd5e1;">王都の天秤官は昼に2人を選んで決定すると即「投票時間」へ移行します。</span>
     <select id="targetSelect" disabled><option value="">対象1を選択...</option></select>
-    <select id="extraSelect" style="display:none;" disabled><option value="">対象2 / オプション...</option></select>
+    <select id="extraSelect" style="display:none;" disabled><option value="">対象2を選択...</option></select>
     <button id="doActionBtn" type="button" disabled>決定</button>
     <button id="pickTwinBtn" type="button" class="secondary" style="display:none;" disabled>秘密の相方を選ぶ</button>
   </div>
@@ -266,10 +251,9 @@
     <div class="manual-section">
       <h3>1. 進行・特殊ルール</h3>
       <ul>
-        <li><strong>1日目「夜」からスタート：</strong>開始直後は1日目の夜です。1日目の夜は原則として役職アクションなし（ナンザンの襲撃もなし）で1日目の昼へ進みます。</li>
-        <li><strong>初日占いはGMが可否・判定を設定：</strong>GMが「1日目夜の初日占いを許可する」にチェックを入れると、1日目夜にフランス兵（占い）が行動できるようになります（GMが対象と判定を事前指定することも可能）。</li>
-        <li><strong>使徒（闇の使徒・光の使徒・狭間の使徒）は1日目夜から変身可能：</strong>使徒系役職は1日目夜から変身アクションを実行でき、それぞれの陣営プールからランダム役職へ変身します。</li>
-        <li><strong>王都の天秤官は「昼」に発動：</strong>昼の議論時間中に生存者2人を選んで天秤にかけると、次の投票時間ではその2人の得票が多い方を処刑します（同数なら2人とも処刑）。</li>
+        <li><strong>1日目「夜」からスタート：</strong>開始直後は1日目の夜です。1日目夜から占い師（直接占い）と使徒（変身）が行動できます。</li>
+        <li><strong>王都の天秤官（発動で即投票時間）：</strong>昼の議論時間中に生存者2人を選んで決定すると、即座に「投票時間」へ移行し、その2人の得票を比較します（同数なら両方処刑）。</li>
+        <li><strong>使徒（闇・光・狭間）：</strong>1日目夜から変身アクションを実行でき、それぞれの陣営プールからランダム役職へ変身します。</li>
         <li><strong>霊界ミニゲーム＆投票先表示：</strong>死亡後は霊界チャット・全役職観戦・7回ジャンプで「投票権 +1票」を獲得できます。誰が誰に投票したかも表示されます。</li>
       </ul>
     </div>
@@ -286,10 +270,10 @@
     <div class="manual-section">
       <h3>3. 【村陣営】フランス総督府と王都の市民</h3>
       <ul>
-        <li><strong>フランス兵（占い）：</strong>夜に1人を占い、「ナンザンか」を知れます（1日目夜に動けるかはGM設定で決まります）。</li>
+        <li><strong>フランス兵（占い）：</strong>1日目夜から直接1人を占い、「ナンザンか」を知れます。</li>
         <li><strong>フランス兵（騎士）：</strong>2日目以降の夜に1人をナンザンの襲撃から護衛できます。</li>
         <li><strong>王宮の記録官：</strong>投票時間の処刑で吊られた人物が「ナンザンだったか」を翌朝に自動で知れます。</li>
-        <li><strong>王都の天秤官：</strong>「昼」に生存者2人を天秤にかけ、次の投票時間ではその2人の得票が多い方を処刑します（同数なら両方処刑）。</li>
+        <li><strong>王都の天秤官：</strong>「昼」に生存者2人を天秤にかけて決定すると即「投票時間」へ移行し、2人の得票が多い方を処刑します（同数なら両方処刑）。</li>
         <li><strong>総督府の二重スパイ：</strong>2日目以降の夜に1人を選び、「その夜に夜アクションを実行したか」を探れます。</li>
         <li><strong>密約の使者：</strong>1ゲーム1回、夜に1人が「村陣営かどうか」を確認できます。</li>
         <li><strong>独裁者：</strong>1ゲーム1回、昼に「独裁者CO発動」を押すと強制投票へ移行します。</li>
@@ -328,7 +312,7 @@
     measurementId: "G-7SVS8JJ0BJ"
   };
 
-  const EXTRA_API_CONFIG = { enabled: true, endpoint: "https://misty-bread-4feb.hotaohyeah.workers.dev/api/jinro", defaultSlot: 1 };
+  const EXTRA_API_CONFIG = { enabled: true, endpoint: "https://misty-bread-4feb.hotaohyeah.workers.dev/api/jinro" };
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
   const $ = (id) => document.getElementById(id);
@@ -348,10 +332,10 @@
     conspirator: { label: "マダガスカル謀略官（人狼陣営）", coName: "マダガスカル謀略官", side: "wolf", desc: "1ゲーム1回、夜に1人の占い結果を次の夜まで「ナンザン（黒）」に偽装できます。" },
     propagandist: { label: "王都の扇動スピーカー（人狼陣営）", coName: "王都の扇動スピーカー", side: "wolf", desc: "1ゲーム1回、夜に1人と偽装役職を選び、翌朝にその人の名前で勝手に嘘COログを流せます。" },
     dark_apostle: { label: "闇の使徒（人狼陣営・1日目夜から変身可）", coName: "闇の使徒", side: "wolf", desc: "1日目夜から実行可能。人狼陣営の役職からランダムで1つに変身します。" },
-    french_seer: { label: "フランス兵（占い）（村陣営）", coName: "フランス兵（占い）", side: "village", desc: "夜に1人を占い、「ナンザンか」を知れます（1日目夜に動けるかはGM設定で決まります）。" },
+    french_seer: { label: "フランス兵（占い）（村陣営・1日目夜から直接占可）", coName: "フランス兵（占い）", side: "village", desc: "1日目夜から直接1人を占い、「ナンザンか」を知れます。" },
     french_knight: { label: "フランス兵（騎士）（村陣営）", coName: "フランス兵（騎士）", side: "village", desc: "2日目以降の夜に1人をナンザンの襲撃から護衛できます。" },
     royal_archivist: { label: "王宮の記録官（村陣営）", coName: "王宮の記録官", side: "village", desc: "投票時間の処刑で吊られた人物が「ナンザンだったか」を翌朝に自動で知れます。" },
-    scale_judge: { label: "王都の天秤官（村陣営・昼発動）", coName: "王都の天秤官", side: "village", desc: "「昼」に生存者2人を天秤にかけ、次の投票時間ではその2人の得票が多い方を処刑します（同数なら両方処刑）。" },
+    scale_judge: { label: "王都の天秤官（村陣営・昼発動で即投票）", coName: "王都の天秤官", side: "village", desc: "「昼」に生存者2人を天秤にかけて決定すると即「投票時間」へ移行し、2人の得票が多い方を処刑します（同数なら両方処刑）。" },
     double_spy: { label: "総督府の二重スパイ（村陣営）", coName: "総督府の二重スパイ", side: "village", desc: "2日目以降の夜に1人を選び、「その夜に夜アクションを実行したか」を探れます。" },
     pact_messenger: { label: "密約の使者（村陣営）", coName: "密約の使者", side: "village", desc: "1ゲーム1回、夜に1人が「村陣営かどうか」を確認できます。" },
     dictator: { label: "独裁者（村陣営）", coName: "独裁者", side: "village", desc: "1ゲーム1回、昼に「独裁者CO発動」を押すと強制投票へ移行します。" },
@@ -382,17 +366,29 @@
   let roomId = "", myName = "", myRole = "commoner", myAlive = true, jumpCount = 0;
   let roomState = {
     phase: "lobby", day: 0, winner: "", gmId: "", bannedIds: {},
-    allowFirstDaySeer: false, firstSeerTargetId: "", firstSeerResultMode: "auto",
     votes: {}, bonusVotes: {}, nightActions: {}, nightDoneIds: {}, dayScaleDoneIds: {}, scalePair: null,
     nextPhaseVotes: {}, coMap: {}, coUsedByPlayer: {}, usedOnceIds: {}, activeDictatorId: "",
     roleConfig: { ...DEFAULT_5_CONFIG }, dayDurationSec: 90, voteDurationSec: 25, nightDurationSec: 45,
     phaseEndsAt: 0, turnVersion: 0
   };
-  let playersMap = {}, rolesMap = {}, unsubs = [], tickerId = null, isAdvancing = false, handledTurn = -1;
+  let playersMap = {}, rolesMap = {}, unsubs = [], tickerId = null, isAdvancing = false, handledTurn = -1, lastFlashedKey = "";
 
   const isSelfGm = () => Boolean(roomId) && roomState.gmId === clientId;
   const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const getVotePower = (id) => 1 + (Number(roomState.bonusVotes?.[id]) || 0);
+
+  function triggerPhaseFlash(phase, dayNum) {
+    if (!roomId || !phase) return;
+    const key = `${roomId}_${dayNum}_${phase}`;
+    if (lastFlashedKey === key) return;
+    lastFlashedKey = key;
+    const flash = $("chatPhaseFlash");
+    flash.className = `chat-phase-flash flash-${phase} show`;
+    $("flashDayLabel").textContent = `${dayNum || 0}日目`;
+    $("flashMainLabel").textContent = { lobby: "ロビー待機中", day: "昼の議論時間", vote: "投票時間", dictator_vote: "独裁者強制投票", night: "夜の行動時間", ended: "決着" }[phase] || phase;
+    $("flashSubLabel").textContent = phase === "night" && Number(dayNum) === 1 ? "1日目の夜スタート（占い師直接占・使徒変身可）" : "フェーズが切り替わりました";
+    setTimeout(() => flash.classList.remove("show"), 1300);
+  }
 
   $("openManualBtn").onclick = () => $("manualModal").classList.remove("hidden");
   $("closeManualBtn").onclick = () => $("manualModal").classList.add("hidden");
@@ -462,7 +458,6 @@
     if (!sSnap.exists()) {
       await set(sRef, {
         phase: "lobby", day: 0, winner: "", gmId: clientId, bannedIds: {},
-        allowFirstDaySeer: false, firstSeerTargetId: "", firstSeerResultMode: "auto",
         votes: {}, bonusVotes: {}, nightActions: {}, nightDoneIds: {}, dayScaleDoneIds: {}, scalePair: null,
         nextPhaseVotes: {}, coMap: {}, coUsedByPlayer: {}, usedOnceIds: {}, activeDictatorId: "",
         roleConfig: { ...DEFAULT_5_CONFIG }, dayDurationSec: 90, voteDurationSec: 25, nightDurationSec: 45,
@@ -475,6 +470,7 @@
         if (!s.exists()) return;
         roomState = s.val();
         if (roomState.bannedIds?.[clientId]) { await leaveRoom(); $("statusText").textContent = "GMによりBANされました。"; return; }
+        triggerPhaseFlash(roomState.phase, roomState.day);
         await syncFirstJoinerGm(playersMap, roomState);
         renderAll();
       }),
@@ -535,7 +531,7 @@
     if (tickerId) { clearInterval(tickerId); tickerId = null; }
     unsubs.forEach((u) => u()); unsubs = [];
     if (roomId) { try { await remove(ref(db, `wolfRooms/${roomId}/players/${clientId}`)); } catch {} }
-    roomId = ""; playersMap = {}; rolesMap = {}; handledTurn = -1; jumpCount = 0;
+    roomId = ""; playersMap = {}; rolesMap = {}; handledTurn = -1; jumpCount = 0; lastFlashedKey = "";
     $("joinBtn").disabled = false; $("leaveBtn").disabled = true;
     renderAll();
   }
@@ -573,7 +569,7 @@
     const roleObj = {}, pPatch = {};
     ids.forEach((id, i) => { roleObj[id] = assigned[i]; pPatch[`${id}/alive`] = true; });
     const nextTv = (Number(roomState.turnVersion) || 0) + 1;
-    handledTurn = -1; jumpCount = 0;
+    handledTurn = -1; jumpCount = 0; lastFlashedKey = "";
     const nightSec = Math.max(10, Number($("nightSecInput").value) || 45);
 
     await remove(ref(db, `wolfRooms/${roomId}/chats`));
@@ -588,7 +584,7 @@
       phaseEndsAt: Date.now() + nightSec * 1000, turnVersion: nextTv
     });
     $("gmBox").classList.add("collapsed");
-    await addSys(`ゲーム開始！1日目【夜】からスタートしました（使徒は変身可能／初日占いはGM設定${roomState.allowFirstDaySeer ? "「許可」" : "「不許可」"}）。`);
+    await addSys("ゲーム開始！1日目【夜】からスタートしました（占い師は直接占可能／使徒は変身可能）。");
     setTimeout(() => runAiTurn("night", 1, playersMap, roleObj), 900);
   }
 
@@ -660,7 +656,7 @@
           phase: "day", votes: {}, nightActions: {}, nightDoneIds: {}, dayScaleDoneIds: {}, nextPhaseVotes: {},
           phaseEndsAt: Date.now() + daySec * 1000, turnVersion: nextTv
         });
-        await addSys("1日目の夜が明け、1日目【昼の議論時間】が始まりました！王都の天秤官は昼に2人を選んで天秤にかけられます。");
+        await addSys("1日目の夜が明け、1日目【昼の議論時間】が始まりました！王都の天秤官は2人を選んで決定すると即「投票時間」へ移行します。");
         setTimeout(() => runAiTurn("day", 1, pCopy, rolesMap), 800);
       } else if (p === "day") {
         await update(ref(db, `wolfRooms/${roomId}/state`), {
@@ -789,24 +785,6 @@
     $("clearBanBtn").textContent = `BAN解除（${banCount}人）`;
     $("clearBanBtn").disabled = !isGm || banCount === 0;
 
-    // GM 初日占い可否・対象・判定UI同期
-    $("gmAllowFirstDaySeerChk").checked = Boolean(roomState.allowFirstDaySeer);
-    $("gmAllowFirstDaySeerChk").disabled = !isGm;
-    $("gmFirstSeerTargetSelect").disabled = !isGm;
-    $("gmFirstSeerResultSelect").disabled = !isGm;
-    $("saveGmSeerRuleBtn").disabled = !isGm;
-    const curTargetSel = $("gmFirstSeerTargetSelect").value;
-    $("gmFirstSeerTargetSelect").innerHTML = `<option value="">GM指定対象（任意）</option>`;
-    entries.forEach(([id, p]) => {
-      const o = document.createElement("option"); o.value = id; o.textContent = p.name;
-      $("gmFirstSeerTargetSelect").appendChild(o);
-    });
-    if (roomState.firstSeerTargetId) $("gmFirstSeerTargetSelect").value = roomState.firstSeerTargetId;
-    else if (curTargetSel) $("gmFirstSeerTargetSelect").value = curTargetSel;
-    if (roomState.firstSeerResultMode) $("gmFirstSeerResultSelect").value = roomState.firstSeerResultMode;
-    const tName = roomState.firstSeerTargetId ? (playersMap[roomState.firstSeerTargetId]?.name || "未定") : "任意";
-    $("gmFirstSeerStatus").textContent = `現在：1日目占いは${roomState.allowFirstDaySeer ? "【許可】" : "【不許可】"}（対象:${tName} / 判定:${roomState.firstSeerResultMode || "auto"}）`;
-
     $("heroPhaseBanner").className = `hero-phase-banner phase-${phase}`;
     $("dayText").textContent = `${roomState.day || 0}日目 ${roomState.winner ? "／ " + roomState.winner : ""}`;
     $("phaseBadge").textContent = { lobby: "ロビー待機中", day: "昼の議論時間", vote: "投票時間", dictator_vote: "独裁者強制投票", night: "夜の行動時間", ended: "決着" }[phase] || phase;
@@ -824,7 +802,7 @@
 
     const meta = ROLE_META[myRole] || ROLE_META.commoner;
     $("myRoleBox").innerHTML = !roomId || phase === "lobby"
-      ? "あなたの役職：<strong>未割り当て</strong>（1日目の夜からスタートします）"
+      ? "あなたの役職：<strong>未割り当て</strong>（1日目の夜からスタートし、占い師と使徒は1日目夜から行動できます）"
       : `あなたの役職：<strong>${meta.label}</strong>（${myAlive ? "生存" : "死亡・霊界観戦中"}） ／ 投票力：<strong>${myPower}票</strong><br>${meta.desc}`;
 
     const list = $("playerList"); list.innerHTML = "";
@@ -881,11 +859,13 @@
     $("miniJumpBtn").disabled = !deadAllowed || hasBonus || phase === "ended";
     $("miniResetBtn").disabled = !deadAllowed || hasBonus;
 
+    // - 占い師（french_seer）と使徒（APOSTLE_ROLES）は1日目夜から行動可能
+    // - 王都の天秤官（scale_judge）は昼（day）に2人選んで決定すると、即座に「投票時間（vote）」へ移行する
     const isDay1Night = phase === "night" && Number(roomState.day) === 1;
     const isApostle = APOSTLE_ROLES.includes(myRole);
     const canNightAct = phase === "night" && !roomState.nightDoneIds?.[clientId] && (
       isApostle ||
-      (myRole === "french_seer" && (!isDay1Night || Boolean(roomState.allowFirstDaySeer))) ||
+      myRole === "french_seer" ||
       (!isDay1Night && ["nanzan", "french_knight", "double_spy", "pact_messenger", "gambler", "conspirator", "propagandist"].includes(myRole))
     );
     const canDayScale = phase === "day" && myRole === "scale_judge" && !roomState.dayScaleDoneIds?.[clientId];
@@ -907,10 +887,10 @@
     sel.disabled = $("doActionBtn").disabled = !canAct;
     exSel.disabled = !canDayScale;
 
-    if (canDayScale) $("actionHint").textContent = "【昼の天秤発動】天秤にかける生存者2人を選んで決定してください。";
+    if (canDayScale) $("actionHint").textContent = "【天秤発動（即投票移行）】2人を選んで「決定」を押すと、即座に投票時間へ移行します！";
     else if (canVote) $("actionHint").textContent = `処刑する対象を選択して決定（あなたの投票力：${myPower}票）`;
-    else if (canNightAct) $("actionHint").textContent = isApostle ? "【使徒変身】対象を選んで決定すると陣営プールからランダム変身します。" : "夜アクションの対象を選んで決定してください。";
-    else if (isDay1Night) $("actionHint").textContent = "1日目の夜：使徒変身（およびGM許可時の初日占い）のみ実行可能です。";
+    else if (canNightAct) $("actionHint").textContent = myRole === "french_seer" ? "【直接占い】占いたい相手を選んで決定してください。" : isApostle ? "【使徒変身】対象を選んで決定すると陣営プールからランダム変身します。" : "夜アクションの対象を選んで決定してください。";
+    else if (isDay1Night) $("actionHint").textContent = "1日目の夜：占い師（直接占い）と使徒（変身）が行動可能です。";
     else $("actionHint").textContent = "現在は選択アクションはありません。";
   }
 
@@ -925,15 +905,6 @@
     const cfg = {}; ROLE_KEYS.forEach((k) => { cfg[k] = Math.max(0, Number(cntInputs[k]?.value) || 0); });
     await update(ref(db, `wolfRooms/${roomId}/state`), { roleConfig: cfg });
     alert("役職配分を保存しました。");
-  };
-  $("saveGmSeerRuleBtn").onclick = async () => {
-    if (!isSelfGm()) return;
-    await update(ref(db, `wolfRooms/${roomId}/state`), {
-      allowFirstDaySeer: $("gmAllowFirstDaySeerChk").checked,
-      firstSeerTargetId: $("gmFirstSeerTargetSelect").value || "",
-      firstSeerResultMode: $("gmFirstSeerResultSelect").value || "auto"
-    });
-    alert("初日占い設定を保存しました。");
   };
   $("agreeNextBtn").onclick = async () => {
     if (roomState.nextPhaseVotes?.[clientId]) await remove(ref(db, `wolfRooms/${roomId}/state/nextPhaseVotes/${clientId}`));
@@ -1004,9 +975,16 @@
     if (roomState.phase === "day" && myRole === "scale_judge") {
       const tid2 = $("extraSelect").value;
       if (!tid || !tid2 || tid === tid2) { alert("異なる生存者2人を選択してください。"); return; }
-      await update(ref(db, `wolfRooms/${roomId}/state`), { scalePair: [tid, tid2] });
-      await update(ref(db, `wolfRooms/${roomId}/state/dayScaleDoneIds`), { [clientId]: true });
-      await addSys(`王都の天秤官が「${playersMap[tid]?.name}」と「${playersMap[tid2]?.name}」を天秤にかけました！`);
+      const voteSec = Math.max(10, Number($("voteSecInput").value) || 25);
+      const nextTv = (Number(roomState.turnVersion) || 0) + 1;
+      await update(ref(db, `wolfRooms/${roomId}/state`), {
+        phase: "vote", votes: {}, nextPhaseVotes: {},
+        scalePair: [tid, tid2],
+        dayScaleDoneIds: { ...(roomState.dayScaleDoneIds || {}), [clientId]: true },
+        phaseEndsAt: Date.now() + voteSec * 1000, turnVersion: nextTv
+      });
+      await addSys(`【天秤発動・即投票移行】王都の天秤官が「${playersMap[tid]?.name}」と「${playersMap[tid2]?.name}」を天秤にかけ、即座に【投票時間】へ移行しました！`);
+      setTimeout(() => runAiTurn("vote", roomState.day, playersMap, rolesMap), 800);
       return;
     }
     if (!tid) return;
@@ -1025,12 +1003,8 @@
       } else if (myRole === "french_seer") {
         await update(ref(db, `wolfRooms/${roomId}/state/nightActions`), { [clientId]: { role: myRole, target: tid } });
         await update(ref(db, `wolfRooms/${roomId}/state/nightDoneIds`), { [clientId]: true });
-        let isBlack = rolesMap[tid] === "nanzan";
-        if (Number(roomState.day) === 1) {
-          if (roomState.firstSeerResultMode === "wolf") isBlack = true;
-          else if (roomState.firstSeerResultMode === "white") isBlack = false;
-        }
-        alert(`占い結果：${playersMap[tid]?.name} は「${isBlack ? "ナンザン（黒）" : "ナンザンではない（白）"}」です。`);
+        const isBlack = rolesMap[tid] === "nanzan";
+        alert(`直接占い結果：${playersMap[tid]?.name} は「${isBlack ? "ナンザン（黒）" : "ナンザンではない（白）"}」です。`);
       } else {
         await update(ref(db, `wolfRooms/${roomId}/state/nightActions`), { [clientId]: { role: myRole, target: tid } });
         await update(ref(db, `wolfRooms/${roomId}/state/nightDoneIds`), { [clientId]: true });
