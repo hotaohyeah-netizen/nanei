@@ -282,7 +282,6 @@
   .tag-dead { background: #7f1d1d; color: #fecaca; font-size: 10.5px; padding: 2px 6px; border-radius: 6px; }
   .tag-vote { background: #b45309; color: #fef3c7; font-size: 10px; padding: 2px 5px; border-radius: 5px; margin-left: 4px; }
   .tag-scale { background: #0f766e; color: #ccfbf1; font-size: 10px; padding: 2px 5px; border-radius: 5px; margin-left: 4px; }
-  .tag-done { background: #14532d; color: #bbf7d0; font-size: 10px; padding: 2px 5px; border-radius: 5px; margin-left: 4px; }
   .tag-twin { background: #86198f; color: #fae8ff; font-size: 10px; padding: 2px 5px; border-radius: 5px; margin-left: 4px; }
 
   .filter-bar {
@@ -657,7 +656,7 @@
         <li><strong>ナンザン：</strong>2日目以降の夜に1人を襲撃します。昼夜問わず人狼陣営同士で密談できます。</li>
         <li><strong>狂人：</strong>ナンザンと昼夜問わず密談できます。占われても「ナンザンではない（白）」と判定されます。</li>
         <li><strong>マダガスカル謀略官：</strong>1ゲーム1回、夜に1人の占い結果を次の夜まで「ナンザン（黒）」に偽装できます。</li>
-        <li><strong>王都の扇動スピーカー：</strong>1ゲーム1回、夜に1人と偽装役職を選び、翌朝にその人の名前で嘘COログを流せます。</li>
+        <li><strong>王都の扇動スピーカー：</strong>1ゲーム1回、夜に1人と偽装役職を選び、翌朝にその人の名前で勝手に嘘COログを流せます。</li>
         <li><strong>闇の使徒：</strong>1日目夜から変身可能。人狼陣営プール（ナンザン・狂人・謀略官・扇動スピーカー）からランダムで1つに変身します。</li>
       </ul>
     </div>
@@ -717,7 +716,6 @@
     measurementId: "G-7SVS8JJ0BJ"
   };
 
-  // ★ ここにあなたの Cloudflare Worker のURLを設定してください
   const EXTRA_API_CONFIG = {
     enabled: true,
     endpoint: "https://misty-bread-4feb.hotaohyeah.workers.dev/api/jinro",
@@ -775,37 +773,20 @@
   };
 
   const DEFAULT_14_CONFIG = {
-    nanzan:2,madman:1,conspirator:1,propagandist:0,dark_apostle:1,
+    nanzan:2,madman:1,conspirator:1,propagandist:1,dark_apostle:0,
     french_seer:1,french_knight:1,royal_archivist:1,scale_judge:1,double_spy:1,
-    pact_messenger:1,dictator:1,bomber:0,light_apostle:1,commoner:0,
-    nanei:1,hage:0,lemur:0,avenger:0,twin_lemur:0,gambler:0,twilight_apostle:0
+    pact_messenger:1,dictator:1,bomber:1,light_apostle:0,commoner:0,
+    nanei:0,hage:0,lemur:0,avenger:0,twin_lemur:0,gambler:0,twilight_apostle:0
   };
 
-  const coSel = $("coSelect");
-  ROLE_KEYS.forEach((k) => {
-    const o = document.createElement("option");
-    o.value = ROLE_META[k].coName;
-    o.textContent = `${ROLE_META[k].coName} CO`;
-    coSel.appendChild(o);
-  });
-
-  const cntInputs = {};
-  ROLE_KEYS.forEach((k) => {
-    cntInputs[k] = $(`cnt_${k}`);
-  });
-
-  let clientId = sessionStorage.getItem("nanzan_cid") || ("u_" + Math.random().toString(36).slice(2, 9));
-  sessionStorage.setItem("nanzan_cid", clientId);
-
+  const clientId = "c_" + Math.random().toString(36).slice(2, 10);
   let roomId = "";
   let myName = "";
   let myRole = "commoner";
   let myAlive = true;
-  let jumpCount = 0;
-  let chatFilter = "all";
-  let personalNotes = [];
-  let aiDivinationMemory = {};
-
+  let playersMap = {};
+  let rolesMap = {};
+  let chatsMap = {};
   let roomState = {
     phase: "lobby",
     day: 0,
@@ -836,80 +817,141 @@
     phaseEndsAt: 0,
     turnVersion: 0
   };
-
-  let playersMap = {};
-  let rolesMap = {};
-  let chatsMap = {};
   let unsubs = [];
   let tickerId = null;
   let isAdvancing = false;
   let handledTurn = -1;
+  let chatFilter = "all";
+  let jumpCount = 0;
+  let flashTimerId = null;
   let lastFlashedKey = "";
+  let personalNotes = [];
+  let aiDivinationMemory = {};
 
-  const isSelfGm = () => Boolean(roomId) && roomState.gmId === clientId;
+  const cntInputs = {};
+  ROLE_KEYS.forEach((k) => { cntInputs[k] = $("cnt_" + k); });
 
-  const shuffle = (arr) => {
+  const coSelect = $("coSelect");
+  coSelect.innerHTML = `<option value="">CO役職を選択...</option>` +
+    Object.values(ROLE_META).map((m) => `<option value="${m.coName}">${m.coName}</option>`).join("");
+
+  function applyRoleConfigToInputs(cfg) {
+    const merged = { ...DEFAULT_5_CONFIG, ...(cfg || {}) };
+    ROLE_KEYS.forEach((k) => {
+      if (cntInputs[k]) cntInputs[k].value = Number(merged[k] || 0);
+    });
+    updateRoleSumText();
+  }
+
+  function readRoleConfigFromInputs() {
+    const out = {};
+    ROLE_KEYS.forEach((k) => {
+      out[k] = Math.max(0, Number(cntInputs[k]?.value) || 0);
+    });
+    return out;
+  }
+
+  function updateRoleSumText() {
+    const cfg = readRoleConfigFromInputs();
+    const sum = Object.values(cfg).reduce((acc, v) => acc + v, 0);
+    const curCount = Object.keys(playersMap || {}).length;
+    $("roleSumText").textContent = `合計: ${sum}人（現在 ${curCount}人）`;
+  }
+
+  ROLE_KEYS.forEach((k) => {
+    cntInputs[k]?.addEventListener("input", updateRoleSumText);
+  });
+
+  function shuffle(arr) {
     const a = [...arr];
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [a[i], a[j]] = [a[j], a[i]];
     }
     return a;
-  };
+  }
 
-  const getVotePower = (id) => 1 + (Number(roomState.bonusVotes?.[id]) || 0);
+  function isSelfGm() {
+    return Boolean(roomId && roomState.gmId && roomState.gmId === clientId);
+  }
 
-  const getLemurSide = (dayNum) => {
-    const mod = ((Number(dayNum) || 1) - 1) % 3;
-    return mod === 0 ? "village" : mod === 1 ? "wolf" : "third";
-  };
+  function getEffectiveSide(roleKey, dayNum) {
+    if (roleKey === "lemur") {
+      const d = Number(dayNum) || 1;
+      if (d <= 1) return "village";
+      if (d === 2) return "wolf";
+      return "third";
+    }
+    return ROLE_META[roleKey]?.side || "village";
+  }
 
-  const getEffectiveSide = (roleKey, dayNum) => (
-    roleKey === "lemur" ? getLemurSide(dayNum) : (ROLE_META[roleKey]?.side || "village")
-  );
-
-  function addPersonalNote(text) {
-    const stamp = `${roomState.day || 0}日目(${roomState.phase})`;
-    personalNotes.unshift(`[${stamp}] ${text}`);
-    renderPersonalNotes();
+  function getNightFlavorMessage(dayNum) {
+    const lines = [
+      `${dayNum}日目の夜：ナンザンが襲撃対象を決めました。`,
+      `${dayNum}日目の夜：闇の中でそれぞれの思惑が動いています……`,
+      `${dayNum}日目の夜：静寂の中、夜の帳が下りています。`
+    ];
+    return lines[(Number(dayNum) || 1) % lines.length];
   }
 
   function renderPersonalNotes() {
-    const el = $("personalNotesList");
+    const box = $("personalNotesList");
     if (!personalNotes.length) {
-      el.innerHTML = `<div>まだ調査・変身履歴はありません。</div>`;
+      box.innerHTML = `<div>まだ調査・変身履歴はありません。</div>`;
       return;
     }
-    el.innerHTML = personalNotes.map((n) => `<div>・${n}</div>`).join("");
+    box.innerHTML = personalNotes.map((n) => `<div>・${n}</div>`).join("");
   }
 
-  function triggerPhaseFlash(phase, dayNum) {
-    if (!roomId || !phase) return;
-    const key = `${roomId}_${dayNum}_${phase}`;
-    if (lastFlashedKey === key) return;
+  function pushPersonalNote(text) {
+    personalNotes.push(text);
+    renderPersonalNotes();
+  }
+
+  function triggerPhaseFlash(phase, day) {
+    const key = `${phase}_${day}`;
+    if (!roomId || phase === "lobby" || lastFlashedKey === key) return;
     lastFlashedKey = key;
     const flash = $("chatPhaseFlash");
-    flash.className = `chat-phase-flash flash-${phase} show`;
-    $("flashDayLabel").textContent = `${dayNum || 0}日目`;
-    $("flashMainLabel").textContent = {
-      lobby: "ロビー待機中",
-      day: "昼の議論時間",
-      vote: "投票時間",
-      dictator_vote: "独裁者強制投票",
-      night: "夜の行動時間",
-      ended: "決着"
-    }[phase] || phase;
-    $("flashSubLabel").textContent = phase === "night" && Number(dayNum) === 1
-      ? "1日目の夜スタート（占い師直接占・使徒変身可）"
-      : "フェーズが切り替わりました";
-    setTimeout(() => flash.classList.remove("show"), 1300);
+    const dayLbl = $("flashDayLabel");
+    const mainLbl = $("flashMainLabel");
+    const subLbl = $("flashSubLabel");
+    flash.className = "chat-phase-flash";
+    if (phase === "day") {
+      flash.classList.add("flash-day");
+      dayLbl.textContent = `${day}日目`;
+      mainLbl.textContent = "昼の議論時間";
+      subLbl.textContent = "CO・推理・議論を行おう";
+    } else if (phase === "vote") {
+      flash.classList.add("flash-vote");
+      dayLbl.textContent = `${day}日目`;
+      mainLbl.textContent = "投票時間";
+      subLbl.textContent = "処刑対象に投票しよう";
+    } else if (phase === "dictator_vote") {
+      flash.classList.add("flash-dictator_vote");
+      dayLbl.textContent = `${day}日目`;
+      mainLbl.textContent = "独裁者強制投票";
+      subLbl.textContent = "独裁者が処刑対象を決定します";
+    } else if (phase === "night") {
+      flash.classList.add("flash-night");
+      dayLbl.textContent = `${day}日目`;
+      mainLbl.textContent = "夜の行動時間";
+      subLbl.textContent = getNightFlavorMessage(day);
+    } else if (phase === "ended") {
+      flash.classList.add("flash-ended");
+      dayLbl.textContent = `${day}日目`;
+      mainLbl.textContent = "ゲーム終了";
+      subLbl.textContent = roomState.winner || "勝敗決定";
+    }
+    void flash.offsetWidth;
+    flash.classList.add("show");
+    if (flashTimerId) clearTimeout(flashTimerId);
+    flashTimerId = setTimeout(() => { flash.classList.remove("show"); }, 1600);
   }
 
   $("openManualBtn").onclick = () => $("manualModal").classList.remove("hidden");
   $("closeManualBtn").onclick = () => $("manualModal").classList.add("hidden");
-  $("manualModal").onclick = (e) => {
-    if (e.target === $("manualModal")) $("manualModal").classList.add("hidden");
-  };
+  $("manualModal").onclick = (e) => { if (e.target === $("manualModal")) $("manualModal").classList.add("hidden"); };
   $("toggleGmBoxBtn").onclick = (e) => {
     e.stopPropagation();
     $("gmBox").classList.toggle("collapsed");
@@ -934,6 +976,7 @@
     Object.values(chatsMap || {}).forEach((m) => {
       if (m.type === "wolf" && !isWolfSide && roomState.phase !== "ended" && myAlive) return;
       if (m.type === "twin" && m.senderId !== clientId && m.senderId !== partnerId && roomState.phase !== "ended" && myAlive) return;
+      if (m.type === "sys" && /行動完了|行動済み|残り\d+人/.test(String(m.text || ""))) return;
 
       if (chatFilter === "sys" && m.type !== "sys") return;
       if (chatFilter === "co" && m.type !== "co") return;
@@ -994,6 +1037,18 @@
     if (!confirm(`GM権限を「${tName}」さんに譲渡しますか？`)) return;
     await update(ref(db, `wolfRooms/${roomId}/state`), { gmId: targetId });
     await addSys(`GM権限が ${myName} から ${tName} へ譲渡されました。`);
+  }
+
+  async function banPlayer(targetId) {
+    if (!isSelfGm() || !playersMap[targetId] || targetId === clientId) return;
+    const target = playersMap[targetId];
+    if (!confirm(`「${target.name}」をBANして追放しますか？`)) return;
+    await update(ref(db, `wolfRooms/${roomId}/state/bannedIds`), { [targetId]: true });
+    if (target.isAi) {
+      await remove(ref(db, `wolfRooms/${roomId}/players/${targetId}`));
+      await remove(ref(db, `wolfRooms/${roomId}/roles/${targetId}`));
+    }
+    await addSys(`GMにより ${target.name} がBANされました。`);
   }
 
   async function joinRoom() {
@@ -1079,6 +1134,9 @@
           $("statusText").textContent = "GMによりBANされました。";
           return;
         }
+        if (roomState.roleConfig) {
+          applyRoleConfigToInputs(roomState.roleConfig);
+        }
         triggerPhaseFlash(roomState.phase, roomState.day);
         await syncFirstJoinerGm(playersMap, roomState);
         if (isSelfGm() && !isAdvancing && ["day", "vote", "night"].includes(roomState.phase)) {
@@ -1092,6 +1150,7 @@
       onValue(ref(db, `wolfRooms/${r}/players`), async (s) => {
         playersMap = s.val() || {};
         if (playersMap[clientId]) myAlive = Boolean(playersMap[clientId].alive);
+        updateRoleSumText();
         await syncFirstJoinerGm(playersMap, roomState);
         renderAll();
       }),
@@ -1163,6 +1222,7 @@
     personalNotes = [];
     aiDivinationMemory = {};
     renderPersonalNotes();
+    updateRoleSumText();
     $("joinBtn").disabled = false;
     $("leaveBtn").disabled = true;
     renderAll();
@@ -1243,8 +1303,9 @@
       turnVersion: nextTv
     });
     $("gmBox").classList.add("collapsed");
-    await addSys("ゲーム開始！1日目【夜】からスタートしました（占い師は直接占可能／使徒は変身可能）。");
-    setTimeout(() => runAiTurn("night", 1, playersMap, roleObj), 900);
+    await addSys("ゲーム開始！1日目【夜】からスタートしました。");
+    await addSys(getNightFlavorMessage(1));
+    setTimeout(() => runAiTurn("night", 1, playersMap, roleObj), 350);
   }
 
   function decideAiCoPlan(aiId, actualRole, dayNum, currentCoMap, usedCount) {
@@ -1326,6 +1387,8 @@
 
     if (phase === "day") {
       for (let i = 0; i < aiIds.length; i++) {
+        await new Promise((r) => setTimeout(r, 180 + Math.floor(Math.random() * 140)));
+
         const aiId = aiIds[i];
         const aiName = pMap[aiId].name;
         const actualRole = rMap[aiId];
@@ -1389,9 +1452,12 @@
               .slice(-8)
               .map((m) => ({ sender: m.sender, text: m.text }));
 
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 2500);
             const res = await fetch(EXTRA_API_CONFIG.endpoint, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
+              signal: controller.signal,
               body: JSON.stringify({
                 slot: (i % 5) + 1,
                 aiName,
@@ -1404,6 +1470,7 @@
                 memo: latestMemo || null
               })
             });
+            clearTimeout(timeoutId);
             const data = res.ok ? await res.json() : null;
             if ((data?.replyText || "").trim()) {
               line = data.replyText.trim().slice(0, 100);
@@ -1442,7 +1509,6 @@
       }
     } else if (phase === "night") {
       const nPatch = {};
-      const dPatch = {};
       const rPatch = {};
 
       const preyCands = aliveIds
@@ -1468,7 +1534,6 @@
           const pool = (r === "dark_apostle" ? DARK_POOL : r === "light_apostle" ? LIGHT_POOL : TWILIGHT_POOL).filter((x) => x !== r);
           const nextR = pool[Math.floor(Math.random() * pool.length)] || "commoner";
           rPatch[id] = nextR;
-          dPatch[id] = true;
         } else if (r === "french_seer") {
           const uninspected = cands.filter((t) => !(aiDivinationMemory[id] || []).some((m) => m.targetId === t));
           const target = (uninspected.length ? uninspected : cands)[0];
@@ -1480,22 +1545,18 @@
             isBlack
           }];
           nPatch[id] = { role: "french_seer", target };
-          dPatch[id] = true;
         } else if (Number(dayNum) >= 2 && r === "nanzan") {
           nPatch[id] = { role: "nanzan", target: sharedPrey !== id ? sharedPrey : cands[0] };
-          dPatch[id] = true;
         } else if (Number(dayNum) >= 2 && r === "french_knight") {
           const seerId = aliveIds.find((t) => t !== id && roomState.coMap?.[t] === "フランス兵（占い）");
           const archId = aliveIds.find((t) => t !== id && roomState.coMap?.[t] === "王宮の記録官");
           const target = seerId || archId || cands[Math.floor(Math.random() * cands.length)];
           nPatch[id] = { role: "french_knight", target };
-          dPatch[id] = true;
         }
       });
 
       if (Object.keys(rPatch).length) await update(ref(db, `wolfRooms/${roomId}/roles`), rPatch);
       if (Object.keys(nPatch).length) await update(ref(db, `wolfRooms/${roomId}/state/nightActions`), nPatch);
-      if (Object.keys(dPatch).length) await update(ref(db, `wolfRooms/${roomId}/state/nightDoneIds`), dPatch);
     }
   }
 
@@ -1558,8 +1619,8 @@
           phaseEndsAt: Date.now() + daySec * 1000,
           turnVersion: nextTv
         });
-        await addSys("1日目の夜が明け、1日目【昼の議論時間】が始まりました！王都の天秤官は2人を選んで決定すると即「投票時間」へ移行します。");
-        setTimeout(() => runAiTurn("day", 1, pCopy, rolesMap), 800);
+        await addSys("1日目の夜が明け、1日目【昼の議論時間】が始まりました！");
+        setTimeout(() => runAiTurn("day", 1, pCopy, rolesMap), 350);
       } else if (p === "day") {
         await update(ref(db, `wolfRooms/${roomId}/state`), {
           phase: "vote",
@@ -1569,7 +1630,7 @@
           turnVersion: nextTv
         });
         await addSys(`${cur.day}日目【投票時間】開始！${cur.scalePair ? "【天秤発動中】天秤にかけられた2人の得票を比較します（同数なら両方処刑）。" : "誰が誰に投票したかも表示されます。"}`);
-        setTimeout(() => runAiTurn("vote", cur.day, pCopy, rolesMap), 800);
+        setTimeout(() => runAiTurn("vote", cur.day, pCopy, rolesMap), 350);
       } else if (p === "vote" || p === "dictator_vote") {
         const tally = {};
         const detailLines = [];
@@ -1654,7 +1715,8 @@
         });
         for (const m of logs) await addSys(m);
         await addSys(`${cur.day}日目【夜の行動時間】へ移行しました。`);
-        setTimeout(() => runAiTurn("night", cur.day, pCopy, rolesMap), 800);
+        await addSys(getNightFlavorMessage(cur.day));
+        setTimeout(() => runAiTurn("night", cur.day, pCopy, rolesMap), 350);
       } else if (p === "night") {
         const acts = Object.values(cur.nightActions || {});
         const prey = acts.find((a) => a.role === "nanzan")?.target;
@@ -1696,8 +1758,10 @@
             await finalizeWinner("第三陣営【ナンエイ】単独勝利", "third", pCopy, patch, logs, nextDay, nextTv, cur);
             return;
           }
+        } else if (prey && prey === guard) {
+          logs.push(`${nextDay}日目の朝：昨晩は襲撃がありましたが、護衛が成功し犠牲者は出ませんでした。`);
         } else {
-          logs.push(`${nextDay}日目の朝：昨晩の犠牲者はいませんでした。`);
+          logs.push(`${nextDay}日目の朝：昨晩は平和な夜でした。`);
         }
 
         const wolves = Object.keys(pCopy).filter((id) => pCopy[id]?.alive && getEffectiveSide(rolesMap[id], nextDay) === "wolf").length;
@@ -1718,13 +1782,12 @@
           nextPhaseVotes: {},
           framedWolfIds: {},
           fakeCoQueue: [],
-          lastExecutedIds: [],
           phaseEndsAt: Date.now() + daySec * 1000,
           turnVersion: nextTv
         });
         for (const m of logs) await addSys(m);
-        await addSys(`${nextDay}日目【昼の議論時間】開始（ワオキツネザル陣営：${getLemurSide(nextDay)}）。`);
-        setTimeout(() => runAiTurn("day", nextDay, pCopy, rolesMap), 800);
+        await addSys(`${nextDay}日目【昼の議論時間】が始まりました！`);
+        setTimeout(() => runAiTurn("day", nextDay, pCopy, rolesMap), 350);
       }
     } finally {
       isAdvancing = false;
@@ -1732,242 +1795,229 @@
   }
 
   function renderAll() {
-    const phase = roomState.phase || "lobby";
-    const isGm = isSelfGm();
-    const entries = Object.entries(playersMap);
-    const aliveCount = entries.filter(([, p]) => p.alive).length;
-    const aiCount = entries.filter(([, p]) => p.isAi).length;
-    const isDeadSpec = Boolean(roomId) && phase !== "lobby" && !myAlive;
+    const entries = Object.entries(playersMap || {});
+    const aliveEntries = entries.filter(([, p]) => p?.alive);
+    const gmFlag = isSelfGm();
+    const usedCo = Number(roomState.coUsedByPlayer?.[clientId] || 0);
+    const remCo = Math.max(0, MAX_CO_LIMIT - usedCo);
+    const bonus = Number(roomState.bonusVotes?.[clientId] || 0);
 
-    $("aliveSummaryText").textContent = `生存: ${aliveCount}人 / 全体: ${entries.length}人`;
-    if (roomState.scalePair && roomState.scalePair.length === 2) {
-      const [sa, sb] = roomState.scalePair;
-      $("scaleStatusText").textContent = `天秤対象: ${playersMap[sa]?.name || "?"} vs ${playersMap[sb]?.name || "?"}`;
-    } else {
-      $("scaleStatusText").textContent = "天秤状態: なし（発動で即投票時間へ移行）";
-    }
-    const twinPartnerId = roomState.twinPairs?.[clientId];
-    const nemesisId = roomState.avengerTargets?.[clientId];
-    const specParts = [];
-    if (twinPartnerId && playersMap[twinPartnerId]) specParts.push(`相方:${playersMap[twinPartnerId].name}`);
-    if (nemesisId && playersMap[nemesisId]) specParts.push(`宿敵:${playersMap[nemesisId].name}`);
-    if ((Number(roomState.bonusVotes?.[clientId]) || 0) > 0) specParts.push(`霊界+1票`);
-    $("specialEffectSummaryText").textContent = `特殊状態: ${specParts.length ? specParts.join(" / ") : "なし"}`;
-
-    $("aiStatusText").textContent = `現在AI: ${aiCount}人 / 上限: 5人`;
-    $("addAiBtn").disabled = !isGm || phase !== "lobby" || aiCount >= MAX_AI_COUNT;
-    $("clearAiBtn").disabled = !isGm || phase !== "lobby" || aiCount === 0;
-    $("noDupRandomChk").disabled = !isGm || phase !== "lobby";
-    $("preset5Btn").disabled = $("preset14Btn").disabled = $("saveRoleConfigBtn").disabled = !isGm;
-    ROLE_KEYS.forEach((k) => {
-      if (cntInputs[k]) cntInputs[k].disabled = !isGm;
-    });
-    const sum = ROLE_KEYS.reduce((a, k) => a + (Number(cntInputs[k]?.value) || 0), 0);
-    $("roleSumText").textContent = `合計: ${sum}人（現在 ${entries.length}人）`;
-
-    const banCount = Object.keys(roomState.bannedIds || {}).length;
-    $("clearBanBtn").textContent = `BAN解除（${banCount}人）`;
-    $("clearBanBtn").disabled = !isGm || banCount === 0;
-
-    $("heroPhaseBanner").className = `hero-phase-banner phase-${phase}`;
-    $("dayText").textContent = `${roomState.day || 0}日目 ${roomState.winner ? "／ " + roomState.winner : ""}`;
-    $("phaseBadge").textContent = {
+    $("dayText").textContent = roomState.phase === "lobby" ? "0日目 / 準備中" : `${roomState.day || 1}日目`;
+    const phaseLabels = {
       lobby: "ロビー待機中",
       day: "昼の議論時間",
       vote: "投票時間",
       dictator_vote: "独裁者強制投票",
       night: "夜の行動時間",
-      ended: "決着"
-    }[phase] || phase;
-    $("startGameBtn").disabled = !isGm || phase !== "lobby" || entries.length < 2;
-    $("gmForceNextBtn").disabled = !isGm || !["day", "vote", "night", "dictator_vote"].includes(phase);
-    $("gmReturnLobbyBtn").disabled = !isGm || phase !== "ended";
+      ended: "ゲーム終了"
+    };
+    $("phaseBadge").textContent = phaseLabels[roomState.phase] || "ロビー待機中";
+    $("heroPhaseBanner").className = `hero-phase-banner phase-${roomState.phase || "lobby"}`;
 
-    const humanAlive = entries.filter(([, p]) => p.alive && !p.isAi);
-    const agreed = humanAlive.filter(([id]) => roomState.nextPhaseVotes?.[id]).length;
-    $("agreeNextBtn").textContent = `次フェーズ合意（${agreed}/${humanAlive.length}）`;
-    $("agreeNextBtn").disabled = !roomId || !myAlive || !["day", "vote", "night"].includes(phase);
+    if (roomState.phase === "night") {
+      $("phaseGuideText").textContent = getNightFlavorMessage(roomState.day || 1);
+    } else if (roomState.phase === "day") {
+      $("phaseGuideText").textContent = "CO・推理・議論を行いましょう。王都の天秤官は2人を選んで決定すると即「投票時間」へ移行します。";
+    } else if (roomState.phase === "vote") {
+      $("phaseGuideText").textContent = "処刑したいプレイヤーに投票してください。";
+    } else if (roomState.phase === "dictator_vote") {
+      $("phaseGuideText").textContent = "独裁者が処刑対象を決定しています。";
+    } else if (roomState.phase === "ended") {
+      $("phaseGuideText").textContent = roomState.winner ? `結果：${roomState.winner}` : "ゲームが終了しました。";
+    } else {
+      $("phaseGuideText").textContent = "1日目は「夜」からスタート（占い師直接占・使徒変身可／天秤発動で即投票時間へ移行）";
+    }
 
-    const myPower = roomId ? getVotePower(clientId) : 1;
-    $("votePowerPill").textContent = `投票力: ${myPower}票`;
+    $("coRemainPill").textContent = `あなたのCO残り回数: ${remCo} / ${MAX_CO_LIMIT} 回`;
+    $("doCoBtn").textContent = `選択式CO宣言（残り${remCo}回）`;
+    $("votePowerPill").textContent = `投票力: ${1 + bonus}票`;
+    $("aliveSummaryText").textContent = `生存: ${aliveEntries.length}人 / 全体: ${entries.length}人`;
+
+    if (roomState.scalePair && roomState.scalePair.length === 2) {
+      const [sa, sb] = roomState.scalePair;
+      $("scaleStatusText").textContent = `天秤状態: ${playersMap[sa]?.name || "?"} vs ${playersMap[sb]?.name || "?"}`;
+    } else {
+      $("scaleStatusText").textContent = "天秤状態: なし（発動で即投票時間へ移行）";
+    }
+
+    const specialList = [];
+    if (roomState.activeDictatorId) specialList.push(`独裁発動中(${playersMap[roomState.activeDictatorId]?.name || "?"})`);
+    if (roomState.twinPairs?.[clientId]) specialList.push(`双子相方(${playersMap[roomState.twinPairs[clientId]]?.name || "?"})`);
+    if (roomState.avengerTargets?.[clientId]) specialList.push(`宿敵(${playersMap[roomState.avengerTargets[clientId]]?.name || "?"})`);
+    if (roomState.gamblerBets?.[clientId]) specialList.push(`闇ブローカー賭け(${roomState.gamblerBets[clientId]})`);
+    $("specialEffectSummaryText").textContent = `特殊状態: ${specialList.length ? specialList.join(" / ") : "なし"}`;
 
     const meta = ROLE_META[myRole] || ROLE_META.commoner;
-    $("myRoleBox").innerHTML = !roomId || phase === "lobby"
-      ? "あなたの役職：<strong>未割り当て</strong>（1日目の夜からスタートし、占い師は直接占い・使徒は変身が可能です）"
-      : `あなたの役職：<strong>${meta.label}</strong>（${myAlive ? "生存" : "死亡・霊界観戦中"}） ／ 投票力：<strong>${myPower}票</strong><br>${meta.desc}`;
+    $("myRoleBox").innerHTML = `あなたの役職：<strong>${meta.label}</strong>（${meta.desc}）`;
 
     const list = $("playerList");
-    list.innerHTML = "";
-    if (!entries.length) list.innerHTML = `<div class="player-card">ルームに入室してください</div>`;
-    entries.forEach(([id, p]) => {
-      const div = document.createElement("div");
-      div.className = "player-card" + (p.alive ? "" : " dead") + (id === clientId ? " me" : "");
-      const reveal = ((phase === "ended" || isDeadSpec) && rolesMap[id]) ? ` 【${ROLE_META[rolesMap[id]]?.label || rolesMap[id]}】` : "";
-      const votedTargetId = roomState.votes?.[id];
-      const voteBadge = votedTargetId && playersMap[votedTargetId]
-        ? `<span class="tag-vote">→ ${playersMap[votedTargetId].name}（${getVotePower(id)}票）</span>`
-        : ((phase === "vote" || phase === "dictator_vote") && p.alive
-          ? `<span class="tag-co" style="background:#334155;color:#cbd5e1;">未投票</span>`
-          : "");
-      const scaleBadge = (roomState.scalePair || []).includes(id)
-        ? `<span class="tag-scale">天秤対象</span>`
-        : "";
-      const doneBadge = (phase === "night" && roomState.nightDoneIds?.[id])
-        ? `<span class="tag-done">夜行動済</span>`
-        : "";
-      const twinBadge = (twinPartnerId === id)
-        ? `<span class="tag-twin">相方</span>`
-        : "";
+    if (!entries.length) {
+      list.innerHTML = `<div class="player-card">ルームに入室してください</div>`;
+    } else {
+      list.innerHTML = entries.map(([uid, p]) => {
+        const isMe = uid === clientId;
+        const co = roomState.coMap?.[uid];
+        const voteTarget = roomState.votes?.[uid];
+        const voteText = voteTarget && playersMap[voteTarget] ? `→ ${playersMap[voteTarget].name}` : "";
+        const showRole = (!myAlive || roomState.phase === "ended" || isMe);
+        const roleTag = showRole && rolesMap[uid] ? `<span class="tag-co">${ROLE_META[rolesMap[uid]]?.coName || rolesMap[uid]}</span>` : "";
+        const isScaled = Array.isArray(roomState.scalePair) && roomState.scalePair.includes(uid);
+        const isTwinPartner = roomState.twinPairs?.[clientId] === uid;
+        return `
+          <div class="player-card ${p.alive ? "" : "dead"} ${isMe ? "me" : ""}">
+            <div class="player-name-wrap">
+              <strong>${p.name}</strong>
+              ${uid === roomState.gmId ? `<span class="tag-gm">GM</span>` : ""}
+              ${p.isAi ? `<span class="tag-ai">AI</span>` : ""}
+              ${co ? `<span class="tag-co">CO:${co}</span>` : ""}
+              ${isScaled ? `<span class="tag-scale">天秤対象</span>` : ""}
+              ${isTwinPartner ? `<span class="tag-twin">双子相方</span>` : ""}
+              ${voteText ? `<span class="tag-vote">${voteText}</span>` : ""}
+              ${!p.alive ? `<span class="tag-dead">死亡</span>` : ""}
+              ${roleTag}
+            </div>
+            <div class="player-right-actions">
+              ${gmFlag && !isMe && !p.isAi ? `<button type="button" class="mini-btn gm-give-btn" data-gm-give="${uid}">GM譲渡</button>` : ""}
+              ${gmFlag && !isMe ? `<button type="button" class="mini-btn ban-btn" data-ban="${uid}">BAN</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
 
-      const left = document.createElement("span");
-      left.className = "player-name-wrap";
-      left.innerHTML = `${p.name}${id === roomState.gmId ? '<span class="tag-gm">GM</span>' : ""}${p.isAi ? '<span class="tag-ai">AI</span>' : ""}${roomState.coMap?.[id] ? `<span class="tag-co">${roomState.coMap[id]} CO</span>` : ""}${twinBadge}${scaleBadge}${voteBadge}${doneBadge}${reveal}`;
+      list.querySelectorAll("[data-gm-give]").forEach((b) => {
+        b.onclick = () => transferGmTo(b.getAttribute("data-gm-give"));
+      });
+      list.querySelectorAll("[data-ban]").forEach((b) => {
+        b.onclick = () => banPlayer(b.getAttribute("data-ban"));
+      });
+    }
 
-      const right = document.createElement("div");
-      right.className = "player-right-actions";
-      if (!p.alive) right.innerHTML += `<span class="tag-dead">死亡</span>`;
-      if (isGm && id !== clientId && !p.isAi) {
-        const gBtn = document.createElement("button");
-        gBtn.type = "button";
-        gBtn.className = "mini-btn gm-give-btn";
-        gBtn.textContent = "GM譲渡";
-        gBtn.onclick = () => transferGmTo(id);
-        right.appendChild(gBtn);
-      }
-      if (isGm && id !== clientId) {
-        const bBtn = document.createElement("button");
-        bBtn.type = "button";
-        bBtn.className = "mini-btn ban-btn";
-        bBtn.textContent = "BAN";
-        bBtn.onclick = async () => {
-          if (!confirm(`${p.name} をBANしますか？`)) return;
-          if (!p.isAi) await update(ref(db, `wolfRooms/${roomId}/state/bannedIds`), { [id]: true });
-          await remove(ref(db, `wolfRooms/${roomId}/players/${id}`));
-          await addSys(`GMが ${p.name} をBANしました。`);
-        };
-        right.appendChild(bBtn);
-      }
-      div.append(left, right);
-      list.appendChild(div);
-    });
+    const humansAlive = aliveEntries.filter(([, p]) => !p?.isAi);
+    const agreedCount = humansAlive.filter(([uid]) => Boolean(roomState.nextPhaseVotes?.[uid])).length;
+    const iAgreed = Boolean(roomState.nextPhaseVotes?.[clientId]);
+    $("agreeNextBtn").textContent = iAgreed ? `次フェーズ合意済（${agreedCount}/${humansAlive.length}）` : `次フェーズ合意（${agreedCount}/${humansAlive.length}）`;
+    $("agreeNextBtn").disabled = !(roomId && myAlive && !playersMap[clientId]?.isAi && ["day", "vote", "night"].includes(roomState.phase));
 
-    const rem = Math.max(0, MAX_CO_LIMIT - Number(roomState.coUsedByPlayer?.[clientId] || 0));
-    $("coRemainPill").textContent = `あなたのCO残り回数: ${rem} / ${MAX_CO_LIMIT} 回`;
-    $("doCoBtn").textContent = `選択式CO宣言（残り${rem}回）`;
-    $("doCoBtn").disabled = coSel.disabled = !roomId || !myAlive || phase !== "day" || rem <= 0;
+    $("startGameBtn").disabled = !(gmFlag && entries.length >= 2 && ["lobby", "ended"].includes(roomState.phase));
+    $("gmForceNextBtn").disabled = !(gmFlag && ["day", "vote", "night", "dictator_vote"].includes(roomState.phase));
+    $("gmReturnLobbyBtn").disabled = !(gmFlag && roomState.phase !== "lobby");
 
-    const canDictator = Boolean(roomId) && myAlive && phase === "day" && myRole === "dictator" && !roomState.usedOnceIds?.[clientId];
+    $("preset5Btn").disabled = !(gmFlag && roomState.phase === "lobby");
+    $("preset14Btn").disabled = !(gmFlag && roomState.phase === "lobby");
+    $("saveRoleConfigBtn").disabled = !(gmFlag && roomState.phase === "lobby");
+    const banCount = Object.values(roomState.bannedIds || {}).filter(Boolean).length;
+    $("clearBanBtn").textContent = `BAN解除（${banCount}人）`;
+    $("clearBanBtn").disabled = !(gmFlag && banCount > 0);
+
+    const canChat = Boolean(roomId && myAlive && ["day", "vote", "night", "ended"].includes(roomState.phase));
+    $("chatInput").disabled = !canChat;
+    $("sendChatBtn").disabled = !canChat;
+    $("coSelect").disabled = !(canChat && remCo > 0 && roomState.phase !== "ended");
+    $("doCoBtn").disabled = !(canChat && remCo > 0 && roomState.phase !== "ended");
+
+    const canDictator = Boolean(roomId && myAlive && myRole === "dictator" && roomState.phase === "day" && !roomState.usedOnceIds?.[clientId]);
     $("dictatorPowerBtn").style.display = myRole === "dictator" ? "inline-block" : "none";
     $("dictatorPowerBtn").disabled = !canDictator;
 
-    const mySide = getEffectiveSide(myRole, roomState.day);
-    $("dayWolfWhisperChk").disabled = !(Boolean(roomId) && myAlive && phase === "day" && mySide === "wolf");
-    $("twinWhisperChk").disabled = !(Boolean(roomId) && myAlive && myRole === "twin_lemur");
-    $("chatInput").disabled = $("sendChatBtn").disabled = !roomId || !myAlive || phase === "lobby" || phase === "ended" || (phase === "night" && mySide !== "wolf");
+    const isWolfSide = getEffectiveSide(myRole, roomState.day) === "wolf";
+    $("dayWolfWhisperChk").disabled = !(canChat && isWolfSide);
+    if (!isWolfSide) $("dayWolfWhisperChk").checked = false;
 
-    const deadAllowed = Boolean(roomId) && !myAlive && phase !== "lobby";
-    $("deadChatInput").disabled = $("sendDeadChatBtn").disabled = !deadAllowed;
-    const hasBonus = (Number(roomState.bonusVotes?.[clientId]) || 0) >= 1;
-    $("miniJumpBtn").textContent = hasBonus ? "投票権 +1 獲得済み！" : `ジャンプ！（${jumpCount} / 7）`;
-    $("miniJumpBtn").disabled = !deadAllowed || hasBonus || phase === "ended";
-    $("miniResetBtn").disabled = !deadAllowed || hasBonus;
+    const hasTwinPartner = Boolean(roomState.twinPairs?.[clientId]);
+    $("twinWhisperChk").disabled = !(canChat && myRole === "twin_lemur" && hasTwinPartner);
+    if (!(myRole === "twin_lemur" && hasTwinPartner)) $("twinWhisperChk").checked = false;
 
-    const showTwinBtn = Boolean(roomId) && myAlive && myRole === "twin_lemur" && !roomState.twinPairs?.[clientId];
-    $("pickTwinBtn").style.display = showTwinBtn ? "inline-block" : "none";
-    $("pickTwinBtn").disabled = !showTwinBtn;
+    const canDeadChat = Boolean(roomId && (!myAlive || roomState.phase === "ended"));
+    $("deadChatInput").disabled = !canDeadChat;
+    $("sendDeadChatBtn").disabled = !canDeadChat;
+    $("miniJumpBtn").disabled = !(canDeadChat && roomState.phase !== "ended");
+    $("miniResetBtn").disabled = !(canDeadChat && roomState.phase !== "ended");
 
-    const isDay1Night = phase === "night" && Number(roomState.day) === 1;
-    const isApostle = APOSTLE_ROLES.includes(myRole);
-    const onceUsed = Boolean(roomState.usedOnceIds?.[clientId]);
-    const canNightAct = phase === "night" && !roomState.nightDoneIds?.[clientId] && (
-      isApostle ||
-      myRole === "french_seer" ||
-      (!isDay1Night && (
-        ["nanzan", "french_knight", "double_spy", "gambler", "avenger"].includes(myRole) ||
-        (["conspirator", "propagandist", "pact_messenger"].includes(myRole) && !onceUsed)
-      ))
-    );
-    const canDayScale = phase === "day" && myRole === "scale_judge" && !roomState.dayScaleDoneIds?.[clientId];
-    const canVote = phase === "vote" || (phase === "dictator_vote" && roomState.activeDictatorId === clientId);
+    const cands = aliveEntries.filter(([uid]) => uid !== clientId);
+    $("targetSelect").innerHTML = `<option value="">対象1を選択...</option>` + cands.map(([uid, p]) => `<option value="${uid}">${p.name}</option>`).join("");
 
-    const sel = $("targetSelect");
-    const exSel = $("extraSelect");
-    sel.innerHTML = `<option value="">対象1を選択...</option>`;
-    exSel.innerHTML = `<option value="">対象2 / オプション...</option>`;
-    exSel.style.display = (canDayScale || (canNightAct && myRole === "propagandist")) ? "inline-block" : "none";
+    const canPickTwin = Boolean(roomId && myAlive && myRole === "twin_lemur" && !roomState.twinPairs?.[clientId] && cands.length > 0);
+    $("pickTwinBtn").style.display = myRole === "twin_lemur" ? "inline-block" : "none";
+    $("pickTwinBtn").disabled = !canPickTwin;
 
-    const canAct = Boolean(roomId) && myAlive && (canVote || canNightAct || canDayScale || showTwinBtn);
-    if (canAct) {
-      if (canNightAct && myRole === "gambler") {
-        [["village", "村陣営の勝利"], ["wolf", "人狼陣営の勝利"], ["third", "第三陣営の勝利"]].forEach(([v, lbl]) => {
-          const o = document.createElement("option");
-          o.value = v;
-          o.textContent = lbl;
-          sel.appendChild(o);
-        });
+    if (roomState.phase === "vote") {
+      $("extraSelect").style.display = "none";
+      $("targetSelect").disabled = !(myAlive && cands.length > 0);
+      $("doActionBtn").disabled = !(myAlive && cands.length > 0);
+      $("doActionBtn").textContent = "投票する";
+      $("actionHint").textContent = "処刑したいプレイヤーを選んで「投票する」を押してください。";
+    } else if (roomState.phase === "dictator_vote") {
+      $("extraSelect").style.display = "none";
+      const isMyDictatorVote = myAlive && myRole === "dictator" && roomState.activeDictatorId === clientId;
+      $("targetSelect").disabled = !isMyDictatorVote;
+      $("doActionBtn").disabled = !isMyDictatorVote;
+      $("doActionBtn").textContent = "独裁処刑を決定";
+      $("actionHint").textContent = isMyDictatorVote
+        ? "独裁者能力発動中！処刑する対象を1人選んで決定してください。"
+        : "独裁者が処刑対象を選択中です。";
+    } else if (roomState.phase === "day" && myRole === "scale_judge" && myAlive) {
+      $("extraSelect").style.display = "inline-block";
+      $("extraSelect").innerHTML = `<option value="">対象2を選択...</option>` + cands.map(([uid, p]) => `<option value="${uid}">${p.name}</option>`).join("");
+      $("targetSelect").disabled = cands.length < 2;
+      $("extraSelect").disabled = cands.length < 2;
+      $("doActionBtn").disabled = cands.length < 2;
+      $("doActionBtn").textContent = "天秤にかけて即投票へ";
+      $("actionHint").textContent = "王都の天秤官：2人を選んで決定すると即「投票時間」へ移行します。";
+    } else if (roomState.phase === "night" && myAlive) {
+      const usedOnce = Boolean(roomState.usedOnceIds?.[clientId]);
+      if (myRole === "propagandist" && !usedOnce) {
+        $("extraSelect").style.display = "inline-block";
+        $("extraSelect").innerHTML = `<option value="">偽装CO役職を選択...</option>` +
+          Object.values(ROLE_META).map((m) => `<option value="${m.coName}">${m.coName}</option>`).join("");
+        $("extraSelect").disabled = false;
+        $("targetSelect").disabled = cands.length === 0;
+        $("doActionBtn").disabled = cands.length === 0;
+        $("doActionBtn").textContent = "偽装COを予約";
+        $("actionHint").textContent = "王都の扇動スピーカー：対象と偽装役職を選ぶと翌朝に嘘COログが流れます（1回限り）。";
+      } else if (myRole === "gambler" && !usedOnce) {
+        $("extraSelect").style.display = "inline-block";
+        $("extraSelect").innerHTML = `<option value="">賭ける陣営を選択...</option><option value="village">村陣営</option><option value="wolf">人狼陣営</option><option value="third">第三陣営</option>`;
+        $("extraSelect").disabled = false;
+        $("targetSelect").disabled = true;
+        $("doActionBtn").disabled = false;
+        $("doActionBtn").textContent = "勝利陣営に賭ける";
+        $("actionHint").textContent = "南映の闇ブローカー：最終勝利する陣営を1つ賭けてください（1回限り）。";
       } else {
-        const cands = entries.filter(([id, p]) => id !== clientId && p.alive);
-        cands.forEach(([id, p]) => {
-          const o1 = document.createElement("option");
-          o1.value = id;
-          o1.textContent = p.name;
-          sel.appendChild(o1);
-          if (canDayScale) {
-            const o2 = document.createElement("option");
-            o2.value = id;
-            o2.textContent = p.name;
-            exSel.appendChild(o2);
-          }
-        });
-        if (canNightAct && myRole === "propagandist") {
-          ROLE_KEYS.forEach((rk) => {
-            const o2 = document.createElement("option");
-            o2.value = ROLE_META[rk].coName;
-            o2.textContent = `偽装CO: ${ROLE_META[rk].coName}`;
-            exSel.appendChild(o2);
-          });
-        }
-      }
-    }
-    sel.disabled = !canAct;
-    $("doActionBtn").disabled = !(canVote || canNightAct || canDayScale);
-    exSel.disabled = !(canDayScale || (canNightAct && myRole === "propagandist"));
+        $("extraSelect").style.display = "none";
+        const isNightActive =
+          (APOSTLE_ROLES.includes(myRole)) ||
+          (myRole === "french_seer") ||
+          (myRole === "avenger" && !roomState.avengerTargets?.[clientId] && cands.length > 0) ||
+          (Number(roomState.day) >= 2 && ["nanzan", "french_knight", "double_spy"].includes(myRole)) ||
+          (["conspirator", "pact_messenger"].includes(myRole) && !usedOnce);
 
-    if (canDayScale) $("actionHint").textContent = "【天秤発動（即投票移行）】2人を選んで「決定」を押すと、即座に投票時間へ移行します！";
-    else if (canVote) $("actionHint").textContent = `処刑する対象を選択して決定（あなたの投票力：${myPower}票）`;
-    else if (canNightAct) $("actionHint").textContent = myRole === "french_seer"
-      ? "【直接占い】占いたい相手を選んで決定してください。"
-      : isApostle
-        ? "【使徒変身】対象を選んで決定すると陣営プールからランダム変身します。"
-        : "夜アクションの対象を選んで決定してください。";
-    else if (showTwinBtn) $("actionHint").textContent = "【双子キツネザル】対象を選んで「秘密の相方を選ぶ」を押してください。";
-    else if (isDay1Night) $("actionHint").textContent = "1日目の夜：占い師（直接占い）と使徒（変身）が行動可能です。";
-    else $("actionHint").textContent = "現在は選択アクションはありません。";
+        const isApostleOnly = APOSTLE_ROLES.includes(myRole);
+        $("targetSelect").disabled = !isNightActive || isApostleOnly;
+        $("doActionBtn").disabled = !isNightActive;
+        $("doActionBtn").textContent = isApostleOnly ? "変身する" : "夜行動を決定";
+        $("actionHint").textContent = isNightActive
+          ? (isApostleOnly ? "使徒の力でランダム変身を実行できます。" : "夜の対象を選んで決定してください。")
+          : "今夜実行できる夜アクションはありません。";
+      }
+    } else {
+      $("extraSelect").style.display = "none";
+      $("targetSelect").disabled = true;
+      $("extraSelect").disabled = true;
+      $("doActionBtn").disabled = true;
+      $("doActionBtn").textContent = "決定";
+      $("actionHint").textContent = "王都の天秤官は昼に2人を選んで決定すると即「投票時間」へ移行します。";
+    }
+
+    const aiCount = entries.filter(([, p]) => p?.isAi).length;
+    $("aiStatusText").textContent = `現在AI: ${aiCount}人 / 上限: ${MAX_AI_COUNT}人`;
+    $("addAiBtn").disabled = !(gmFlag && roomState.phase === "lobby" && aiCount < MAX_AI_COUNT);
+    $("clearAiBtn").disabled = !(gmFlag && roomState.phase === "lobby" && aiCount > 0);
   }
 
   $("joinBtn").onclick = joinRoom;
   $("leaveBtn").onclick = leaveRoom;
   $("startGameBtn").onclick = startGame;
   $("gmForceNextBtn").onclick = () => advancePhase(true);
-  $("preset5Btn").onclick = () => {
-    ROLE_KEYS.forEach((k) => { if (cntInputs[k]) cntInputs[k].value = DEFAULT_5_CONFIG[k] || 0; });
-    renderAll();
-  };
-  $("preset14Btn").onclick = () => {
-    ROLE_KEYS.forEach((k) => { if (cntInputs[k]) cntInputs[k].value = DEFAULT_14_CONFIG[k] || 0; });
-    renderAll();
-  };
-  $("saveRoleConfigBtn").onclick = async () => {
-    if (!isSelfGm()) return;
-    const cfg = {};
-    ROLE_KEYS.forEach((k) => { cfg[k] = Math.max(0, Number(cntInputs[k]?.value) || 0); });
-    await update(ref(db, `wolfRooms/${roomId}/state`), { roleConfig: cfg });
-    alert("役職配分を保存しました。");
-  };
-  $("agreeNextBtn").onclick = async () => {
-    if (roomState.nextPhaseVotes?.[clientId]) await remove(ref(db, `wolfRooms/${roomId}/state/nextPhaseVotes/${clientId}`));
-    else await update(ref(db, `wolfRooms/${roomId}/state/nextPhaseVotes`), { [clientId]: true });
-  };
   $("gmReturnLobbyBtn").onclick = async () => {
     if (!isSelfGm()) return;
     await update(ref(db, `wolfRooms/${roomId}/state`), {
@@ -1975,211 +2025,231 @@
       day: 0,
       winner: "",
       votes: {},
-      bonusVotes: {},
+      nightActions: {},
+      nightDoneIds: {},
       scalePair: null,
       activeDictatorId: "",
       phaseEndsAt: 0
     });
-    const reset = {};
-    Object.keys(playersMap).forEach((id) => { reset[`${id}/alive`] = true; });
-    if (Object.keys(reset).length) await update(ref(db, `wolfRooms/${roomId}/players`), reset);
-    $("gmBox").classList.remove("collapsed");
-    await addSys("GMがロビーへ戻しました。");
+    await addSys("GMによりロビーへ戻りました。");
   };
-  $("addAiBtn").onclick = async () => {
+
+  $("agreeNextBtn").onclick = async () => {
+    if (!roomId || !myAlive || playersMap[clientId]?.isAi) return;
+    const curVal = Boolean(roomState.nextPhaseVotes?.[clientId]);
+    await update(ref(db, `wolfRooms/${roomId}/state/nextPhaseVotes`), { [clientId]: !curVal });
+  };
+
+  $("preset5Btn").onclick = async () => {
     if (!isSelfGm()) return;
-    const req = Math.min(MAX_AI_COUNT, Math.max(0, Number($("aiAddCountInput").value) || 0));
-    const curAi = Object.values(playersMap).filter((p) => p.isAi).length;
-    const addN = Math.min(req, MAX_AI_COUNT - curAi);
-    for (let i = 0; i < addN; i++) {
-      const id = "ai_" + Math.random().toString(36).slice(2, 7);
-      await set(ref(db, `wolfRooms/${roomId}/players/${id}`), {
-        name: AI_NAME_CANDIDATES[(curAi + i) % AI_NAME_CANDIDATES.length],
-        alive: true,
-        isAi: true,
-        joinedAt: Date.now() + i
-      });
-    }
+    applyRoleConfigToInputs(DEFAULT_5_CONFIG);
+    await update(ref(db, `wolfRooms/${roomId}/state`), { roleConfig: { ...DEFAULT_5_CONFIG } });
+    await addSys("GMが5人戦プリセットを適用しました。");
   };
-  $("clearAiBtn").onclick = async () => {
-    for (const [id, p] of Object.entries(playersMap)) {
-      if (p.isAi) await remove(ref(db, `wolfRooms/${roomId}/players/${id}`));
-    }
+
+  $("preset14Btn").onclick = async () => {
+    if (!isSelfGm()) return;
+    applyRoleConfigToInputs(DEFAULT_14_CONFIG);
+    await update(ref(db, `wolfRooms/${roomId}/state`), { roleConfig: { ...DEFAULT_14_CONFIG } });
+    await addSys("GMが14人戦プリセットを適用しました。");
   };
+
+  $("saveRoleConfigBtn").onclick = async () => {
+    if (!isSelfGm()) return;
+    const cfg = readRoleConfigFromInputs();
+    await update(ref(db, `wolfRooms/${roomId}/state`), { roleConfig: cfg });
+    await addSys("GMが役職配分を保存しました。");
+  };
+
   $("clearBanBtn").onclick = async () => {
-    await set(ref(db, `wolfRooms/${roomId}/state/bannedIds`), {});
-  };
-
-  $("pickTwinBtn").onclick = async () => {
-    const tid = $("targetSelect").value;
-    if (!tid || tid === clientId || !playersMap[tid]?.alive) {
-      alert("秘密の相方にしたい生存者を選んでください。");
-      return;
-    }
-    await update(ref(db, `wolfRooms/${roomId}/state/twinPairs`), { [clientId]: tid, [tid]: clientId });
-    addPersonalNote(`「${playersMap[tid].name}」を秘密の相方に設定しました。`);
-    alert(`「${playersMap[tid].name}」を秘密の相方に設定しました。双子秘密談話と運命共有が有効になります。`);
-    renderAll();
-  };
-
-  $("doCoBtn").onclick = async () => {
-    const u = Number(roomState.coUsedByPlayer?.[clientId] || 0) + 1;
-    await update(ref(db, `wolfRooms/${roomId}/state/coMap`), { [clientId]: coSel.value });
-    await update(ref(db, `wolfRooms/${roomId}/state/coUsedByPlayer`), { [clientId]: u });
-    await addChat("co", myName, `私は【${coSel.value}】です（残りCO ${MAX_CO_LIMIT - u}回）`, clientId);
-  };
-
-  $("dictatorPowerBtn").onclick = async () => {
-    if (!myAlive || roomState.phase !== "day" || myRole !== "dictator" || roomState.usedOnceIds?.[clientId]) return;
-    const voteSec = Math.max(10, Number($("voteSecInput").value) || 25);
-    const nextTv = (Number(roomState.turnVersion) || 0) + 1;
-    await update(ref(db, `wolfRooms/${roomId}/state`), {
-      phase: "dictator_vote",
-      activeDictatorId: clientId,
-      votes: {},
-      usedOnceIds: { ...(roomState.usedOnceIds || {}), [clientId]: true },
-      phaseEndsAt: Date.now() + voteSec * 1000,
-      turnVersion: nextTv
-    });
-    await addSys(`【独裁者CO発動】${myName} が独裁者能力を発動！議論を打ち切り、独裁者による強制投票へ移行しました。`);
+    if (!isSelfGm()) return;
+    await update(ref(db, `wolfRooms/${roomId}/state`), { bannedIds: {} });
+    await addSys("GMがBANリストを解除しました。");
   };
 
   $("sendChatBtn").onclick = async () => {
-    const t = ($("chatInput").value || "").trim();
-    if (!t) return;
+    const txt = ($("chatInput").value || "").trim();
+    if (!txt || !roomId) return;
     $("chatInput").value = "";
-    const mySide = getEffectiveSide(myRole, roomState.day);
-    if ($("twinWhisperChk").checked && myRole === "twin_lemur") {
-      await addChat("twin", myName, t, clientId);
-    } else {
-      await addChat(mySide === "wolf" && (roomState.phase === "night" || $("dayWolfWhisperChk").checked) ? "wolf" : "chat", myName, t, clientId);
-    }
+    const type = $("dayWolfWhisperChk").checked ? "wolf" : $("twinWhisperChk").checked ? "twin" : "chat";
+    await addChat(type, myName, txt, clientId);
+  };
+  $("chatInput").onkeydown = (e) => { if (e.key === "Enter") $("sendChatBtn").click(); };
+
+  $("doCoBtn").onclick = async () => {
+    const roleName = $("coSelect").value;
+    const usedCo = Number(roomState.coUsedByPlayer?.[clientId] || 0);
+    if (!roleName || usedCo >= MAX_CO_LIMIT || !roomId) return;
+    await update(ref(db, `wolfRooms/${roomId}/state/coMap`), { [clientId]: roleName });
+    await update(ref(db, `wolfRooms/${roomId}/state/coUsedByPlayer`), { [clientId]: usedCo + 1 });
+    await addChat("co", myName, `私は【${roleName}】をCOします。`, clientId);
   };
 
-  $("sendDeadChatBtn").onclick = async () => {
-    const t = ($("deadChatInput").value || "").trim();
-    if (!t) return;
-    $("deadChatInput").value = "";
-    await push(ref(db, `wolfRooms/${roomId}/deadChats`), { sender: myName, text: t, at: Date.now() });
+  $("dictatorPowerBtn").onclick = async () => {
+    if (!roomId || !myAlive || myRole !== "dictator" || roomState.phase !== "day" || roomState.usedOnceIds?.[clientId]) return;
+    await update(ref(db, `wolfRooms/${roomId}/state`), {
+      phase: "dictator_vote",
+      votes: {},
+      activeDictatorId: clientId,
+      usedOnceIds: { ...(roomState.usedOnceIds || {}), [clientId]: true },
+      phaseEndsAt: Date.now() + (Math.max(10, Number($("voteSecInput").value) || 25)) * 1000,
+      turnVersion: (Number(roomState.turnVersion) || 0) + 1
+    });
+    await addChat("co", myName, "私は【独裁者】です！議論を打ち切り、強制投票へ移行します！", clientId);
   };
 
-  $("miniJumpBtn").onclick = async () => {
-    if (!roomId || myAlive || (Number(roomState.bonusVotes?.[clientId]) || 0) >= 1) return;
-    jumpCount += 1;
-    if (jumpCount >= 7) {
-      await update(ref(db, `wolfRooms/${roomId}/state/bonusVotes`), { [clientId]: 1 });
-      addPersonalNote("霊界ミニゲーム7回ジャンプ達成：投票権「+1票」を獲得！");
-      await addSys(`霊界ミニゲーム達成！${myName} が投票権「+1票」を獲得しました。`);
-    }
-    renderAll();
-  };
-
-  $("miniResetBtn").onclick = () => {
-    jumpCount = 0;
+  $("pickTwinBtn").onclick = async () => {
+    const t1 = $("targetSelect").value;
+    if (!t1 || !roomId || myRole !== "twin_lemur" || roomState.twinPairs?.[clientId]) return;
+    await update(ref(db, `wolfRooms/${roomId}/state/twinPairs`), {
+      [clientId]: t1,
+      [t1]: clientId
+    });
+    pushPersonalNote(`双子キツネザル：${playersMap[t1]?.name || t1} を秘密の相方に指定しました。`);
     renderAll();
   };
 
   $("doActionBtn").onclick = async () => {
-    const tid = $("targetSelect").value;
-    if (roomState.phase === "day" && myRole === "scale_judge") {
-      const tid2 = $("extraSelect").value;
-      if (!tid || !tid2 || tid === tid2) {
-        alert("異なる生存者2人を選択してください。");
-        return;
+    if (!roomId) return;
+    const t1 = $("targetSelect").value;
+
+    if (roomState.phase === "vote") {
+      if (!t1) return;
+      await update(ref(db, `wolfRooms/${roomId}/state/votes`), { [clientId]: t1 });
+      await addSys(`${myName} が投票を行いました。`);
+    } else if (roomState.phase === "dictator_vote") {
+      if (!t1 || myRole !== "dictator" || roomState.activeDictatorId !== clientId) return;
+      await update(ref(db, `wolfRooms/${roomId}/state/votes`), { [clientId]: t1 });
+      await addSys(`独裁者 ${myName} が処刑対象を選択しました。`);
+      if (isSelfGm()) {
+        await advancePhase(true);
       }
-      const voteSec = Math.max(10, Number($("voteSecInput").value) || 25);
-      const nextTv = (Number(roomState.turnVersion) || 0) + 1;
+    } else if (roomState.phase === "day" && myRole === "scale_judge") {
+      const t2 = $("extraSelect").value;
+      if (!t1 || !t2 || t1 === t2) return;
       await update(ref(db, `wolfRooms/${roomId}/state`), {
         phase: "vote",
         votes: {},
-        nextPhaseVotes: {},
-        scalePair: [tid, tid2],
-        dayScaleDoneIds: { ...(roomState.dayScaleDoneIds || {}), [clientId]: true },
-        phaseEndsAt: Date.now() + voteSec * 1000,
-        turnVersion: nextTv
+        scalePair: [t1, t2],
+        phaseEndsAt: Date.now() + (Math.max(10, Number($("voteSecInput").value) || 25)) * 1000,
+        turnVersion: (Number(roomState.turnVersion) || 0) + 1
       });
-      addPersonalNote(`天秤発動：${playersMap[tid]?.name} vs ${playersMap[tid2]?.name} で即投票時間へ移行。`);
-      await addSys(`【天秤発動・即投票移行】王都の天秤官が「${playersMap[tid]?.name}」と「${playersMap[tid2]?.name}」を天秤にかけ、即座に【投票時間】へ移行しました！`);
-      setTimeout(() => runAiTurn("vote", roomState.day, playersMap, rolesMap), 800);
-      return;
-    }
-
-    if (!tid) return;
-    if (roomState.phase === "vote" || roomState.phase === "dictator_vote") {
-      const power = getVotePower(clientId);
-      await update(ref(db, `wolfRooms/${roomId}/state/votes`), { [clientId]: tid });
-      await addSys(`${myName} が ${playersMap[tid]?.name} に投票しました（${power}票）。`);
+      await addSys(`王都の天秤官 ${myName} が ${playersMap[t1]?.name} と ${playersMap[t2]?.name} を天秤にかけ、即【投票時間】へ移行しました！`);
     } else if (roomState.phase === "night") {
       if (APOSTLE_ROLES.includes(myRole)) {
-        const pool = (myRole === "dark_apostle" ? DARK_POOL : myRole === "light_apostle" ? LIGHT_POOL : TWILIGHT_POOL).filter((r) => r !== myRole);
-        const nextRole = pool[Math.floor(Math.random() * pool.length)] || "commoner";
-        myRole = nextRole;
-        await update(ref(db, `wolfRooms/${roomId}/roles`), { [clientId]: nextRole });
-        await update(ref(db, `wolfRooms/${roomId}/state/nightDoneIds`), { [clientId]: true });
-        addPersonalNote(`使徒変身完了：「${ROLE_META[nextRole]?.label || nextRole}」へ変身。`);
-        alert(`使徒変身完了！「${ROLE_META[nextRole]?.label || nextRole}」に変身しました！`);
+        const pool = (myRole === "dark_apostle" ? DARK_POOL : myRole === "light_apostle" ? LIGHT_POOL : TWILIGHT_POOL).filter((x) => x !== myRole);
+        const nextR = pool[Math.floor(Math.random() * pool.length)] || "commoner";
+        myRole = nextR;
+        await update(ref(db, `wolfRooms/${roomId}/roles`), { [clientId]: nextR });
+        pushPersonalNote(`${roomState.day}日目夜：使徒の力で「${ROLE_META[nextR]?.label || nextR}」に変身しました。`);
+        renderAll();
+      } else if (myRole === "gambler" && !roomState.usedOnceIds?.[clientId]) {
+        const betSide = $("extraSelect").value;
+        if (!betSide) return;
+        const sideLabel = betSide === "village" ? "村陣営" : betSide === "wolf" ? "人狼陣営" : "第三陣営";
+        await update(ref(db, `wolfRooms/${roomId}/state/gamblerBets`), { [clientId]: betSide });
+        await update(ref(db, `wolfRooms/${roomId}/state/usedOnceIds`), { ...(roomState.usedOnceIds || {}), [clientId]: true });
+        pushPersonalNote(`${roomState.day}日目夜：南映の闇ブローカーとして「${sideLabel}」の勝利に賭けました。`);
+        renderAll();
+      } else if (myRole === "avenger" && !roomState.avengerTargets?.[clientId]) {
+        if (!t1) return;
+        await update(ref(db, `wolfRooms/${roomId}/state/avengerTargets`), { [clientId]: t1 });
+        pushPersonalNote(`${roomState.day}日目夜：${playersMap[t1]?.name} を「宿敵」に指定しました。`);
+        renderAll();
+      } else if (myRole === "propagandist" && !roomState.usedOnceIds?.[clientId]) {
+        const fakeRole = $("extraSelect").value;
+        if (!t1 || !fakeRole) return;
+        const nextQueue = [...(roomState.fakeCoQueue || []), { targetId: t1, fakeRoleName: fakeRole }];
+        await update(ref(db, `wolfRooms/${roomId}/state`), {
+          fakeCoQueue: nextQueue,
+          usedOnceIds: { ...(roomState.usedOnceIds || {}), [clientId]: true }
+        });
+        pushPersonalNote(`${roomState.day}日目夜：${playersMap[t1]?.name} に「${fakeRole}」の嘘COを仕込みました。`);
+        renderAll();
       } else if (myRole === "french_seer") {
-        await update(ref(db, `wolfRooms/${roomId}/state/nightActions`), { [clientId]: { role: myRole, target: tid } });
-        await update(ref(db, `wolfRooms/${roomId}/state/nightDoneIds`), { [clientId]: true });
-        const isBlack = rolesMap[tid] === "nanzan" || Boolean(roomState.framedWolfIds?.[tid]);
-        const resLabel = isBlack ? "ナンザン（黒）" : "ナンザンではない（白）";
-        addPersonalNote(`直接占い：${playersMap[tid]?.name} → ${resLabel}`);
-        alert(`直接占い結果：${playersMap[tid]?.name} は「${resLabel}」です。`);
-      } else if (myRole === "conspirator") {
+        if (!t1) return;
+        const isBlack = rolesMap[t1] === "nanzan" || Boolean(roomState.framedWolfIds?.[t1]);
+        pushPersonalNote(`${roomState.day}日目夜：${playersMap[t1]?.name} を占い、「${isBlack ? "ナンザン（黒）" : "ナンザンではない（白）"}」と判明。`);
+      } else if (myRole === "conspirator" && !roomState.usedOnceIds?.[clientId]) {
+        if (!t1) return;
         await update(ref(db, `wolfRooms/${roomId}/state`), {
-          framedWolfIds: { ...(roomState.framedWolfIds || {}), [tid]: true },
-          usedOnceIds: { ...(roomState.usedOnceIds || {}), [clientId]: true },
-          nightDoneIds: { ...(roomState.nightDoneIds || {}), [clientId]: true }
+          framedWolfIds: { ...(roomState.framedWolfIds || {}), [t1]: true },
+          usedOnceIds: { ...(roomState.usedOnceIds || {}), [clientId]: true }
         });
-        addPersonalNote(`謀略官：${playersMap[tid]?.name} をナンザン（黒）に偽装。`);
-        alert(`【謀略官】${playersMap[tid]?.name} を次の夜まで「ナンザン（黒）」に偽装しました。`);
-      } else if (myRole === "propagandist") {
-        const fakeName = $("extraSelect").value || "平民";
-        await update(ref(db, `wolfRooms/${roomId}/state`), {
-          fakeCoQueue: [...(roomState.fakeCoQueue || []), { targetId: tid, fakeRoleName: fakeName }],
-          usedOnceIds: { ...(roomState.usedOnceIds || {}), [clientId]: true },
-          nightDoneIds: { ...(roomState.nightDoneIds || {}), [clientId]: true }
+        pushPersonalNote(`${roomState.day}日目夜：${playersMap[t1]?.name} の占い結果を「ナンザン（黒）」に偽装しました。`);
+        renderAll();
+      } else if (myRole === "pact_messenger" && !roomState.usedOnceIds?.[clientId]) {
+        if (!t1) return;
+        const isVillage = getEffectiveSide(rolesMap[t1], roomState.day) === "village";
+        await update(ref(db, `wolfRooms/${roomId}/state/usedOnceIds`), { ...(roomState.usedOnceIds || {}), [clientId]: true });
+        pushPersonalNote(`${roomState.day}日目夜：${playersMap[t1]?.name} は「${isVillage ? "村陣営である" : "村陣営ではない"}」と確認。`);
+        renderAll();
+      } else if (myRole === "double_spy" && Number(roomState.day) >= 2) {
+        if (!t1) return;
+        const acted = Boolean(roomState.nightActions?.[t1]);
+        pushPersonalNote(`${roomState.day}日目夜：${playersMap[t1]?.name} は今夜「${acted ? "夜アクションを実行した" : "夜アクションを実行していない"}」と探知。`);
+      } else if (Number(roomState.day) >= 2 && ["nanzan", "french_knight"].includes(myRole)) {
+        if (!t1) return;
+        await update(ref(db, `wolfRooms/${roomId}/state/nightActions`), {
+          [clientId]: { role: myRole, target: t1 }
         });
-        addPersonalNote(`扇動スピーカー：翌朝 ${playersMap[tid]?.name} に「${fakeName} CO」を流す予約。`);
-        alert(`【扇動スピーカー】翌朝に ${playersMap[tid]?.name} の「${fakeName} CO」を流すようセットしました。`);
-      } else if (myRole === "double_spy") {
-        const acted = Boolean(roomState.nightActions?.[tid] || roomState.nightDoneIds?.[tid]);
-        await update(ref(db, `wolfRooms/${roomId}/state/nightDoneIds`), { [clientId]: true });
-        const actLabel = acted ? "実行した" : "実行していない";
-        addPersonalNote(`二重スパイ：${playersMap[tid]?.name} は夜アクションを「${actLabel}」`);
-        alert(`【二重スパイ】${playersMap[tid]?.name} は今夜アクションを「${actLabel}」ようです。`);
-      } else if (myRole === "pact_messenger") {
-        const isVil = getEffectiveSide(rolesMap[tid], roomState.day) === "village";
-        await update(ref(db, `wolfRooms/${roomId}/state`), {
-          usedOnceIds: { ...(roomState.usedOnceIds || {}), [clientId]: true },
-          nightDoneIds: { ...(roomState.nightDoneIds || {}), [clientId]: true }
-        });
-        const vilLabel = isVil ? "村陣営である" : "村陣営ではない";
-        addPersonalNote(`密約の使者：${playersMap[tid]?.name} は「${vilLabel}」`);
-        alert(`【密約の使者】${playersMap[tid]?.name} は「${vilLabel}」と判明しました。`);
-      } else if (myRole === "gambler") {
-        await update(ref(db, `wolfRooms/${roomId}/state`), {
-          gamblerBets: { ...(roomState.gamblerBets || {}), [clientId]: tid },
-          nightDoneIds: { ...(roomState.nightDoneIds || {}), [clientId]: true }
-        });
-        addPersonalNote(`闇ブローカー：勝利陣営「${tid}」に賭けました。`);
-        alert(`【闇ブローカー】賭け対象を保存しました。`);
-      } else if (myRole === "avenger") {
-        await update(ref(db, `wolfRooms/${roomId}/state`), {
-          avengerTargets: { ...(roomState.avengerTargets || {}), [clientId]: tid },
-          nightDoneIds: { ...(roomState.nightDoneIds || {}), [clientId]: true }
-        });
-        addPersonalNote(`復讐の亡命貴族：${playersMap[tid]?.name} を宿敵に設定。`);
-        alert(`【復讐の亡命貴族】${playersMap[tid]?.name} を宿敵に設定しました。`);
-      } else {
-        await update(ref(db, `wolfRooms/${roomId}/state/nightActions`), { [clientId]: { role: myRole, target: tid } });
-        await update(ref(db, `wolfRooms/${roomId}/state/nightDoneIds`), { [clientId]: true });
-        addPersonalNote(`夜アクション実行：${ROLE_META[myRole]?.coName || myRole} → ${playersMap[tid]?.name}`);
-        alert("夜アクションを実行しました。");
+        pushPersonalNote(`${roomState.day}日目夜：${playersMap[t1]?.name} を対象に選択しました。`);
       }
     }
   };
 
+  $("sendDeadChatBtn").onclick = async () => {
+    const txt = ($("deadChatInput").value || "").trim();
+    if (!txt || !roomId) return;
+    $("deadChatInput").value = "";
+    await push(ref(db, `wolfRooms/${roomId}/deadChats`), { sender: myName, text: txt, at: Date.now() });
+  };
+  $("deadChatInput").onkeydown = (e) => { if (e.key === "Enter") $("sendDeadChatBtn").click(); };
+
+  $("miniJumpBtn").onclick = async () => {
+    if (!roomId) return;
+    jumpCount++;
+    if (jumpCount >= 7) {
+      jumpCount = 0;
+      const curB = Number(roomState.bonusVotes?.[clientId] || 0) + 1;
+      await update(ref(db, `wolfRooms/${roomId}/state/bonusVotes`), { [clientId]: curB });
+      $("miniGameStatus").textContent = `7回達成！投票権 +1票を獲得しました（現在ボーナス: +${curB}票）`;
+      $("miniJumpBtn").textContent = `ジャンプ！（0 / 7）`;
+      renderAll();
+    } else {
+      $("miniJumpBtn").textContent = `ジャンプ！（${jumpCount} / 7）`;
+    }
+  };
+  $("miniResetBtn").onclick = () => {
+    jumpCount = 0;
+    $("miniJumpBtn").textContent = `ジャンプ！（0 / 7）`;
+  };
+
+  $("addAiBtn").onclick = async () => {
+    if (!isSelfGm() || roomState.phase !== "lobby") return;
+    const curAi = Object.values(playersMap).filter((p) => p?.isAi).length;
+    const want = Math.max(0, Math.min(MAX_AI_COUNT - curAi, Number($("aiAddCountInput").value) || 0));
+    if (!want) return;
+    const patch = {};
+    for (let i = 0; i < want; i++) {
+      const idx = curAi + i;
+      const aiId = `ai_${idx + 1}_${Math.random().toString(36).slice(2, 6)}`;
+      patch[aiId] = { name: AI_NAME_CANDIDATES[idx] || `AI_${idx + 1}`, alive: true, isAi: true, joinedAt: Date.now() + i };
+    }
+    await update(ref(db, `wolfRooms/${roomId}/players`), patch);
+  };
+
+  $("clearAiBtn").onclick = async () => {
+    if (!isSelfGm() || roomState.phase !== "lobby") return;
+    for (const [uid, p] of Object.entries(playersMap)) {
+      if (p?.isAi) {
+        await remove(ref(db, `wolfRooms/${roomId}/players/${uid}`));
+        await remove(ref(db, `wolfRooms/${roomId}/roles/${uid}`));
+      }
+    }
+  };
+
+  applyRoleConfigToInputs(DEFAULT_5_CONFIG);
   renderAll();
 </script>
 </body>
