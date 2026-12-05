@@ -3,96 +3,463 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ナンザン人狼（天秤即投票・占い師直接占い・全機能復元版）</title>
+<title>ナンザン人狼（完全版）</title>
 <style>
-  * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; background: #090d16; color: #f8fafc; font-family: "Yu Gothic", sans-serif; display: flex; flex-direction: column; align-items: center; padding: 14px; gap: 12px; }
-  .card { width: min(1120px, 100%); background: #121a2b; border: 1px solid #2b3a55; border-radius: 14px; padding: 16px; box-shadow: 0 0 24px rgba(0, 0, 0, 0.5); }
-  .top-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-  h1 { margin: 0; font-size: 20px; color: #fbbf24; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  input, select { background: #090d16; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; padding: 6px 9px; font-size: 12.5px; font-family: "Yu Gothic", sans-serif; }
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #090d16;
+    color: #f8fafc;
+    font-family: "Yu Gothic", "Meiryo", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .card {
+    width: min(1200px, 100%);
+    background: #121a2b;
+    border: 1px solid #2b3a55;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 0 26px rgba(0, 0, 0, 0.58);
+  }
+
+  .top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 20px;
+    color: #fbbf24;
+    letter-spacing: 0.03em;
+  }
+
+  .sub-caption {
+    font-size: 11.5px;
+    color: #94a3b8;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  input, select {
+    background: #090d16;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 12.5px;
+    font-family: "Yu Gothic", "Meiryo", sans-serif;
+  }
+
   input.room { width: 115px; text-transform: uppercase; }
-  input.name { width: 140px; }
-  input.num-role { width: 54px; }
-  button { background: #eab308; color: #090d16; border: none; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: bold; cursor: pointer; font-family: "Yu Gothic", sans-serif; }
+  input.name { width: 145px; }
+  input.num-role { width: 56px; }
+
+  button {
+    background: #eab308;
+    color: #090d16;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: "Yu Gothic", "Meiryo", sans-serif;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+
   button:hover:not(:disabled) { background: #facc15; }
+  button:active:not(:disabled) { transform: translateY(1px); }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
+
   button.secondary { background: #1e293b; color: #f8fafc; border: 1px solid #475569; }
   button.secondary:hover:not(:disabled) { background: #334155; }
+  button.secondary.active-tab { background: #2563eb; border-color: #60a5fa; color: #ffffff; }
+
   button.co-btn { background: #0284c7; color: #f0f9ff; }
   button.co-btn:hover:not(:disabled) { background: #0ea5e9; }
+
   button.dictator-btn { background: #dc2626; color: #fef2f2; border: 1px solid #fca5a5; }
+  button.dictator-btn:hover:not(:disabled) { background: #ef4444; }
+
   button.manual-btn { background: #0f766e; color: #f0fdfa; border: 1px solid #2dd4bf; }
+  button.manual-btn:hover:not(:disabled) { background: #14b8a6; color: #042f2e; }
+
   button.ai-btn { background: #7c3aed; color: #f5f3ff; border: 1px solid #c4b5fd; }
+  button.ai-btn:hover:not(:disabled) { background: #8b5cf6; }
+
   button.mini-btn { padding: 3px 7px; font-size: 10.5px; border-radius: 5px; }
   button.ban-btn { background: #991b1b; color: #fecaca; border: 1px solid #f87171; }
+  button.ban-btn:hover:not(:disabled) { background: #b91c1c; }
+
   button.gm-give-btn { background: #0369a1; color: #e0f2fe; border: 1px solid #38bdf8; }
-  .hero-phase-banner { border-radius: 14px; padding: 16px 20px; margin-bottom: 14px; text-align: center; border: 3px solid #475569; transition: all 0.25s ease; }
+  button.gm-give-btn:hover:not(:disabled) { background: #0284c7; }
+
+  .hero-phase-banner {
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    text-align: center;
+    border: 3px solid #475569;
+    transition: all 0.25s ease;
+  }
+
   .hero-phase-banner.phase-lobby { background: linear-gradient(135deg, #1e293b, #0f172a); border-color: #64748b; }
   .hero-phase-banner.phase-day { background: linear-gradient(135deg, #92400e, #451a03); border-color: #fbbf24; }
   .hero-phase-banner.phase-vote { background: linear-gradient(135deg, #991b1b, #450a0a); border-color: #f87171; }
   .hero-phase-banner.phase-dictator_vote { background: linear-gradient(135deg, #be123c, #4c0519); border-color: #fda4af; }
   .hero-phase-banner.phase-night { background: linear-gradient(135deg, #1e1b4b, #090d16); border-color: #818cf8; }
   .hero-phase-banner.phase-ended { background: linear-gradient(135deg, #065f46, #022c22); border-color: #34d399; }
+
   .hero-day-sub { font-size: 13.5px; font-weight: bold; color: #fde68a; letter-spacing: 0.06em; }
   .hero-phase-title { font-size: 28px; font-weight: bold; margin: 4px 0 6px; color: #ffffff; text-shadow: 0 3px 10px rgba(0, 0, 0, 0.55); }
   .hero-phase-guide { font-size: 13.5px; font-weight: bold; color: #e2e8f0; margin-bottom: 10px; }
   .hero-controls-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .timer-pill { background: #090d16; border: 2px solid #fbbf24; color: #fde047; padding: 6px 16px; border-radius: 999px; font-weight: bold; font-size: 16px; }
+
+  .timer-pill {
+    background: #090d16;
+    border: 2px solid #fbbf24;
+    color: #fde047;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-weight: bold;
+    font-size: 16px;
+  }
+
   .timer-pill.urgent { background: #7f1d1d; border-color: #f87171; color: #fecaca; }
-  .co-limit-pill { background: rgba(2, 132, 199, 0.25); border: 1px solid #38bdf8; color: #bae6fd; padding: 6px 14px; border-radius: 999px; font-weight: bold; font-size: 13px; }
-  .gm-box { background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 12px; }
-  .gm-header-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+
+  .co-limit-pill {
+    background: rgba(2, 132, 199, 0.25);
+    border: 1px solid #38bdf8;
+    color: #bae6fd;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: bold;
+    font-size: 13px;
+  }
+
+  .gm-box {
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 12px;
+  }
+
+  .gm-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
   .gm-title { font-weight: bold; color: #7dd3fc; }
   .gm-body { margin-top: 10px; }
   .gm-box.collapsed .gm-body { display: none; }
-  .ai-control-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: rgba(124, 58, 237, 0.14); border: 1px solid rgba(196, 181, 253, 0.4); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
-  .role-counts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 7px; align-items: center; margin-bottom: 8px; }
-  .role-counts-grid label { display: flex; justify-content: space-between; align-items: center; gap: 4px; background: rgba(9, 13, 22, 0.75); padding: 5px 8px; border-radius: 6px; border: 1px solid #2b3a55; color: #e2e8f0; }
-  .my-role-box { background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.45); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 13px; line-height: 1.55; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1.35fr; gap: 12px; }
-  @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
-  .panel-title { font-size: 13px; font-weight: bold; color: #fde68a; margin-bottom: 8px; }
-  .player-list { display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; }
-  .player-card { display: flex; justify-content: space-between; align-items: center; background: #090d16; border: 1px solid #2b3a55; border-radius: 8px; padding: 7px 10px; font-size: 12px; gap: 6px; }
+
+  .ai-control-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: rgba(124, 58, 237, 0.14);
+    border: 1px solid rgba(196, 181, 253, 0.4);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+
+  .role-counts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+    gap: 7px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .role-counts-grid label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    background: rgba(9, 13, 22, 0.75);
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid #2b3a55;
+    color: #e2e8f0;
+  }
+
+  .my-role-box {
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .status-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: #090d16;
+    border: 1px solid #2b3a55;
+    border-radius: 8px;
+    padding: 7px 11px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 780px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .panel-title {
+    font-size: 13px;
+    font-weight: bold;
+    color: #fde68a;
+    margin-bottom: 8px;
+  }
+
+  .player-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 390px;
+    overflow-y: auto;
+  }
+
+  .player-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #090d16;
+    border: 1px solid #2b3a55;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
   .player-card.dead .player-name-wrap { opacity: 0.58; text-decoration: line-through; }
   .player-card.me { border-color: #fbbf24; }
   .player-right-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
   .tag-gm { background: #0369a1; color: #e0f2fe; font-size: 10px; padding: 2px 5px; border-radius: 5px; margin-left: 4px; }
   .tag-ai { background: #6d28d9; color: #ede9fe; font-size: 10px; padding: 2px 5px; border-radius: 5px; margin-left: 4px; }
   .tag-co { background: #1e3a8a; color: #bfdbfe; font-size: 10px; padding: 2px 5px; border-radius: 5px; margin-left: 4px; }
   .tag-dead { background: #7f1d1d; color: #fecaca; font-size: 10.5px; padding: 2px 6px; border-radius: 6px; }
   .tag-vote { background: #b45309; color: #fef3c7; font-size: 10px; padding: 2px 5px; border-radius: 5px; margin-left: 4px; }
-  .chat-stage-wrap { position: relative; margin-bottom: 8px; }
-  .chat-log { background: #090d16; border: 1px solid #2b3a55; border-radius: 10px; padding: 10px; height: 225px; overflow-y: auto; font-size: 12.5px; display: flex; flex-direction: column; gap: 5px; }
-  .chat-phase-flash { position: absolute; inset: 0; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 14px; pointer-events: none; opacity: 0; transform: scale(0.95); transition: opacity 0.16s ease, transform 0.16s ease; z-index: 20; backdrop-filter: blur(4px); border: 2px solid #fbbf24; }
+  .tag-scale { background: #0f766e; color: #ccfbf1; font-size: 10px; padding: 2px 5px; border-radius: 5px; margin-left: 4px; }
+  .tag-done { background: #14532d; color: #bbf7d0; font-size: 10px; padding: 2px 5px; border-radius: 5px; margin-left: 4px; }
+  .tag-twin { background: #86198f; color: #fae8ff; font-size: 10px; padding: 2px 5px; border-radius: 5px; margin-left: 4px; }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+
+  .chat-stage-wrap {
+    position: relative;
+    margin-bottom: 8px;
+  }
+
+  .chat-log {
+    background: #090d16;
+    border: 1px solid #2b3a55;
+    border-radius: 10px;
+    padding: 10px;
+    height: 230px;
+    overflow-y: auto;
+    font-size: 12.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .chat-phase-flash {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 14px;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.95);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    z-index: 20;
+    backdrop-filter: blur(4px);
+    border: 2px solid #fbbf24;
+  }
+
   .chat-phase-flash.show { opacity: 1; transform: scale(1); }
   .chat-phase-flash.flash-day { background: rgba(120, 53, 15, 0.9); border-color: #fbbf24; }
   .chat-phase-flash.flash-vote { background: rgba(127, 29, 29, 0.92); border-color: #f87171; }
   .chat-phase-flash.flash-dictator_vote { background: rgba(159, 18, 57, 0.92); border-color: #fda4af; }
   .chat-phase-flash.flash-night { background: rgba(23, 21, 59, 0.93); border-color: #818cf8; }
   .chat-phase-flash.flash-ended { background: rgba(6, 78, 59, 0.93); border-color: #34d399; }
+
   .flash-day-label { font-size: 13px; font-weight: bold; color: #fde68a; margin-bottom: 4px; }
   .flash-main-label { font-size: 28px; font-weight: bold; color: #ffffff; text-shadow: 0 3px 12px rgba(0, 0, 0, 0.7); }
   .flash-sub-label { font-size: 12.5px; font-weight: bold; color: #e2e8f0; margin-top: 4px; }
+
   .msg-sys { color: #93c5fd; font-weight: bold; }
   .msg-co { color: #67e8f9; font-weight: bold; }
   .msg-wolf { color: #fca5a5; }
   .msg-twin { color: #f5d0fe; font-weight: bold; }
   .msg-chat { color: #f8fafc; }
-  .secret-toggle { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; border-radius: 8px; padding: 5px 9px; cursor: pointer; user-select: none; }
+
+  .secret-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    border-radius: 8px;
+    padding: 5px 9px;
+    cursor: pointer;
+    user-select: none;
+  }
+
   .wolf-whisper-toggle { color: #fca5a5; background: rgba(127, 29, 29, 0.35); border: 1px solid rgba(248, 113, 113, 0.5); }
   .twin-whisper-toggle { color: #f5d0fe; background: rgba(134, 25, 143, 0.35); border: 1px solid rgba(232, 121, 249, 0.55); }
-  .dead-chat-box { margin-top: 12px; background: #090d16; border: 1px solid #475569; border-radius: 10px; padding: 12px; }
-  .dead-chat-log { background: #060911; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; height: 115px; overflow-y: auto; font-size: 12px; display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+
+  .note-box {
+    margin-top: 12px;
+    background: #090d16;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .note-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 110px;
+    overflow-y: auto;
+    color: #e2e8f0;
+  }
+
+  .dead-chat-box {
+    margin-top: 12px;
+    background: #090d16;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    padding: 12px;
+  }
+
+  .dead-chat-log {
+    background: #060911;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 8px 10px;
+    height: 115px;
+    overflow-y: auto;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+
   .msg-dead { color: #cbd5e1; }
-  .minigame-panel { background: #0b1324; border: 1px solid #38bdf8; border-radius: 8px; padding: 8px 10px; margin-top: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-  .action-box { margin-top: 12px; background: #090d16; border: 1px solid #334155; border-radius: 10px; padding: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+
+  .minigame-panel {
+    background: #0b1324;
+    border: 1px solid #38bdf8;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .action-box {
+    margin-top: 12px;
+    background: #090d16;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
   .modal-backdrop.hidden { display: none; }
-  .modal-box { width: min(820px, 100%); max-height: 86vh; overflow-y: auto; background: #121a2b; border: 2px solid #fbbf24; border-radius: 14px; padding: 18px 20px; box-shadow: 0 0 32px rgba(251, 191, 36, 0.25); }
-  .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2b3a55; padding-bottom: 10px; margin-bottom: 14px; }
+
+  .modal-box {
+    width: min(880px, 100%);
+    max-height: 86vh;
+    overflow-y: auto;
+    background: #121a2b;
+    border: 2px solid #fbbf24;
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 0 32px rgba(251, 191, 36, 0.25);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #2b3a55;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+
   .modal-header h2 { margin: 0; font-size: 18px; color: #fbbf24; }
   .manual-section { margin-bottom: 14px; font-size: 13px; line-height: 1.6; color: #e2e8f0; }
   .manual-section h3 { margin: 0 0 6px; font-size: 14.5px; color: #7dd3fc; }
@@ -104,7 +471,10 @@
 
 <div class="card">
   <div class="top-header">
-    <h1>ナンザン人狼（天秤即投票・占い師直接占い・全機能復元版）</h1>
+    <div>
+      <h1>ナンザン人狼（完全版）</h1>
+      <div class="sub-caption">対抗CO・嘘CO調整／疑惑スコア投票／襲撃・護衛優先度／個人調査ノート＆チャットフィルタ／1日目夜スタート・天秤即投票</div>
+    </div>
     <button id="openManualBtn" type="button" class="manual-btn">説明書を開く</button>
   </div>
   <div class="row">
@@ -116,14 +486,14 @@
     <button id="joinBtn" type="button">入室する</button>
     <button id="leaveBtn" type="button" class="secondary" disabled>退出</button>
   </div>
-  <div id="statusText" style="margin-top:8px; font-size:12px; color:#93c5fd;">未接続：1番入室者がGMに確定します。同じ名前で再入室すると役職を引き継ぎます。</div>
+  <div id="statusText" style="margin-top:8px; font-size:12px; color:#93c5fd;">未接続：1番入室者がGMに確定します。同じ名前で再入室すると役職・CO回数・投票ボーナスを引き継ぎます。</div>
 </div>
 
 <div class="card" id="gameCard">
   <div id="heroPhaseBanner" class="hero-phase-banner phase-lobby">
     <div class="hero-day-sub" id="dayText">0日目 / 準備中</div>
     <div class="hero-phase-title" id="phaseBadge">ロビー待機中</div>
-    <div class="hero-phase-guide" id="phaseGuideText">1日目は「夜」からスタート（占い師・使徒は1日目夜から行動可能／天秤発動で即投票時間へ移行）</div>
+    <div class="hero-phase-guide" id="phaseGuideText">1日目は「夜」からスタート（占い師直接占・使徒変身可／天秤発動で即投票時間へ移行）</div>
     <div class="hero-controls-row">
       <span id="timerPill" class="timer-pill">残り --:--</span>
       <span id="coRemainPill" class="co-limit-pill">あなたのCO残り回数: 3 / 3 回</span>
@@ -182,7 +552,13 @@
     </div>
   </div>
 
-  <div id="myRoleBox" class="my-role-box">あなたの役職：<strong>未割り当て</strong>（1日目の夜からスタートし、占い師と使徒は1日目夜から行動できます）</div>
+  <div id="myRoleBox" class="my-role-box">あなたの役職：<strong>未割り当て</strong>（1日目の夜からスタートし、占い師は直接占い・使徒は変身が可能です）</div>
+
+  <div class="status-strip" id="statusStrip">
+    <span id="aliveSummaryText">生存: 0人 / 全体: 0人</span>
+    <span id="scaleStatusText">天秤状態: なし（発動で即投票時間へ移行）</span>
+    <span id="specialEffectSummaryText">特殊状態: なし</span>
+  </div>
 
   <div class="grid-2">
     <div>
@@ -192,6 +568,13 @@
 
     <div>
       <div class="panel-title">議論・CO・投票ログチャット</div>
+      <div class="filter-bar">
+        <button type="button" class="secondary mini-btn active-tab" data-filter="all">すべて</button>
+        <button type="button" class="secondary mini-btn" data-filter="sys">システム・投票</button>
+        <button type="button" class="secondary mini-btn" data-filter="co">CO宣言</button>
+        <button type="button" class="secondary mini-btn" data-filter="secret">密談・双子</button>
+        <button type="button" class="secondary mini-btn" data-filter="chat">通常発言</button>
+      </div>
       <div class="chat-stage-wrap">
         <div id="chatLog" class="chat-log"></div>
         <div id="chatPhaseFlash" class="chat-phase-flash">
@@ -217,9 +600,16 @@
   <div class="action-box" id="actionBox">
     <span id="actionHint" style="font-size:13px; color:#cbd5e1;">王都の天秤官は昼に2人を選んで決定すると即「投票時間」へ移行します。</span>
     <select id="targetSelect" disabled><option value="">対象1を選択...</option></select>
-    <select id="extraSelect" style="display:none;" disabled><option value="">対象2を選択...</option></select>
+    <select id="extraSelect" style="display:none;" disabled><option value="">対象2 / オプション...</option></select>
     <button id="doActionBtn" type="button" disabled>決定</button>
     <button id="pickTwinBtn" type="button" class="secondary" style="display:none;" disabled>秘密の相方を選ぶ</button>
+  </div>
+
+  <div class="note-box">
+    <div class="panel-title" style="margin-bottom:6px;">個人調査・変身ノート（自分だけに記録される判定履歴）</div>
+    <div id="personalNotesList" class="note-list">
+      <div>まだ調査・変身履歴はありません。</div>
+    </div>
   </div>
 
   <div class="dead-chat-box" id="deadChatBox">
@@ -254,44 +644,6 @@
         <li><strong>1日目「夜」からスタート：</strong>開始直後は1日目の夜です。1日目夜から占い師（直接占い）と使徒（変身）が行動できます。</li>
         <li><strong>王都の天秤官（発動で即投票時間）：</strong>昼の議論時間中に生存者2人を選んで決定すると、即座に「投票時間」へ移行し、その2人の得票を比較します（同数なら両方処刑）。</li>
         <li><strong>使徒（闇・光・狭間）：</strong>1日目夜から変身アクションを実行でき、それぞれの陣営プールからランダム役職へ変身します。</li>
-        <li><strong>霊界ミニゲーム＆投票先表示：</strong>死亡後は霊界チャット・全役職観戦・7回ジャンプで「投票権 +1票」を獲得できます。誰が誰に投票したかも表示されます。</li>
-      </ul>
-    </div>
-    <div class="manual-section">
-      <h3>2. 【人狼陣営】ナンザンとマダガスカル反乱勢力</h3>
-      <ul>
-        <li><strong>ナンザン：</strong>2日目以降の夜に1人を襲撃。昼夜問わず人狼陣営密談が可能。</li>
-        <li><strong>狂人：</strong>ナンザンと昼夜問わず密談可能。占われても「ナンザンではない」と判定されます。</li>
-        <li><strong>マダガスカル謀略官：</strong>1ゲーム1回、夜に1人の占い結果を次の夜まで「ナンザン（黒）」に偽装できます。</li>
-        <li><strong>王都の扇動スピーカー：</strong>1ゲーム1回、夜に1人と偽装役職を選び、翌朝にその人の名前で勝手に嘘COログを流せます。</li>
-        <li><strong>闇の使徒：</strong>1日目夜から実行可能。人狼陣営の役職からランダムで1つに変身します。</li>
-      </ul>
-    </div>
-    <div class="manual-section">
-      <h3>3. 【村陣営】フランス総督府と王都の市民</h3>
-      <ul>
-        <li><strong>フランス兵（占い）：</strong>1日目夜から直接1人を占い、「ナンザンか」を知れます。</li>
-        <li><strong>フランス兵（騎士）：</strong>2日目以降の夜に1人をナンザンの襲撃から護衛できます。</li>
-        <li><strong>王宮の記録官：</strong>投票時間の処刑で吊られた人物が「ナンザンだったか」を翌朝に自動で知れます。</li>
-        <li><strong>王都の天秤官：</strong>「昼」に生存者2人を天秤にかけて決定すると即「投票時間」へ移行し、2人の得票が多い方を処刑します（同数なら両方処刑）。</li>
-        <li><strong>総督府の二重スパイ：</strong>2日目以降の夜に1人を選び、「その夜に夜アクションを実行したか」を探れます。</li>
-        <li><strong>密約の使者：</strong>1ゲーム1回、夜に1人が「村陣営かどうか」を確認できます。</li>
-        <li><strong>独裁者：</strong>1ゲーム1回、昼に「独裁者CO発動」を押すと強制投票へ移行します。</li>
-        <li><strong>独立義勇軍の爆弾魔：</strong>処刑または夜の襲撃で殺されると、投票者または襲撃者から1人を道連れにします。</li>
-        <li><strong>光の使徒：</strong>1日目夜から実行可能。村陣営の役職からランダムで1つに変身します。</li>
-        <li><strong>平民：</strong>特殊能力なし。議論・CO・投票で村を勝利へ導きます。</li>
-      </ul>
-    </div>
-    <div class="manual-section">
-      <h3>4. 【第三陣営】南映・ワオキツネザル・特殊勝利勢力</h3>
-      <ul>
-        <li><strong>ナンエイ：</strong>夜のナンザンの襲撃で殺された場合のみ即【ナンエイ単独勝利】。</li>
-        <li><strong>ハゲ：</strong>投票時間の処刑で吊られると即【ハゲ単独勝利】。</li>
-        <li><strong>ワオキツネザル：</strong>1日目:村陣営 → 2日目:人狼陣営 → 3日目:第三陣営 と毎日陣営が変化します。</li>
-        <li><strong>復讐の亡命貴族：</strong>指定された「宿敵」が死亡した状態で決着時まで生き残っていれば勝利。</li>
-        <li><strong>双子キツネザル：</strong>対象を選んで「秘密の相方」にすると2人だけの秘密談話が可能になり運命を共有します。</li>
-        <li><strong>南映の闇ブローカー：</strong>夜に「最終勝利陣営」を1つ賭け、的中すると一緒に勝利。</li>
-        <li><strong>狭間の使徒：</strong>1日目夜から実行可能。第三陣営の役職からランダムで1つに変身します。</li>
       </ul>
     </div>
   </div>
@@ -312,7 +664,13 @@
     measurementId: "G-7SVS8JJ0BJ"
   };
 
-  const EXTRA_API_CONFIG = { enabled: true, endpoint: "https://misty-bread-4feb.hotaohyeah.workers.dev/api/jinro" };
+  // ★ ここにあなたの Cloudflare Worker のURLを設定してください
+  const EXTRA_API_CONFIG = {
+    enabled: true,
+    endpoint: "https://misty-bread-4feb.hotaohyeah.workers.dev/api/jinro",
+    defaultSlot: 1
+  };
+
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
   const $ = (id) => document.getElementById(id);
@@ -320,7 +678,12 @@
   const MAX_CO_LIMIT = 3;
   const MAX_AI_COUNT = 5;
   const AI_NAME_CANDIDATES = ["AIケンタ", "AIミサキ", "AIタクミ", "AIハルカ", "AIレン"];
-  const ROLE_KEYS = ["nanzan","madman","conspirator","propagandist","dark_apostle","french_seer","french_knight","royal_archivist","scale_judge","double_spy","pact_messenger","dictator","bomber","light_apostle","commoner","nanei","hage","lemur","avenger","twin_lemur","gambler","twilight_apostle"];
+  const ROLE_KEYS = [
+    "nanzan","madman","conspirator","propagandist","dark_apostle",
+    "french_seer","french_knight","royal_archivist","scale_judge","double_spy",
+    "pact_messenger","dictator","bomber","light_apostle","commoner",
+    "nanei","hage","lemur","avenger","twin_lemur","gambler","twilight_apostle"
+  ];
   const LIGHT_POOL = ["french_seer","french_knight","royal_archivist","scale_judge","double_spy","pact_messenger","dictator","bomber","commoner"];
   const DARK_POOL = ["nanzan","madman","conspirator","propagandist"];
   const TWILIGHT_POOL = ["nanei","hage","lemur","avenger","twin_lemur","gambler"];
@@ -351,31 +714,121 @@
     twilight_apostle: { label: "狭間の使徒（第三陣営・1日目夜から変身可）", coName: "狭間の使徒", side: "third", desc: "1日目夜から実行可能。第三陣営の役職からランダムで1つに変身します。" }
   };
 
-  const DEFAULT_5_CONFIG = { nanzan:1,madman:0,conspirator:0,propagandist:0,dark_apostle:1,french_seer:1,french_knight:1,royal_archivist:0,scale_judge:1,double_spy:0,pact_messenger:0,dictator:0,bomber:0,light_apostle:0,commoner:0,nanei:0,hage:0,lemur:0,avenger:0,twin_lemur:0,gambler:0,twilight_apostle:0 };
-  const DEFAULT_14_CONFIG = { nanzan:2,madman:1,conspirator:1,propagandist:0,dark_apostle:1,french_seer:1,french_knight:1,royal_archivist:1,scale_judge:1,double_spy:1,pact_messenger:1,dictator:1,bomber:0,light_apostle:1,commoner:0,nanei:1,hage:0,lemur:0,avenger:0,twin_lemur:0,gambler:0,twilight_apostle:0 };
+  const DEFAULT_5_CONFIG = {
+    nanzan:1,madman:0,conspirator:0,propagandist:0,dark_apostle:1,
+    french_seer:1,french_knight:1,royal_archivist:0,scale_judge:1,double_spy:0,
+    pact_messenger:0,dictator:0,bomber:0,light_apostle:0,commoner:0,
+    nanei:0,hage:0,lemur:0,avenger:0,twin_lemur:0,gambler:0,twilight_apostle:0
+  };
+
+  const DEFAULT_14_CONFIG = {
+    nanzan:2,madman:1,conspirator:1,propagandist:0,dark_apostle:1,
+    french_seer:1,french_knight:1,royal_archivist:1,scale_judge:1,double_spy:1,
+    pact_messenger:1,dictator:1,bomber:0,light_apostle:1,commoner:0,
+    nanei:1,hage:0,lemur:0,avenger:0,twin_lemur:0,gambler:0,twilight_apostle:0
+  };
 
   const coSel = $("coSelect");
-  ROLE_KEYS.forEach((k) => { const o = document.createElement("option"); o.value = ROLE_META[k].coName; o.textContent = `${ROLE_META[k].coName} CO`; coSel.appendChild(o); });
+  ROLE_KEYS.forEach((k) => {
+    const o = document.createElement("option");
+    o.value = ROLE_META[k].coName;
+    o.textContent = `${ROLE_META[k].coName} CO`;
+    coSel.appendChild(o);
+  });
 
   const cntInputs = {};
-  ROLE_KEYS.forEach((k) => { cntInputs[k] = $(`cnt_${k}`); });
+  ROLE_KEYS.forEach((k) => {
+    cntInputs[k] = $(`cnt_${k}`);
+  });
 
   let clientId = sessionStorage.getItem("nanzan_cid") || ("u_" + Math.random().toString(36).slice(2, 9));
   sessionStorage.setItem("nanzan_cid", clientId);
 
-  let roomId = "", myName = "", myRole = "commoner", myAlive = true, jumpCount = 0;
+  let roomId = "";
+  let myName = "";
+  let myRole = "commoner";
+  let myAlive = true;
+  let jumpCount = 0;
+  let chatFilter = "all";
+  let personalNotes = [];
+  let aiDivinationMemory = {};
+
   let roomState = {
-    phase: "lobby", day: 0, winner: "", gmId: "", bannedIds: {},
-    votes: {}, bonusVotes: {}, nightActions: {}, nightDoneIds: {}, dayScaleDoneIds: {}, scalePair: null,
-    nextPhaseVotes: {}, coMap: {}, coUsedByPlayer: {}, usedOnceIds: {}, activeDictatorId: "",
-    roleConfig: { ...DEFAULT_5_CONFIG }, dayDurationSec: 90, voteDurationSec: 25, nightDurationSec: 45,
-    phaseEndsAt: 0, turnVersion: 0
+    phase: "lobby",
+    day: 0,
+    winner: "",
+    gmId: "",
+    bannedIds: {},
+    votes: {},
+    bonusVotes: {},
+    nightActions: {},
+    nightDoneIds: {},
+    dayScaleDoneIds: {},
+    scalePair: null,
+    nextPhaseVotes: {},
+    coMap: {},
+    coUsedByPlayer: {},
+    usedOnceIds: {},
+    activeDictatorId: "",
+    framedWolfIds: {},
+    fakeCoQueue: [],
+    lastExecutedIds: [],
+    twinPairs: {},
+    avengerTargets: {},
+    gamblerBets: {},
+    roleConfig: { ...DEFAULT_5_CONFIG },
+    dayDurationSec: 90,
+    voteDurationSec: 25,
+    nightDurationSec: 45,
+    phaseEndsAt: 0,
+    turnVersion: 0
   };
-  let playersMap = {}, rolesMap = {}, unsubs = [], tickerId = null, isAdvancing = false, handledTurn = -1, lastFlashedKey = "";
+
+  let playersMap = {};
+  let rolesMap = {};
+  let chatsMap = {};
+  let unsubs = [];
+  let tickerId = null;
+  let isAdvancing = false;
+  let handledTurn = -1;
+  let lastFlashedKey = "";
 
   const isSelfGm = () => Boolean(roomId) && roomState.gmId === clientId;
-  const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  const shuffle = (arr) => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
   const getVotePower = (id) => 1 + (Number(roomState.bonusVotes?.[id]) || 0);
+
+  const getLemurSide = (dayNum) => {
+    const mod = ((Number(dayNum) || 1) - 1) % 3;
+    return mod === 0 ? "village" : mod === 1 ? "wolf" : "third";
+  };
+
+  const getEffectiveSide = (roleKey, dayNum) => (
+    roleKey === "lemur" ? getLemurSide(dayNum) : (ROLE_META[roleKey]?.side || "village")
+  );
+
+  function addPersonalNote(text) {
+    const stamp = `${roomState.day || 0}日目(${roomState.phase})`;
+    personalNotes.unshift(`[${stamp}] ${text}`);
+    renderPersonalNotes();
+  }
+
+  function renderPersonalNotes() {
+    const el = $("personalNotesList");
+    if (!personalNotes.length) {
+      el.innerHTML = `<div>まだ調査・変身履歴はありません。</div>`;
+      return;
+    }
+    el.innerHTML = personalNotes.map((n) => `<div>・${n}</div>`).join("");
+  }
 
   function triggerPhaseFlash(phase, dayNum) {
     if (!roomId || !phase) return;
@@ -385,26 +838,95 @@
     const flash = $("chatPhaseFlash");
     flash.className = `chat-phase-flash flash-${phase} show`;
     $("flashDayLabel").textContent = `${dayNum || 0}日目`;
-    $("flashMainLabel").textContent = { lobby: "ロビー待機中", day: "昼の議論時間", vote: "投票時間", dictator_vote: "独裁者強制投票", night: "夜の行動時間", ended: "決着" }[phase] || phase;
-    $("flashSubLabel").textContent = phase === "night" && Number(dayNum) === 1 ? "1日目の夜スタート（占い師直接占・使徒変身可）" : "フェーズが切り替わりました";
+    $("flashMainLabel").textContent = {
+      lobby: "ロビー待機中",
+      day: "昼の議論時間",
+      vote: "投票時間",
+      dictator_vote: "独裁者強制投票",
+      night: "夜の行動時間",
+      ended: "決着"
+    }[phase] || phase;
+    $("flashSubLabel").textContent = phase === "night" && Number(dayNum) === 1
+      ? "1日目の夜スタート（占い師直接占・使徒変身可）"
+      : "フェーズが切り替わりました";
     setTimeout(() => flash.classList.remove("show"), 1300);
   }
 
   $("openManualBtn").onclick = () => $("manualModal").classList.remove("hidden");
   $("closeManualBtn").onclick = () => $("manualModal").classList.add("hidden");
-  $("manualModal").onclick = (e) => { if (e.target === $("manualModal")) $("manualModal").classList.add("hidden"); };
-  $("toggleGmBoxBtn").onclick = (e) => { e.stopPropagation(); $("gmBox").classList.toggle("collapsed"); };
+  $("manualModal").onclick = (e) => {
+    if (e.target === $("manualModal")) $("manualModal").classList.add("hidden");
+  };
+  $("toggleGmBoxBtn").onclick = (e) => {
+    e.stopPropagation();
+    $("gmBox").classList.toggle("collapsed");
+  };
   $("gmHeaderBar").onclick = () => $("gmBox").classList.toggle("collapsed");
 
-  async function addChat(type, sender, text) {
-    if (!roomId) return;
-    await push(ref(db, `wolfRooms/${roomId}/chats`), { type, sender, text, at: Date.now() });
+  document.querySelectorAll("[data-filter]").forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("active-tab"));
+      btn.classList.add("active-tab");
+      chatFilter = btn.getAttribute("data-filter") || "all";
+      renderChats();
+    };
+  });
+
+  function renderChats() {
+    const log = $("chatLog");
+    log.innerHTML = "";
+    const isWolfSide = getEffectiveSide(myRole, roomState.day) === "wolf";
+    const partnerId = roomState.twinPairs?.[clientId];
+
+    Object.values(chatsMap || {}).forEach((m) => {
+      if (m.type === "wolf" && !isWolfSide && roomState.phase !== "ended" && myAlive) return;
+      if (m.type === "twin" && m.senderId !== clientId && m.senderId !== partnerId && roomState.phase !== "ended" && myAlive) return;
+
+      if (chatFilter === "sys" && m.type !== "sys") return;
+      if (chatFilter === "co" && m.type !== "co") return;
+      if (chatFilter === "secret" && m.type !== "wolf" && m.type !== "twin") return;
+      if (chatFilter === "chat" && m.type !== "chat") return;
+
+      const d = document.createElement("div");
+      d.className = m.type === "sys"
+        ? "msg-sys"
+        : m.type === "co"
+          ? "msg-co"
+          : m.type === "wolf"
+            ? "msg-wolf"
+            : m.type === "twin"
+              ? "msg-twin"
+              : "msg-chat";
+      d.textContent = m.type === "sys"
+        ? `[システム] ${m.text}`
+        : m.type === "wolf"
+          ? `[人狼密談] ${m.sender}：${m.text}`
+          : m.type === "twin"
+            ? `[双子秘密談話] ${m.sender}：${m.text}`
+            : `${m.sender}：${m.text}`;
+      log.appendChild(d);
+    });
+    log.scrollTop = log.scrollHeight;
   }
+
+  async function addChat(type, sender, text, senderId = "") {
+    if (!roomId) return;
+    await push(ref(db, `wolfRooms/${roomId}/chats`), {
+      type,
+      sender,
+      senderId,
+      text,
+      at: Date.now()
+    });
+  }
+
   const addSys = (t) => addChat("sys", "システム", t);
 
   async function syncFirstJoinerGm(pMap, st) {
     if (!roomId) return;
-    const humans = Object.entries(pMap || {}).filter(([, p]) => !p?.isAi).sort((a, b) => (a[1]?.joinedAt || 0) - (b[1]?.joinedAt || 0));
+    const humans = Object.entries(pMap || {})
+      .filter(([, p]) => !p?.isAi)
+      .sort((a, b) => (a[1]?.joinedAt || 0) - (b[1]?.joinedAt || 0));
     if (!humans.length) return;
     const firstId = humans[0][0];
     if ((!st.gmId || !pMap[st.gmId] || pMap[st.gmId].isAi) && firstId === clientId) {
@@ -434,10 +956,12 @@
       return;
     }
 
-    roomId = r; myName = n;
+    roomId = r;
+    myName = n;
     const pSnap = await new Promise((res) => onValue(ref(db, `wolfRooms/${r}/players`), res, { onlyOnce: true }));
     const rSnap = await new Promise((res) => onValue(ref(db, `wolfRooms/${r}/roles`), res, { onlyOnce: true }));
-    const oldPlayers = pSnap.val() || {}, oldRoles = rSnap.val() || {};
+    const oldPlayers = pSnap.val() || {};
+    const oldRoles = rSnap.val() || {};
     const prevEntry = Object.entries(oldPlayers).find(([id, p]) => !p?.isAi && (id === clientId || p?.name === myName));
     const prevId = prevEntry?.[0];
 
@@ -447,8 +971,13 @@
 
     if (prevId && prevId !== clientId && oldRoles[prevId]) {
       await update(ref(db, `wolfRooms/${r}/roles`), { [clientId]: oldRoles[prevId] });
-      const prevUsed = sSnap.val()?.coUsedByPlayer?.[prevId];
-      if (prevUsed) await update(ref(db, `wolfRooms/${r}/state/coUsedByPlayer`), { [clientId]: prevUsed });
+      const stVal = sSnap.val() || {};
+      if (stVal.coUsedByPlayer?.[prevId]) {
+        await update(ref(db, `wolfRooms/${r}/state/coUsedByPlayer`), { [clientId]: stVal.coUsedByPlayer[prevId] });
+      }
+      if (stVal.bonusVotes?.[prevId]) {
+        await update(ref(db, `wolfRooms/${r}/state/bonusVotes`), { [clientId]: stVal.bonusVotes[prevId] });
+      }
     }
 
     const pRef = ref(db, `wolfRooms/${r}/players/${clientId}`);
@@ -457,11 +986,34 @@
 
     if (!sSnap.exists()) {
       await set(sRef, {
-        phase: "lobby", day: 0, winner: "", gmId: clientId, bannedIds: {},
-        votes: {}, bonusVotes: {}, nightActions: {}, nightDoneIds: {}, dayScaleDoneIds: {}, scalePair: null,
-        nextPhaseVotes: {}, coMap: {}, coUsedByPlayer: {}, usedOnceIds: {}, activeDictatorId: "",
-        roleConfig: { ...DEFAULT_5_CONFIG }, dayDurationSec: 90, voteDurationSec: 25, nightDurationSec: 45,
-        phaseEndsAt: 0, turnVersion: 0
+        phase: "lobby",
+        day: 0,
+        winner: "",
+        gmId: clientId,
+        bannedIds: {},
+        votes: {},
+        bonusVotes: {},
+        nightActions: {},
+        nightDoneIds: {},
+        dayScaleDoneIds: {},
+        scalePair: null,
+        nextPhaseVotes: {},
+        coMap: {},
+        coUsedByPlayer: {},
+        usedOnceIds: {},
+        activeDictatorId: "",
+        framedWolfIds: {},
+        fakeCoQueue: [],
+        lastExecutedIds: [],
+        twinPairs: {},
+        avengerTargets: {},
+        gamblerBets: {},
+        roleConfig: { ...DEFAULT_5_CONFIG },
+        dayDurationSec: 90,
+        voteDurationSec: 25,
+        nightDurationSec: 45,
+        phaseEndsAt: 0,
+        turnVersion: 0
       });
     }
 
@@ -469,9 +1021,19 @@
       onValue(sRef, async (s) => {
         if (!s.exists()) return;
         roomState = s.val();
-        if (roomState.bannedIds?.[clientId]) { await leaveRoom(); $("statusText").textContent = "GMによりBANされました。"; return; }
+        if (roomState.bannedIds?.[clientId]) {
+          await leaveRoom();
+          $("statusText").textContent = "GMによりBANされました。";
+          return;
+        }
         triggerPhaseFlash(roomState.phase, roomState.day);
         await syncFirstJoinerGm(playersMap, roomState);
+        if (isSelfGm() && !isAdvancing && ["day", "vote", "night"].includes(roomState.phase)) {
+          const humansAlive = Object.entries(playersMap).filter(([, p]) => p.alive && !p.isAi);
+          if (humansAlive.length > 0 && humansAlive.every(([id]) => roomState.nextPhaseVotes?.[id])) {
+            advancePhase(false);
+          }
+        }
         renderAll();
       }),
       onValue(ref(db, `wolfRooms/${r}/players`), async (s) => {
@@ -486,19 +1048,12 @@
         renderAll();
       }),
       onValue(ref(db, `wolfRooms/${r}/chats`), (s) => {
-        const log = $("chatLog"); log.innerHTML = "";
-        const isWolf = ROLE_META[myRole]?.side === "wolf";
-        Object.values(s.val() || {}).forEach((m) => {
-          if (m.type === "wolf" && !isWolf && roomState.phase !== "ended" && myAlive) return;
-          const d = document.createElement("div");
-          d.className = m.type === "sys" ? "msg-sys" : m.type === "co" ? "msg-co" : m.type === "wolf" ? "msg-wolf" : "msg-chat";
-          d.textContent = m.type === "sys" ? `[システム] ${m.text}` : `${m.sender}：${m.text}`;
-          log.appendChild(d);
-        });
-        log.scrollTop = log.scrollHeight;
+        chatsMap = s.val() || {};
+        renderChats();
       }),
       onValue(ref(db, `wolfRooms/${r}/deadChats`), (s) => {
-        const log = $("deadChatLog"); log.innerHTML = "";
+        const log = $("deadChatLog");
+        log.innerHTML = "";
         if (myAlive && roomState.phase !== "ended") {
           log.innerHTML = `<div class="msg-dead">※生存中は霊界チャットを見られません（死亡後に解放）。</div>`;
           return;
@@ -515,24 +1070,48 @@
 
     tickerId = setInterval(() => {
       const rem = roomState.phaseEndsAt ? Math.max(0, Math.ceil((roomState.phaseEndsAt - Date.now()) / 1000)) : 0;
-      $("timerPill").textContent = roomState.phaseEndsAt ? `残り ${String(Math.floor(rem / 60)).padStart(2, "0")}:${String(rem % 60).padStart(2, "0")}` : "残り --:--";
+      $("timerPill").textContent = roomState.phaseEndsAt
+        ? `残り ${String(Math.floor(rem / 60)).padStart(2, "0")}:${String(rem % 60).padStart(2, "0")}`
+        : "残り --:--";
       $("timerPill").classList.toggle("urgent", Boolean(roomState.phaseEndsAt) && rem <= 10);
       if (isSelfGm() && !isAdvancing && roomState.phaseEndsAt && Date.now() >= roomState.phaseEndsAt && ["day", "vote", "night", "dictator_vote"].includes(roomState.phase)) {
         const tv = Number(roomState.turnVersion) || 0;
-        if (handledTurn !== tv) { handledTurn = tv; advancePhase(true); }
+        if (handledTurn !== tv) {
+          handledTurn = tv;
+          advancePhase(true);
+        }
       }
     }, 500);
 
-    $("joinBtn").disabled = true; $("leaveBtn").disabled = false;
+    $("joinBtn").disabled = true;
+    $("leaveBtn").disabled = false;
     $("statusText").textContent = `ルーム「${r}」接続中（${myName}）`;
   }
 
   async function leaveRoom() {
-    if (tickerId) { clearInterval(tickerId); tickerId = null; }
-    unsubs.forEach((u) => u()); unsubs = [];
-    if (roomId) { try { await remove(ref(db, `wolfRooms/${roomId}/players/${clientId}`)); } catch {} }
-    roomId = ""; playersMap = {}; rolesMap = {}; handledTurn = -1; jumpCount = 0; lastFlashedKey = "";
-    $("joinBtn").disabled = false; $("leaveBtn").disabled = true;
+    if (tickerId) {
+      clearInterval(tickerId);
+      tickerId = null;
+    }
+    unsubs.forEach((u) => u());
+    unsubs = [];
+    if (roomId) {
+      try {
+        await remove(ref(db, `wolfRooms/${roomId}/players/${clientId}`));
+      } catch {}
+    }
+    roomId = "";
+    playersMap = {};
+    rolesMap = {};
+    chatsMap = {};
+    handledTurn = -1;
+    jumpCount = 0;
+    lastFlashedKey = "";
+    personalNotes = [];
+    aiDivinationMemory = {};
+    renderPersonalNotes();
+    $("joinBtn").disabled = false;
+    $("leaveBtn").disabled = true;
     renderAll();
   }
 
@@ -566,10 +1145,19 @@
     const ids = Object.keys(playersMap);
     if (ids.length < 2) return;
     const assigned = $("noDupRandomChk").checked ? buildNoDuplicateRandomRoles(ids.length) : buildManualRoles(ids.length);
-    const roleObj = {}, pPatch = {};
-    ids.forEach((id, i) => { roleObj[id] = assigned[i]; pPatch[`${id}/alive`] = true; });
+    const roleObj = {};
+    const pPatch = {};
+    ids.forEach((id, i) => {
+      roleObj[id] = assigned[i];
+      pPatch[`${id}/alive`] = true;
+    });
     const nextTv = (Number(roomState.turnVersion) || 0) + 1;
-    handledTurn = -1; jumpCount = 0; lastFlashedKey = "";
+    handledTurn = -1;
+    jumpCount = 0;
+    lastFlashedKey = "";
+    personalNotes = [];
+    aiDivinationMemory = {};
+    renderPersonalNotes();
     const nightSec = Math.max(10, Number($("nightSecInput").value) || 45);
 
     await remove(ref(db, `wolfRooms/${roomId}/chats`));
@@ -578,14 +1166,98 @@
     await update(ref(db, `wolfRooms/${roomId}/players`), pPatch);
     await set(ref(db, `wolfRooms/${roomId}/state`), {
       ...roomState,
-      phase: "night", day: 1, winner: "",
-      votes: {}, bonusVotes: {}, nightActions: {}, nightDoneIds: {}, dayScaleDoneIds: {}, scalePair: null,
-      nextPhaseVotes: {}, coMap: {}, coUsedByPlayer: {}, usedOnceIds: {}, activeDictatorId: "",
-      phaseEndsAt: Date.now() + nightSec * 1000, turnVersion: nextTv
+      phase: "night",
+      day: 1,
+      winner: "",
+      votes: {},
+      bonusVotes: {},
+      nightActions: {},
+      nightDoneIds: {},
+      dayScaleDoneIds: {},
+      scalePair: null,
+      nextPhaseVotes: {},
+      coMap: {},
+      coUsedByPlayer: {},
+      usedOnceIds: {},
+      activeDictatorId: "",
+      framedWolfIds: {},
+      fakeCoQueue: [],
+      lastExecutedIds: [],
+      twinPairs: {},
+      avengerTargets: {},
+      gamblerBets: {},
+      phaseEndsAt: Date.now() + nightSec * 1000,
+      turnVersion: nextTv
     });
     $("gmBox").classList.add("collapsed");
     await addSys("ゲーム開始！1日目【夜】からスタートしました（占い師は直接占可能／使徒は変身可能）。");
     setTimeout(() => runAiTurn("night", 1, playersMap, roleObj), 900);
+  }
+
+  function decideAiCoPlan(aiId, actualRole, dayNum, currentCoMap, usedCount) {
+    if (currentCoMap[aiId] || usedCount >= MAX_CO_LIMIT || Number(dayNum) > 2) return null;
+    const coValues = Object.values(currentCoMap);
+    const hasSeerCo = coValues.includes("フランス兵（占い）");
+    const hasArchivistCo = coValues.includes("王宮の記録官");
+    const hasScaleCo = coValues.includes("王都の天秤官");
+
+    if (actualRole === "french_seer") {
+      return (!hasSeerCo || Number(dayNum) === 2) ? "フランス兵（占い）" : null;
+    }
+    if (actualRole === "royal_archivist") {
+      return (!hasArchivistCo && Number(dayNum) >= 1 && Math.random() < 0.7) ? "王宮の記録官" : null;
+    }
+    if (actualRole === "scale_judge") {
+      return (!hasScaleCo && Number(dayNum) === 1 && Math.random() < 0.5) ? "王都の天秤官" : null;
+    }
+    if (actualRole === "madman") {
+      if (!hasSeerCo && Math.random() < 0.75) return "フランス兵（占い）";
+      if (!hasArchivistCo && Number(dayNum) === 2 && Math.random() < 0.5) return "王宮の記録官";
+      return null;
+    }
+    if (actualRole === "propagandist" && Number(dayNum) === 2 && !hasSeerCo && Math.random() < 0.45) {
+      return "フランス兵（占い）";
+    }
+    return null;
+  }
+
+  function scoreVoteCandidate(voterId, voterRole, candId, aliveIds, pMap, rMap, dayNum) {
+    const side = getEffectiveSide(voterRole, dayNum);
+    const candCo = roomState.coMap?.[candId] || "";
+    const mems = aiDivinationMemory[voterId] || [];
+    const memoForCand = mems.find((m) => m.targetId === candId);
+
+    if (voterRole === "hage") {
+      let s = 10 + Math.random() * 5;
+      if (candCo.includes("占い")) s += 8;
+      return s;
+    }
+
+    if (side === "wolf") {
+      let s = 15 + Math.random() * 6;
+      if (getEffectiveSide(rMap[candId], dayNum) === "wolf") s -= 100;
+      if (candCo === "フランス兵（占い）") s += 28;
+      if (candCo === "王宮の記録官" || candCo === "王都の天秤官") s += 16;
+      if (rMap[candId] === "hage") s -= 30;
+      return s;
+    }
+
+    let score = 12 + Math.random() * 7;
+    if (memoForCand) {
+      score += memoForCand.isBlack ? 45 : -35;
+    }
+    if (candCo === "ナンザン" || candCo === "狂人") score += 25;
+    if (candCo === "フランス兵（占い）") {
+      const seerCos = Object.entries(roomState.coMap || {})
+        .filter(([uid, c]) => pMap[uid]?.alive && c === "フランス兵（占い）")
+        .map(([uid]) => uid);
+      if (seerCos.length >= 2) score += 14;
+    }
+    if (rMap[candId] === "hage") score -= 20;
+    if (roomState.scalePair && roomState.scalePair.length === 2 && !roomState.scalePair.includes(candId)) {
+      score -= 10;
+    }
+    return score;
   }
 
   async function runAiTurn(phase, dayNum, pMap, rMap) {
@@ -594,58 +1266,229 @@
     const aiIds = aliveIds.filter((id) => pMap[id]?.isAi);
     if (!aiIds.length) return;
 
+    const coPatch = {};
+    const coUsedPatch = {};
+    const oncePatch = {};
+    const fakeCoList = [...(roomState.fakeCoQueue || [])];
+
     if (phase === "day") {
       for (let i = 0; i < aiIds.length; i++) {
-        const aiId = aiIds[i], aiName = pMap[aiId].name, slot = (i % 5) + 1;
-        let line = `${aliveIds.map((id) => pMap[id].name).find((n) => n !== aiName) || "みんな"}の動きが気になるな。`;
+        const aiId = aiIds[i];
+        const aiName = pMap[aiId].name;
+        const actualRole = rMap[aiId];
+        const usedCount = Number(roomState.coUsedByPlayer?.[aiId] || 0);
+
+        const plannedCo = decideAiCoPlan(aiId, actualRole, dayNum, { ...(roomState.coMap || {}), ...coPatch }, usedCount);
+        if (plannedCo) {
+          coPatch[aiId] = plannedCo;
+          coUsedPatch[aiId] = usedCount + 1;
+          await push(ref(db, `wolfRooms/${roomId}/chats`), {
+            type: "co",
+            sender: aiName,
+            senderId: aiId,
+            text: `私は【${plannedCo}】をCOします。${Number(dayNum) === 1 ? "初日から情報を共有します。" : "状況を踏まえて判断します。"}`,
+            at: Date.now()
+          });
+        }
+
+        if (actualRole === "propagandist" && !roomState.usedOnceIds?.[aiId] && !oncePatch[aiId] && Number(dayNum) >= 1) {
+          const targets = aliveIds.filter((id) => id !== aiId && getEffectiveSide(rMap[id], dayNum) !== "wolf");
+          if (targets.length && Math.random() < 0.35) {
+            const pickT = targets[Math.floor(Math.random() * targets.length)];
+            fakeCoList.push({ targetId: pickT, fakeRoleName: "フランス兵（占い）" });
+            oncePatch[aiId] = true;
+          }
+        }
+
+        const memList = aiDivinationMemory[aiId] || [];
+        const latestMemo = memList[memList.length - 1];
+        let line = "";
+
+        if (latestMemo && (actualRole === "french_seer" || actualRole === "madman")) {
+          const verdictText = actualRole === "madman"
+            ? "ナンザンではない（白）"
+            : (latestMemo.isBlack ? "ナンザン（黒）" : "ナンザンではない（白）");
+          line = `【占い報告】${latestMemo.targetName}さんの結果は「${verdictText}」でした。`;
+        } else if (getEffectiveSide(actualRole, dayNum) === "wolf") {
+          const bestTarget = aliveIds
+            .filter((id) => id !== aiId && getEffectiveSide(rMap[id], dayNum) !== "wolf")
+            .sort((a, b) => scoreVoteCandidate(aiId, actualRole, b, aliveIds, pMap, rMap, dayNum) - scoreVoteCandidate(aiId, actualRole, a, aliveIds, pMap, rMap, dayNum))[0];
+          line = bestTarget
+            ? `${pMap[bestTarget].name}さんの発言や立ち回りが少し気になります。投票先も意識したいです。`
+            : `状況を見守っています。みんなの推理を聞かせてください。`;
+        } else if (actualRole === "hage") {
+          line = `今日も平和に過ごしたいですね……僕に票が集まったらどうなるのか気になります。`;
+        } else if (actualRole === "scale_judge") {
+          line = `怪しい候補を2人に絞って天秤にかけるか、投票で様子を見るか考えています。`;
+        } else {
+          const susTarget = aliveIds
+            .filter((id) => id !== aiId)
+            .sort((a, b) => scoreVoteCandidate(aiId, actualRole, b, aliveIds, pMap, rMap, dayNum) - scoreVoteCandidate(aiId, actualRole, a, aliveIds, pMap, rMap, dayNum))[0];
+          line = susTarget
+            ? `今のところ${pMap[susTarget].name}さんの動きが一番引っかかっています。`
+            : `まだ情報が少ないので、慎重に発言を精査したいです。`;
+        }
+
         if (EXTRA_API_CONFIG.enabled && EXTRA_API_CONFIG.endpoint) {
           try {
+            const recentChats = Object.values(chatsMap || {})
+              .filter((m) => m.type === "chat" || m.type === "co")
+              .slice(-8)
+              .map((m) => ({ sender: m.sender, text: m.text }));
+
             const res = await fetch(EXTRA_API_CONFIG.endpoint, {
-              method: "POST", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ slot, aiName, actualRole: rMap[aiId], phase: "day", day: dayNum, aliveNames: aliveIds.map((id) => pMap[id].name) })
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                slot: (i % 5) + 1,
+                aiName,
+                actualRole,
+                declaredCo: coPatch[aiId] || roomState.coMap?.[aiId] || "",
+                phase: "day",
+                day: dayNum,
+                aliveNames: aliveIds.map((id) => pMap[id].name),
+                recentChats,
+                memo: latestMemo || null
+              })
             });
             const data = res.ok ? await res.json() : null;
-            if ((data?.replyText || "").trim()) line = data.replyText.trim().slice(0, 100);
+            if ((data?.replyText || "").trim()) {
+              line = data.replyText.trim().slice(0, 100);
+            }
           } catch {}
         }
-        await push(ref(db, `wolfRooms/${roomId}/chats`), { type: "chat", sender: aiName, text: line, at: Date.now() });
+
+        await push(ref(db, `wolfRooms/${roomId}/chats`), {
+          type: "chat",
+          sender: aiName,
+          senderId: aiId,
+          text: line,
+          at: Date.now()
+        });
+      }
+
+      if (Object.keys(coPatch).length) await update(ref(db, `wolfRooms/${roomId}/state/coMap`), coPatch);
+      if (Object.keys(coUsedPatch).length) await update(ref(db, `wolfRooms/${roomId}/state/coUsedByPlayer`), coUsedPatch);
+      if (Object.keys(oncePatch).length) await update(ref(db, `wolfRooms/${roomId}/state/usedOnceIds`), { ...(roomState.usedOnceIds || {}), ...oncePatch });
+      if (fakeCoList.length !== (roomState.fakeCoQueue || []).length) {
+        await update(ref(db, `wolfRooms/${roomId}/state`), { fakeCoQueue: fakeCoList });
       }
     } else if (phase === "vote" || phase === "dictator_vote") {
       const vPatch = {};
       aiIds.forEach((id) => {
+        const r = rMap[id];
         const cands = aliveIds.filter((t) => t !== id);
-        if (cands.length) vPatch[id] = cands[Math.floor(Math.random() * cands.length)];
-      });
-      if (Object.keys(vPatch).length) await update(ref(db, `wolfRooms/${roomId}/state/votes`), vPatch);
-    } else if (phase === "night") {
-      const nPatch = {}, dPatch = {}, rPatch = {};
-      aiIds.forEach((id) => {
-        const r = rMap[id], cands = aliveIds.filter((t) => t !== id);
         if (!cands.length) return;
+        const ranked = [...cands].sort(
+          (a, b) => scoreVoteCandidate(id, r, b, aliveIds, pMap, rMap, dayNum) - scoreVoteCandidate(id, r, a, aliveIds, pMap, rMap, dayNum)
+        );
+        vPatch[id] = ranked[0];
+      });
+      if (Object.keys(vPatch).length) {
+        await update(ref(db, `wolfRooms/${roomId}/state/votes`), vPatch);
+      }
+    } else if (phase === "night") {
+      const nPatch = {};
+      const dPatch = {};
+      const rPatch = {};
+
+      const preyCands = aliveIds
+        .filter((t) => getEffectiveSide(rMap[t], dayNum) !== "wolf")
+        .sort((a, b) => {
+          const pri = (uid) => {
+            const co = roomState.coMap?.[uid] || "";
+            if (co === "フランス兵（占い）") return 30;
+            if (co === "王宮の記録官" || co === "王都の天秤官") return 20;
+            if (rMap[uid] === "nanei") return -25;
+            return 10;
+          };
+          return pri(b) - pri(a);
+        });
+      const sharedPrey = preyCands[0] || aliveIds[0];
+
+      aiIds.forEach((id) => {
+        const r = rMap[id];
+        const cands = aliveIds.filter((t) => t !== id);
+        if (!cands.length) return;
+
         if (APOSTLE_ROLES.includes(r)) {
           const pool = (r === "dark_apostle" ? DARK_POOL : r === "light_apostle" ? LIGHT_POOL : TWILIGHT_POOL).filter((x) => x !== r);
           const nextR = pool[Math.floor(Math.random() * pool.length)] || "commoner";
-          rPatch[id] = nextR; dPatch[id] = true;
+          rPatch[id] = nextR;
+          dPatch[id] = true;
+        } else if (r === "french_seer") {
+          const uninspected = cands.filter((t) => !(aiDivinationMemory[id] || []).some((m) => m.targetId === t));
+          const target = (uninspected.length ? uninspected : cands)[0];
+          const isBlack = rMap[target] === "nanzan" || Boolean(roomState.framedWolfIds?.[target]);
+          aiDivinationMemory[id] = [...(aiDivinationMemory[id] || []), {
+            day: dayNum,
+            targetId: target,
+            targetName: pMap[target]?.name || target,
+            isBlack
+          }];
+          nPatch[id] = { role: "french_seer", target };
+          dPatch[id] = true;
         } else if (Number(dayNum) >= 2 && r === "nanzan") {
-          const nonWolf = cands.filter((t) => ROLE_META[rMap[t]]?.side !== "wolf");
-          nPatch[id] = { role: "nanzan", target: (nonWolf.length ? nonWolf : cands)[Math.floor(Math.random() * (nonWolf.length || cands.length))] };
+          nPatch[id] = { role: "nanzan", target: sharedPrey !== id ? sharedPrey : cands[0] };
           dPatch[id] = true;
         } else if (Number(dayNum) >= 2 && r === "french_knight") {
-          nPatch[id] = { role: "french_knight", target: cands[Math.floor(Math.random() * cands.length)] };
+          const seerId = aliveIds.find((t) => t !== id && roomState.coMap?.[t] === "フランス兵（占い）");
+          const archId = aliveIds.find((t) => t !== id && roomState.coMap?.[t] === "王宮の記録官");
+          const target = seerId || archId || cands[Math.floor(Math.random() * cands.length)];
+          nPatch[id] = { role: "french_knight", target };
           dPatch[id] = true;
         }
       });
+
       if (Object.keys(rPatch).length) await update(ref(db, `wolfRooms/${roomId}/roles`), rPatch);
       if (Object.keys(nPatch).length) await update(ref(db, `wolfRooms/${roomId}/state/nightActions`), nPatch);
       if (Object.keys(dPatch).length) await update(ref(db, `wolfRooms/${roomId}/state/nightDoneIds`), dPatch);
     }
   }
 
+  function appendSpecialThirdWinners(baseText, winningSide, pCopy, curState) {
+    const extras = [];
+    Object.entries(rolesMap || {}).forEach(([uid, rk]) => {
+      if (!pCopy[uid]?.alive) return;
+      if (rk === "avenger") {
+        const nemesisId = curState.avengerTargets?.[uid];
+        if (nemesisId && pCopy[nemesisId] && !pCopy[nemesisId].alive) {
+          extras.push(`復讐の亡命貴族(${pCopy[uid].name})`);
+        }
+      } else if (rk === "gambler") {
+        if (curState.gamblerBets?.[uid] === winningSide) {
+          extras.push(`南映の闇ブローカー(${pCopy[uid].name})`);
+        }
+      }
+    });
+    return extras.length ? `${baseText}（＋${extras.join("・")}も勝利条件達成）` : baseText;
+  }
+
+  async function finalizeWinner(winnerText, winningSide, pCopy, patch, logs, dayNum, nextTv, curState) {
+    const finalText = appendSpecialThirdWinners(winnerText, winningSide, pCopy, curState);
+    if (Object.keys(patch).length) await update(ref(db, `wolfRooms/${roomId}/players`), patch);
+    await update(ref(db, `wolfRooms/${roomId}/state`), {
+      day: dayNum,
+      phase: "ended",
+      winner: finalText,
+      scalePair: null,
+      activeDictatorId: "",
+      phaseEndsAt: 0,
+      turnVersion: nextTv
+    });
+    for (const m of logs) await addSys(m);
+    await addSys(`決着：${finalText}！`);
+  }
+
   async function advancePhase(force = false) {
     if (!isSelfGm() || isAdvancing) return;
     isAdvancing = true;
     try {
-      const cur = roomState, p = cur.phase, pCopy = JSON.parse(JSON.stringify(playersMap)), patch = {}, logs = [];
+      const cur = roomState;
+      const p = cur.phase;
+      const pCopy = JSON.parse(JSON.stringify(playersMap));
+      const patch = {};
+      const logs = [];
       const nextTv = (Number(cur.turnVersion) || 0) + 1;
       const daySec = Math.max(15, Number($("daySecInput").value) || 90);
       const voteSec = Math.max(10, Number($("voteSecInput").value) || 25);
@@ -653,19 +1496,30 @@
 
       if (p === "night" && Number(cur.day) === 1) {
         await update(ref(db, `wolfRooms/${roomId}/state`), {
-          phase: "day", votes: {}, nightActions: {}, nightDoneIds: {}, dayScaleDoneIds: {}, nextPhaseVotes: {},
-          phaseEndsAt: Date.now() + daySec * 1000, turnVersion: nextTv
+          phase: "day",
+          votes: {},
+          nightActions: {},
+          nightDoneIds: {},
+          dayScaleDoneIds: {},
+          nextPhaseVotes: {},
+          phaseEndsAt: Date.now() + daySec * 1000,
+          turnVersion: nextTv
         });
         await addSys("1日目の夜が明け、1日目【昼の議論時間】が始まりました！王都の天秤官は2人を選んで決定すると即「投票時間」へ移行します。");
         setTimeout(() => runAiTurn("day", 1, pCopy, rolesMap), 800);
       } else if (p === "day") {
         await update(ref(db, `wolfRooms/${roomId}/state`), {
-          phase: "vote", votes: {}, nextPhaseVotes: {}, phaseEndsAt: Date.now() + voteSec * 1000, turnVersion: nextTv
+          phase: "vote",
+          votes: {},
+          nextPhaseVotes: {},
+          phaseEndsAt: Date.now() + voteSec * 1000,
+          turnVersion: nextTv
         });
         await addSys(`${cur.day}日目【投票時間】開始！${cur.scalePair ? "【天秤発動中】天秤にかけられた2人の得票を比較します（同数なら両方処刑）。" : "誰が誰に投票したかも表示されます。"}`);
         setTimeout(() => runAiTurn("vote", cur.day, pCopy, rolesMap), 800);
       } else if (p === "vote" || p === "dictator_vote") {
-        const tally = {}, detailLines = [];
+        const tally = {};
+        const detailLines = [];
         Object.entries(cur.votes || {}).forEach(([voterId, targetId]) => {
           if (!pCopy[voterId] || !pCopy[targetId]?.alive) return;
           const power = 1 + (Number(cur.bonusVotes?.[voterId]) || 0);
@@ -680,7 +1534,8 @@
           if (dPick && pCopy[dPick]?.alive) executedIds = [dPick];
         } else if (cur.scalePair && cur.scalePair.length === 2) {
           const [a, b] = cur.scalePair;
-          const va = tally[a] || 0, vb = tally[b] || 0;
+          const va = tally[a] || 0;
+          const vb = tally[b] || 0;
           if (va > vb && pCopy[a]?.alive) executedIds = [a];
           else if (vb > va && pCopy[b]?.alive) executedIds = [b];
           else if (va === vb && va > 0) {
@@ -695,33 +1550,54 @@
 
         if (executedIds.length) {
           executedIds.forEach((eid) => {
-            pCopy[eid].alive = false; patch[`${eid}/alive`] = false;
+            pCopy[eid].alive = false;
+            patch[`${eid}/alive`] = false;
             logs.push(`処刑の結果、${pCopy[eid].name}（${tally[eid] || 0}票）が吊られました。`);
+            const twinId = cur.twinPairs?.[eid];
+            if (twinId && pCopy[twinId]?.alive) {
+              pCopy[twinId].alive = false;
+              patch[`${twinId}/alive`] = false;
+              logs.push(`【双子運命共有】${pCopy[eid].name} の運命に引かれ、相方の ${pCopy[twinId].name} も倒れました。`);
+            }
+            if (rolesMap[eid] === "bomber") {
+              const voters = Object.entries(cur.votes || {})
+                .filter(([, t]) => t === eid)
+                .map(([v]) => v)
+                .filter((v) => pCopy[v]?.alive && v !== eid);
+              if (voters.length) {
+                const vic = voters[Math.floor(Math.random() * voters.length)];
+                pCopy[vic].alive = false;
+                patch[`${vic}/alive`] = false;
+                logs.push(`【爆弾魔起動】処刑された ${pCopy[eid].name} の道連れに ${pCopy[vic].name} が巻き込まれました！`);
+              }
+            }
           });
           if (executedIds.some((eid) => rolesMap[eid] === "hage")) {
-            await update(ref(db, `wolfRooms/${roomId}/players`), patch);
-            await update(ref(db, `wolfRooms/${roomId}/state`), { phase: "ended", winner: "第三陣営【ハゲ】単独勝利", scalePair: null, activeDictatorId: "", phaseEndsAt: 0, turnVersion: nextTv });
-            for (const m of logs) await addSys(m);
-            await addSys("決着：第三陣営【ハゲ】単独勝利！");
+            await finalizeWinner("第三陣営【ハゲ】単独勝利", "third", pCopy, patch, logs, cur.day, nextTv, cur);
             return;
           }
         } else {
           logs.push("処刑対象なしとなりました。");
         }
-        if (Object.keys(patch).length) await update(ref(db, `wolfRooms/${roomId}/players`), patch);
 
-        const wolves = Object.keys(pCopy).filter((id) => pCopy[id]?.alive && ROLE_META[rolesMap[id]]?.side === "wolf").length;
-        const others = Object.keys(pCopy).filter((id) => pCopy[id]?.alive && ROLE_META[rolesMap[id]]?.side !== "wolf").length;
+        const wolves = Object.keys(pCopy).filter((id) => pCopy[id]?.alive && getEffectiveSide(rolesMap[id], cur.day) === "wolf").length;
+        const others = Object.keys(pCopy).filter((id) => pCopy[id]?.alive && getEffectiveSide(rolesMap[id], cur.day) !== "wolf").length;
         if (wolves === 0 || wolves >= others) {
-          const wText = wolves === 0 ? "村陣営の勝利" : "人狼陣営の勝利";
-          await update(ref(db, `wolfRooms/${roomId}/state`), { phase: "ended", winner: wText, scalePair: null, activeDictatorId: "", phaseEndsAt: 0, turnVersion: nextTv });
-          for (const m of logs) await addSys(m);
-          await addSys(`決着：${wText}！`);
+          await finalizeWinner(wolves === 0 ? "村陣営の勝利" : "人狼陣営の勝利", wolves === 0 ? "village" : "wolf", pCopy, patch, logs, cur.day, nextTv, cur);
           return;
         }
+
+        if (Object.keys(patch).length) await update(ref(db, `wolfRooms/${roomId}/players`), patch);
         await update(ref(db, `wolfRooms/${roomId}/state`), {
-          phase: "night", nightActions: {}, nightDoneIds: {}, nextPhaseVotes: {}, scalePair: null, activeDictatorId: "",
-          phaseEndsAt: Date.now() + nightSec * 1000, turnVersion: nextTv
+          phase: "night",
+          nightActions: {},
+          nightDoneIds: {},
+          nextPhaseVotes: {},
+          lastExecutedIds: executedIds,
+          scalePair: null,
+          activeDictatorId: "",
+          phaseEndsAt: Date.now() + nightSec * 1000,
+          turnVersion: nextTv
         });
         for (const m of logs) await addSys(m);
         await addSys(`${cur.day}日目【夜の行動時間】へ移行しました。`);
@@ -732,52 +1608,107 @@
         const guard = acts.find((a) => a.role === "french_knight")?.target;
         const nextDay = (Number(cur.day) || 1) + 1;
 
+        (cur.lastExecutedIds || []).forEach((eid) => {
+          if (pCopy[eid]) {
+            const wasBlack = rolesMap[eid] === "nanzan" || Boolean(cur.framedWolfIds?.[eid]);
+            logs.push(`【王宮の記録官】昨晩処刑された ${pCopy[eid].name} は「${wasBlack ? "ナンザン（黒）" : "ナンザンではない（白）"}」と記録されました。`);
+          }
+        });
+
+        (cur.fakeCoQueue || []).forEach((item) => {
+          if (pCopy[item.targetId]?.alive) {
+            logs.push(`【朝刊・嘘CO】${pCopy[item.targetId].name} が「私は【${item.fakeRoleName}】です！」と宣言したという噂が流れました。`);
+          }
+        });
+
         if (prey && pCopy[prey]?.alive && prey !== guard) {
-          pCopy[prey].alive = false; patch[`${prey}/alive`] = false;
+          pCopy[prey].alive = false;
+          patch[`${prey}/alive`] = false;
           logs.push(`${nextDay}日目の朝：昨晩 ${pCopy[prey].name} がナンザンに襲撃されました。`);
+          const twinId = cur.twinPairs?.[prey];
+          if (twinId && pCopy[twinId]?.alive) {
+            pCopy[twinId].alive = false;
+            patch[`${twinId}/alive`] = false;
+            logs.push(`【双子運命共有】${pCopy[prey].name} の運命に引かれ、相方の ${pCopy[twinId].name} も倒れました。`);
+          }
+          if (rolesMap[prey] === "bomber") {
+            const wolfId = Object.keys(rolesMap).find((id) => rolesMap[id] === "nanzan" && pCopy[id]?.alive);
+            if (wolfId) {
+              pCopy[wolfId].alive = false;
+              patch[`${wolfId}/alive`] = false;
+              logs.push(`【爆弾魔起動】襲撃された ${pCopy[prey].name} の道連れに ${pCopy[wolfId].name} が巻き込まれました！`);
+            }
+          }
           if (rolesMap[prey] === "nanei") {
-            await update(ref(db, `wolfRooms/${roomId}/players`), patch);
-            await update(ref(db, `wolfRooms/${roomId}/state`), { day: nextDay, phase: "ended", winner: "第三陣営【ナンエイ】単独勝利", phaseEndsAt: 0, turnVersion: nextTv });
-            for (const m of logs) await addSys(m);
-            await addSys("決着：第三陣営【ナンエイ】単独勝利！");
+            await finalizeWinner("第三陣営【ナンエイ】単独勝利", "third", pCopy, patch, logs, nextDay, nextTv, cur);
             return;
           }
         } else {
           logs.push(`${nextDay}日目の朝：昨晩の犠牲者はいませんでした。`);
         }
-        if (Object.keys(patch).length) await update(ref(db, `wolfRooms/${roomId}/players`), patch);
 
-        const wolves = Object.keys(pCopy).filter((id) => pCopy[id]?.alive && ROLE_META[rolesMap[id]]?.side === "wolf").length;
-        const others = Object.keys(pCopy).filter((id) => pCopy[id]?.alive && ROLE_META[rolesMap[id]]?.side !== "wolf").length;
+        const wolves = Object.keys(pCopy).filter((id) => pCopy[id]?.alive && getEffectiveSide(rolesMap[id], nextDay) === "wolf").length;
+        const others = Object.keys(pCopy).filter((id) => pCopy[id]?.alive && getEffectiveSide(rolesMap[id], nextDay) !== "wolf").length;
         if (wolves === 0 || wolves >= others) {
-          const wText = wolves === 0 ? "村陣営の勝利" : "人狼陣営の勝利";
-          await update(ref(db, `wolfRooms/${roomId}/state`), { day: nextDay, phase: "ended", winner: wText, phaseEndsAt: 0, turnVersion: nextTv });
-          for (const m of logs) await addSys(m);
-          await addSys(`決着：${wText}！`);
+          await finalizeWinner(wolves === 0 ? "村陣営の勝利" : "人狼陣営の勝利", wolves === 0 ? "village" : "wolf", pCopy, patch, logs, nextDay, nextTv, cur);
           return;
         }
+
+        if (Object.keys(patch).length) await update(ref(db, `wolfRooms/${roomId}/players`), patch);
         await update(ref(db, `wolfRooms/${roomId}/state`), {
-          day: nextDay, phase: "day", votes: {}, nightActions: {}, nightDoneIds: {}, dayScaleDoneIds: {}, nextPhaseVotes: {},
-          phaseEndsAt: Date.now() + daySec * 1000, turnVersion: nextTv
+          day: nextDay,
+          phase: "day",
+          votes: {},
+          nightActions: {},
+          nightDoneIds: {},
+          dayScaleDoneIds: {},
+          nextPhaseVotes: {},
+          framedWolfIds: {},
+          fakeCoQueue: [],
+          lastExecutedIds: [],
+          phaseEndsAt: Date.now() + daySec * 1000,
+          turnVersion: nextTv
         });
         for (const m of logs) await addSys(m);
-        await addSys(`${nextDay}日目【昼の議論時間】開始。`);
+        await addSys(`${nextDay}日目【昼の議論時間】開始（ワオキツネザル陣営：${getLemurSide(nextDay)}）。`);
         setTimeout(() => runAiTurn("day", nextDay, pCopy, rolesMap), 800);
       }
-    } finally { isAdvancing = false; }
+    } finally {
+      isAdvancing = false;
+    }
   }
 
   function renderAll() {
-    const phase = roomState.phase || "lobby", isGm = isSelfGm();
-    const entries = Object.entries(playersMap), aiCount = entries.filter(([, p]) => p.isAi).length;
+    const phase = roomState.phase || "lobby";
+    const isGm = isSelfGm();
+    const entries = Object.entries(playersMap);
+    const aliveCount = entries.filter(([, p]) => p.alive).length;
+    const aiCount = entries.filter(([, p]) => p.isAi).length;
     const isDeadSpec = Boolean(roomId) && phase !== "lobby" && !myAlive;
+
+    $("aliveSummaryText").textContent = `生存: ${aliveCount}人 / 全体: ${entries.length}人`;
+    if (roomState.scalePair && roomState.scalePair.length === 2) {
+      const [sa, sb] = roomState.scalePair;
+      $("scaleStatusText").textContent = `天秤対象: ${playersMap[sa]?.name || "?"} vs ${playersMap[sb]?.name || "?"}`;
+    } else {
+      $("scaleStatusText").textContent = "天秤状態: なし（発動で即投票時間へ移行）";
+    }
+    const twinPartnerId = roomState.twinPairs?.[clientId];
+    const nemesisId = roomState.avengerTargets?.[clientId];
+    const specParts = [];
+    if (twinPartnerId && playersMap[twinPartnerId]) specParts.push(`相方:${playersMap[twinPartnerId].name}`);
+    if (nemesisId && playersMap[nemesisId]) specParts.push(`宿敵:${playersMap[nemesisId].name}`);
+    if ((Number(roomState.bonusVotes?.[clientId]) || 0) > 0) specParts.push(`霊界+1票`);
+    $("specialEffectSummaryText").textContent = `特殊状態: ${specParts.length ? specParts.join(" / ") : "なし"}`;
 
     $("aiStatusText").textContent = `現在AI: ${aiCount}人 / 上限: 5人`;
     $("addAiBtn").disabled = !isGm || phase !== "lobby" || aiCount >= MAX_AI_COUNT;
     $("clearAiBtn").disabled = !isGm || phase !== "lobby" || aiCount === 0;
     $("noDupRandomChk").disabled = !isGm || phase !== "lobby";
     $("preset5Btn").disabled = $("preset14Btn").disabled = $("saveRoleConfigBtn").disabled = !isGm;
-    ROLE_KEYS.forEach((k) => { if (cntInputs[k]) cntInputs[k].disabled = !isGm; });
+    ROLE_KEYS.forEach((k) => {
+      if (cntInputs[k]) cntInputs[k].disabled = !isGm;
+    });
     const sum = ROLE_KEYS.reduce((a, k) => a + (Number(cntInputs[k]?.value) || 0), 0);
     $("roleSumText").textContent = `合計: ${sum}人（現在 ${entries.length}人）`;
 
@@ -787,7 +1718,14 @@
 
     $("heroPhaseBanner").className = `hero-phase-banner phase-${phase}`;
     $("dayText").textContent = `${roomState.day || 0}日目 ${roomState.winner ? "／ " + roomState.winner : ""}`;
-    $("phaseBadge").textContent = { lobby: "ロビー待機中", day: "昼の議論時間", vote: "投票時間", dictator_vote: "独裁者強制投票", night: "夜の行動時間", ended: "決着" }[phase] || phase;
+    $("phaseBadge").textContent = {
+      lobby: "ロビー待機中",
+      day: "昼の議論時間",
+      vote: "投票時間",
+      dictator_vote: "独裁者強制投票",
+      night: "夜の行動時間",
+      ended: "決着"
+    }[phase] || phase;
     $("startGameBtn").disabled = !isGm || phase !== "lobby" || entries.length < 2;
     $("gmForceNextBtn").disabled = !isGm || !["day", "vote", "night", "dictator_vote"].includes(phase);
     $("gmReturnLobbyBtn").disabled = !isGm || phase !== "ended";
@@ -802,10 +1740,11 @@
 
     const meta = ROLE_META[myRole] || ROLE_META.commoner;
     $("myRoleBox").innerHTML = !roomId || phase === "lobby"
-      ? "あなたの役職：<strong>未割り当て</strong>（1日目の夜からスタートし、占い師と使徒は1日目夜から行動できます）"
+      ? "あなたの役職：<strong>未割り当て</strong>（1日目の夜からスタートし、占い師は直接占い・使徒は変身が可能です）"
       : `あなたの役職：<strong>${meta.label}</strong>（${myAlive ? "生存" : "死亡・霊界観戦中"}） ／ 投票力：<strong>${myPower}票</strong><br>${meta.desc}`;
 
-    const list = $("playerList"); list.innerHTML = "";
+    const list = $("playerList");
+    list.innerHTML = "";
     if (!entries.length) list.innerHTML = `<div class="player-card">ルームに入室してください</div>`;
     entries.forEach(([id, p]) => {
       const div = document.createElement("div");
@@ -814,20 +1753,39 @@
       const votedTargetId = roomState.votes?.[id];
       const voteBadge = votedTargetId && playersMap[votedTargetId]
         ? `<span class="tag-vote">→ ${playersMap[votedTargetId].name}（${getVotePower(id)}票）</span>`
-        : ((phase === "vote" || phase === "dictator_vote") && p.alive ? `<span class="tag-co" style="background:#334155;color:#cbd5e1;">未投票</span>` : "");
+        : ((phase === "vote" || phase === "dictator_vote") && p.alive
+          ? `<span class="tag-co" style="background:#334155;color:#cbd5e1;">未投票</span>`
+          : "");
+      const scaleBadge = (roomState.scalePair || []).includes(id)
+        ? `<span class="tag-scale">天秤対象</span>`
+        : "";
+      const doneBadge = (phase === "night" && roomState.nightDoneIds?.[id])
+        ? `<span class="tag-done">夜行動済</span>`
+        : "";
+      const twinBadge = (twinPartnerId === id)
+        ? `<span class="tag-twin">相方</span>`
+        : "";
 
-      const left = document.createElement("span"); left.className = "player-name-wrap";
-      left.innerHTML = `${p.name}${id === roomState.gmId ? '<span class="tag-gm">GM</span>' : ""}${p.isAi ? '<span class="tag-ai">AI</span>' : ""}${roomState.coMap?.[id] ? `<span class="tag-co">${roomState.coMap[id]} CO</span>` : ""}${voteBadge}${reveal}`;
+      const left = document.createElement("span");
+      left.className = "player-name-wrap";
+      left.innerHTML = `${p.name}${id === roomState.gmId ? '<span class="tag-gm">GM</span>' : ""}${p.isAi ? '<span class="tag-ai">AI</span>' : ""}${roomState.coMap?.[id] ? `<span class="tag-co">${roomState.coMap[id]} CO</span>` : ""}${twinBadge}${scaleBadge}${voteBadge}${doneBadge}${reveal}`;
 
-      const right = document.createElement("div"); right.className = "player-right-actions";
+      const right = document.createElement("div");
+      right.className = "player-right-actions";
       if (!p.alive) right.innerHTML += `<span class="tag-dead">死亡</span>`;
       if (isGm && id !== clientId && !p.isAi) {
-        const gBtn = document.createElement("button"); gBtn.type = "button"; gBtn.className = "mini-btn gm-give-btn"; gBtn.textContent = "GM譲渡";
+        const gBtn = document.createElement("button");
+        gBtn.type = "button";
+        gBtn.className = "mini-btn gm-give-btn";
+        gBtn.textContent = "GM譲渡";
         gBtn.onclick = () => transferGmTo(id);
         right.appendChild(gBtn);
       }
       if (isGm && id !== clientId) {
-        const bBtn = document.createElement("button"); bBtn.type = "button"; bBtn.className = "mini-btn ban-btn"; bBtn.textContent = "BAN";
+        const bBtn = document.createElement("button");
+        bBtn.type = "button";
+        bBtn.className = "mini-btn ban-btn";
+        bBtn.textContent = "BAN";
         bBtn.onclick = async () => {
           if (!confirm(`${p.name} をBANしますか？`)) return;
           if (!p.isAi) await update(ref(db, `wolfRooms/${roomId}/state/bannedIds`), { [id]: true });
@@ -836,7 +1794,8 @@
         };
         right.appendChild(bBtn);
       }
-      div.append(left, right); list.appendChild(div);
+      div.append(left, right);
+      list.appendChild(div);
     });
 
     const rem = Math.max(0, MAX_CO_LIMIT - Number(roomState.coUsedByPlayer?.[clientId] || 0));
@@ -848,9 +1807,10 @@
     $("dictatorPowerBtn").style.display = myRole === "dictator" ? "inline-block" : "none";
     $("dictatorPowerBtn").disabled = !canDictator;
 
-    $("dayWolfWhisperChk").disabled = !(Boolean(roomId) && myAlive && phase === "day" && meta.side === "wolf");
+    const mySide = getEffectiveSide(myRole, roomState.day);
+    $("dayWolfWhisperChk").disabled = !(Boolean(roomId) && myAlive && phase === "day" && mySide === "wolf");
     $("twinWhisperChk").disabled = !(Boolean(roomId) && myAlive && myRole === "twin_lemur");
-    $("chatInput").disabled = $("sendChatBtn").disabled = !roomId || !myAlive || phase === "lobby" || phase === "ended" || (phase === "night" && meta.side !== "wolf");
+    $("chatInput").disabled = $("sendChatBtn").disabled = !roomId || !myAlive || phase === "lobby" || phase === "ended" || (phase === "night" && mySide !== "wolf");
 
     const deadAllowed = Boolean(roomId) && !myAlive && phase !== "lobby";
     $("deadChatInput").disabled = $("sendDeadChatBtn").disabled = !deadAllowed;
@@ -859,37 +1819,75 @@
     $("miniJumpBtn").disabled = !deadAllowed || hasBonus || phase === "ended";
     $("miniResetBtn").disabled = !deadAllowed || hasBonus;
 
-    // - 占い師（french_seer）と使徒（APOSTLE_ROLES）は1日目夜から行動可能
-    // - 王都の天秤官（scale_judge）は昼（day）に2人選んで決定すると、即座に「投票時間（vote）」へ移行する
+    const showTwinBtn = Boolean(roomId) && myAlive && myRole === "twin_lemur" && !roomState.twinPairs?.[clientId];
+    $("pickTwinBtn").style.display = showTwinBtn ? "inline-block" : "none";
+    $("pickTwinBtn").disabled = !showTwinBtn;
+
     const isDay1Night = phase === "night" && Number(roomState.day) === 1;
     const isApostle = APOSTLE_ROLES.includes(myRole);
+    const onceUsed = Boolean(roomState.usedOnceIds?.[clientId]);
     const canNightAct = phase === "night" && !roomState.nightDoneIds?.[clientId] && (
       isApostle ||
       myRole === "french_seer" ||
-      (!isDay1Night && ["nanzan", "french_knight", "double_spy", "pact_messenger", "gambler", "conspirator", "propagandist"].includes(myRole))
+      (!isDay1Night && (
+        ["nanzan", "french_knight", "double_spy", "gambler", "avenger"].includes(myRole) ||
+        (["conspirator", "propagandist", "pact_messenger"].includes(myRole) && !onceUsed)
+      ))
     );
     const canDayScale = phase === "day" && myRole === "scale_judge" && !roomState.dayScaleDoneIds?.[clientId];
     const canVote = phase === "vote" || (phase === "dictator_vote" && roomState.activeDictatorId === clientId);
 
-    const sel = $("targetSelect"), exSel = $("extraSelect");
+    const sel = $("targetSelect");
+    const exSel = $("extraSelect");
     sel.innerHTML = `<option value="">対象1を選択...</option>`;
-    exSel.innerHTML = `<option value="">対象2を選択...</option>`;
-    exSel.style.display = canDayScale ? "inline-block" : "none";
+    exSel.innerHTML = `<option value="">対象2 / オプション...</option>`;
+    exSel.style.display = (canDayScale || (canNightAct && myRole === "propagandist")) ? "inline-block" : "none";
 
-    const canAct = Boolean(roomId) && myAlive && (canVote || canNightAct || canDayScale);
+    const canAct = Boolean(roomId) && myAlive && (canVote || canNightAct || canDayScale || showTwinBtn);
     if (canAct) {
-      const cands = entries.filter(([id, p]) => id !== clientId && p.alive);
-      cands.forEach(([id, p]) => {
-        const o1 = document.createElement("option"); o1.value = id; o1.textContent = p.name; sel.appendChild(o1);
-        if (canDayScale) { const o2 = document.createElement("option"); o2.value = id; o2.textContent = p.name; exSel.appendChild(o2); }
-      });
+      if (canNightAct && myRole === "gambler") {
+        [["village", "村陣営の勝利"], ["wolf", "人狼陣営の勝利"], ["third", "第三陣営の勝利"]].forEach(([v, lbl]) => {
+          const o = document.createElement("option");
+          o.value = v;
+          o.textContent = lbl;
+          sel.appendChild(o);
+        });
+      } else {
+        const cands = entries.filter(([id, p]) => id !== clientId && p.alive);
+        cands.forEach(([id, p]) => {
+          const o1 = document.createElement("option");
+          o1.value = id;
+          o1.textContent = p.name;
+          sel.appendChild(o1);
+          if (canDayScale) {
+            const o2 = document.createElement("option");
+            o2.value = id;
+            o2.textContent = p.name;
+            exSel.appendChild(o2);
+          }
+        });
+        if (canNightAct && myRole === "propagandist") {
+          ROLE_KEYS.forEach((rk) => {
+            const o2 = document.createElement("option");
+            o2.value = ROLE_META[rk].coName;
+            o2.textContent = `偽装CO: ${ROLE_META[rk].coName}`;
+            exSel.appendChild(o2);
+          });
+        }
+      }
     }
-    sel.disabled = $("doActionBtn").disabled = !canAct;
-    exSel.disabled = !canDayScale;
+    sel.disabled = !canAct;
+    $("doActionBtn").disabled = !(canVote || canNightAct || canDayScale);
+    exSel.disabled = !(canDayScale || (canNightAct && myRole === "propagandist"));
 
     if (canDayScale) $("actionHint").textContent = "【天秤発動（即投票移行）】2人を選んで「決定」を押すと、即座に投票時間へ移行します！";
     else if (canVote) $("actionHint").textContent = `処刑する対象を選択して決定（あなたの投票力：${myPower}票）`;
-    else if (canNightAct) $("actionHint").textContent = myRole === "french_seer" ? "【直接占い】占いたい相手を選んで決定してください。" : isApostle ? "【使徒変身】対象を選んで決定すると陣営プールからランダム変身します。" : "夜アクションの対象を選んで決定してください。";
+    else if (canNightAct) $("actionHint").textContent = myRole === "french_seer"
+      ? "【直接占い】占いたい相手を選んで決定してください。"
+      : isApostle
+        ? "【使徒変身】対象を選んで決定すると陣営プールからランダム変身します。"
+        : "夜アクションの対象を選んで決定してください。";
+    else if (showTwinBtn) $("actionHint").textContent = "【双子キツネザル】対象を選んで「秘密の相方を選ぶ」を押してください。";
     else if (isDay1Night) $("actionHint").textContent = "1日目の夜：占い師（直接占い）と使徒（変身）が行動可能です。";
     else $("actionHint").textContent = "現在は選択アクションはありません。";
   }
@@ -898,11 +1896,18 @@
   $("leaveBtn").onclick = leaveRoom;
   $("startGameBtn").onclick = startGame;
   $("gmForceNextBtn").onclick = () => advancePhase(true);
-  $("preset5Btn").onclick = () => { ROLE_KEYS.forEach((k) => { if (cntInputs[k]) cntInputs[k].value = DEFAULT_5_CONFIG[k] || 0; }); renderAll(); };
-  $("preset14Btn").onclick = () => { ROLE_KEYS.forEach((k) => { if (cntInputs[k]) cntInputs[k].value = DEFAULT_14_CONFIG[k] || 0; }); renderAll(); };
+  $("preset5Btn").onclick = () => {
+    ROLE_KEYS.forEach((k) => { if (cntInputs[k]) cntInputs[k].value = DEFAULT_5_CONFIG[k] || 0; });
+    renderAll();
+  };
+  $("preset14Btn").onclick = () => {
+    ROLE_KEYS.forEach((k) => { if (cntInputs[k]) cntInputs[k].value = DEFAULT_14_CONFIG[k] || 0; });
+    renderAll();
+  };
   $("saveRoleConfigBtn").onclick = async () => {
     if (!isSelfGm()) return;
-    const cfg = {}; ROLE_KEYS.forEach((k) => { cfg[k] = Math.max(0, Number(cntInputs[k]?.value) || 0); });
+    const cfg = {};
+    ROLE_KEYS.forEach((k) => { cfg[k] = Math.max(0, Number(cntInputs[k]?.value) || 0); });
     await update(ref(db, `wolfRooms/${roomId}/state`), { roleConfig: cfg });
     alert("役職配分を保存しました。");
   };
@@ -912,8 +1917,18 @@
   };
   $("gmReturnLobbyBtn").onclick = async () => {
     if (!isSelfGm()) return;
-    await update(ref(db, `wolfRooms/${roomId}/state`), { phase: "lobby", day: 0, winner: "", votes: {}, bonusVotes: {}, scalePair: null, activeDictatorId: "", phaseEndsAt: 0 });
-    const reset = {}; Object.keys(playersMap).forEach((id) => { reset[`${id}/alive`] = true; });
+    await update(ref(db, `wolfRooms/${roomId}/state`), {
+      phase: "lobby",
+      day: 0,
+      winner: "",
+      votes: {},
+      bonusVotes: {},
+      scalePair: null,
+      activeDictatorId: "",
+      phaseEndsAt: 0
+    });
+    const reset = {};
+    Object.keys(playersMap).forEach((id) => { reset[`${id}/alive`] = true; });
     if (Object.keys(reset).length) await update(ref(db, `wolfRooms/${roomId}/players`), reset);
     $("gmBox").classList.remove("collapsed");
     await addSys("GMがロビーへ戻しました。");
@@ -925,68 +1940,117 @@
     const addN = Math.min(req, MAX_AI_COUNT - curAi);
     for (let i = 0; i < addN; i++) {
       const id = "ai_" + Math.random().toString(36).slice(2, 7);
-      await set(ref(db, `wolfRooms/${roomId}/players/${id}`), { name: AI_NAME_CANDIDATES[(curAi + i) % AI_NAME_CANDIDATES.length], alive: true, isAi: true, joinedAt: Date.now() + i });
+      await set(ref(db, `wolfRooms/${roomId}/players/${id}`), {
+        name: AI_NAME_CANDIDATES[(curAi + i) % AI_NAME_CANDIDATES.length],
+        alive: true,
+        isAi: true,
+        joinedAt: Date.now() + i
+      });
     }
   };
   $("clearAiBtn").onclick = async () => {
-    for (const [id, p] of Object.entries(playersMap)) if (p.isAi) await remove(ref(db, `wolfRooms/${roomId}/players/${id}`));
+    for (const [id, p] of Object.entries(playersMap)) {
+      if (p.isAi) await remove(ref(db, `wolfRooms/${roomId}/players/${id}`));
+    }
   };
-  $("clearBanBtn").onclick = async () => { await set(ref(db, `wolfRooms/${roomId}/state/bannedIds`), {}); };
+  $("clearBanBtn").onclick = async () => {
+    await set(ref(db, `wolfRooms/${roomId}/state/bannedIds`), {});
+  };
+
+  $("pickTwinBtn").onclick = async () => {
+    const tid = $("targetSelect").value;
+    if (!tid || tid === clientId || !playersMap[tid]?.alive) {
+      alert("秘密の相方にしたい生存者を選んでください。");
+      return;
+    }
+    await update(ref(db, `wolfRooms/${roomId}/state/twinPairs`), { [clientId]: tid, [tid]: clientId });
+    addPersonalNote(`「${playersMap[tid].name}」を秘密の相方に設定しました。`);
+    alert(`「${playersMap[tid].name}」を秘密の相方に設定しました。双子秘密談話と運命共有が有効になります。`);
+    renderAll();
+  };
+
   $("doCoBtn").onclick = async () => {
     const u = Number(roomState.coUsedByPlayer?.[clientId] || 0) + 1;
     await update(ref(db, `wolfRooms/${roomId}/state/coMap`), { [clientId]: coSel.value });
     await update(ref(db, `wolfRooms/${roomId}/state/coUsedByPlayer`), { [clientId]: u });
-    await addChat("co", myName, `私は【${coSel.value}】です（残りCO ${MAX_CO_LIMIT - u}回）`);
+    await addChat("co", myName, `私は【${coSel.value}】です（残りCO ${MAX_CO_LIMIT - u}回）`, clientId);
   };
+
   $("dictatorPowerBtn").onclick = async () => {
     if (!myAlive || roomState.phase !== "day" || myRole !== "dictator" || roomState.usedOnceIds?.[clientId]) return;
     const voteSec = Math.max(10, Number($("voteSecInput").value) || 25);
+    const nextTv = (Number(roomState.turnVersion) || 0) + 1;
     await update(ref(db, `wolfRooms/${roomId}/state`), {
-      phase: "dictator_vote", activeDictatorId: clientId, votes: {},
+      phase: "dictator_vote",
+      activeDictatorId: clientId,
+      votes: {},
       usedOnceIds: { ...(roomState.usedOnceIds || {}), [clientId]: true },
-      phaseEndsAt: Date.now() + voteSec * 1000
+      phaseEndsAt: Date.now() + voteSec * 1000,
+      turnVersion: nextTv
     });
     await addSys(`【独裁者CO発動】${myName} が独裁者能力を発動！議論を打ち切り、独裁者による強制投票へ移行しました。`);
   };
+
   $("sendChatBtn").onclick = async () => {
-    const t = ($("chatInput").value || "").trim(); if (!t) return;
+    const t = ($("chatInput").value || "").trim();
+    if (!t) return;
     $("chatInput").value = "";
-    const isWolf = ROLE_META[myRole]?.side === "wolf";
-    await addChat(isWolf && (roomState.phase === "night" || $("dayWolfWhisperChk").checked) ? "wolf" : "chat", myName, t);
+    const mySide = getEffectiveSide(myRole, roomState.day);
+    if ($("twinWhisperChk").checked && myRole === "twin_lemur") {
+      await addChat("twin", myName, t, clientId);
+    } else {
+      await addChat(mySide === "wolf" && (roomState.phase === "night" || $("dayWolfWhisperChk").checked) ? "wolf" : "chat", myName, t, clientId);
+    }
   };
+
   $("sendDeadChatBtn").onclick = async () => {
-    const t = ($("deadChatInput").value || "").trim(); if (!t) return;
+    const t = ($("deadChatInput").value || "").trim();
+    if (!t) return;
     $("deadChatInput").value = "";
     await push(ref(db, `wolfRooms/${roomId}/deadChats`), { sender: myName, text: t, at: Date.now() });
   };
+
   $("miniJumpBtn").onclick = async () => {
     if (!roomId || myAlive || (Number(roomState.bonusVotes?.[clientId]) || 0) >= 1) return;
     jumpCount += 1;
     if (jumpCount >= 7) {
       await update(ref(db, `wolfRooms/${roomId}/state/bonusVotes`), { [clientId]: 1 });
+      addPersonalNote("霊界ミニゲーム7回ジャンプ達成：投票権「+1票」を獲得！");
       await addSys(`霊界ミニゲーム達成！${myName} が投票権「+1票」を獲得しました。`);
     }
     renderAll();
   };
-  $("miniResetBtn").onclick = () => { jumpCount = 0; renderAll(); };
+
+  $("miniResetBtn").onclick = () => {
+    jumpCount = 0;
+    renderAll();
+  };
 
   $("doActionBtn").onclick = async () => {
     const tid = $("targetSelect").value;
     if (roomState.phase === "day" && myRole === "scale_judge") {
       const tid2 = $("extraSelect").value;
-      if (!tid || !tid2 || tid === tid2) { alert("異なる生存者2人を選択してください。"); return; }
+      if (!tid || !tid2 || tid === tid2) {
+        alert("異なる生存者2人を選択してください。");
+        return;
+      }
       const voteSec = Math.max(10, Number($("voteSecInput").value) || 25);
       const nextTv = (Number(roomState.turnVersion) || 0) + 1;
       await update(ref(db, `wolfRooms/${roomId}/state`), {
-        phase: "vote", votes: {}, nextPhaseVotes: {},
+        phase: "vote",
+        votes: {},
+        nextPhaseVotes: {},
         scalePair: [tid, tid2],
         dayScaleDoneIds: { ...(roomState.dayScaleDoneIds || {}), [clientId]: true },
-        phaseEndsAt: Date.now() + voteSec * 1000, turnVersion: nextTv
+        phaseEndsAt: Date.now() + voteSec * 1000,
+        turnVersion: nextTv
       });
+      addPersonalNote(`天秤発動：${playersMap[tid]?.name} vs ${playersMap[tid2]?.name} で即投票時間へ移行。`);
       await addSys(`【天秤発動・即投票移行】王都の天秤官が「${playersMap[tid]?.name}」と「${playersMap[tid2]?.name}」を天秤にかけ、即座に【投票時間】へ移行しました！`);
       setTimeout(() => runAiTurn("vote", roomState.day, playersMap, rolesMap), 800);
       return;
     }
+
     if (!tid) return;
     if (roomState.phase === "vote" || roomState.phase === "dictator_vote") {
       const power = getVotePower(clientId);
@@ -999,15 +2063,65 @@
         myRole = nextRole;
         await update(ref(db, `wolfRooms/${roomId}/roles`), { [clientId]: nextRole });
         await update(ref(db, `wolfRooms/${roomId}/state/nightDoneIds`), { [clientId]: true });
+        addPersonalNote(`使徒変身完了：「${ROLE_META[nextRole]?.label || nextRole}」へ変身。`);
         alert(`使徒変身完了！「${ROLE_META[nextRole]?.label || nextRole}」に変身しました！`);
       } else if (myRole === "french_seer") {
         await update(ref(db, `wolfRooms/${roomId}/state/nightActions`), { [clientId]: { role: myRole, target: tid } });
         await update(ref(db, `wolfRooms/${roomId}/state/nightDoneIds`), { [clientId]: true });
-        const isBlack = rolesMap[tid] === "nanzan";
-        alert(`直接占い結果：${playersMap[tid]?.name} は「${isBlack ? "ナンザン（黒）" : "ナンザンではない（白）"}」です。`);
+        const isBlack = rolesMap[tid] === "nanzan" || Boolean(roomState.framedWolfIds?.[tid]);
+        const resLabel = isBlack ? "ナンザン（黒）" : "ナンザンではない（白）";
+        addPersonalNote(`直接占い：${playersMap[tid]?.name} → ${resLabel}`);
+        alert(`直接占い結果：${playersMap[tid]?.name} は「${resLabel}」です。`);
+      } else if (myRole === "conspirator") {
+        await update(ref(db, `wolfRooms/${roomId}/state`), {
+          framedWolfIds: { ...(roomState.framedWolfIds || {}), [tid]: true },
+          usedOnceIds: { ...(roomState.usedOnceIds || {}), [clientId]: true },
+          nightDoneIds: { ...(roomState.nightDoneIds || {}), [clientId]: true }
+        });
+        addPersonalNote(`謀略官：${playersMap[tid]?.name} をナンザン（黒）に偽装。`);
+        alert(`【謀略官】${playersMap[tid]?.name} を次の夜まで「ナンザン（黒）」に偽装しました。`);
+      } else if (myRole === "propagandist") {
+        const fakeName = $("extraSelect").value || "平民";
+        await update(ref(db, `wolfRooms/${roomId}/state`), {
+          fakeCoQueue: [...(roomState.fakeCoQueue || []), { targetId: tid, fakeRoleName: fakeName }],
+          usedOnceIds: { ...(roomState.usedOnceIds || {}), [clientId]: true },
+          nightDoneIds: { ...(roomState.nightDoneIds || {}), [clientId]: true }
+        });
+        addPersonalNote(`扇動スピーカー：翌朝 ${playersMap[tid]?.name} に「${fakeName} CO」を流す予約。`);
+        alert(`【扇動スピーカー】翌朝に ${playersMap[tid]?.name} の「${fakeName} CO」を流すようセットしました。`);
+      } else if (myRole === "double_spy") {
+        const acted = Boolean(roomState.nightActions?.[tid] || roomState.nightDoneIds?.[tid]);
+        await update(ref(db, `wolfRooms/${roomId}/state/nightDoneIds`), { [clientId]: true });
+        const actLabel = acted ? "実行した" : "実行していない";
+        addPersonalNote(`二重スパイ：${playersMap[tid]?.name} は夜アクションを「${actLabel}」`);
+        alert(`【二重スパイ】${playersMap[tid]?.name} は今夜アクションを「${actLabel}」ようです。`);
+      } else if (myRole === "pact_messenger") {
+        const isVil = getEffectiveSide(rolesMap[tid], roomState.day) === "village";
+        await update(ref(db, `wolfRooms/${roomId}/state`), {
+          usedOnceIds: { ...(roomState.usedOnceIds || {}), [clientId]: true },
+          nightDoneIds: { ...(roomState.nightDoneIds || {}), [clientId]: true }
+        });
+        const vilLabel = isVil ? "村陣営である" : "村陣営ではない";
+        addPersonalNote(`密約の使者：${playersMap[tid]?.name} は「${vilLabel}」`);
+        alert(`【密約の使者】${playersMap[tid]?.name} は「${vilLabel}」と判明しました。`);
+      } else if (myRole === "gambler") {
+        await update(ref(db, `wolfRooms/${roomId}/state`), {
+          gamblerBets: { ...(roomState.gamblerBets || {}), [clientId]: tid },
+          nightDoneIds: { ...(roomState.nightDoneIds || {}), [clientId]: true }
+        });
+        addPersonalNote(`闇ブローカー：勝利陣営「${tid}」に賭けました。`);
+        alert(`【闇ブローカー】賭け対象を保存しました。`);
+      } else if (myRole === "avenger") {
+        await update(ref(db, `wolfRooms/${roomId}/state`), {
+          avengerTargets: { ...(roomState.avengerTargets || {}), [clientId]: tid },
+          nightDoneIds: { ...(roomState.nightDoneIds || {}), [clientId]: true }
+        });
+        addPersonalNote(`復讐の亡命貴族：${playersMap[tid]?.name} を宿敵に設定。`);
+        alert(`【復讐の亡命貴族】${playersMap[tid]?.name} を宿敵に設定しました。`);
       } else {
         await update(ref(db, `wolfRooms/${roomId}/state/nightActions`), { [clientId]: { role: myRole, target: tid } });
         await update(ref(db, `wolfRooms/${roomId}/state/nightDoneIds`), { [clientId]: true });
+        addPersonalNote(`夜アクション実行：${ROLE_META[myRole]?.coName || myRole} → ${playersMap[tid]?.name}`);
         alert("夜アクションを実行しました。");
       }
     }
