@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Age of Nanei 1939 — 4大文明 RTS &amp; 4人オンラインPvP</title>
+<title>Age of Nanei 1939 — 4大文明 RTS &amp; 4人オンラインPvP (Ultimate Edition)</title>
 <style>
   :root {
-    --bg: #090d14;
-    --panel: #111722;
-    --panel-2: #182132;
-    --panel-3: #202c42;
+    --bg: #070a10;
+    --panel: #0f1520;
+    --panel-2: #161f30;
+    --panel-3: #1e2a40;
     --panel-4: #273652;
-    --border: #2a3954;
+    --border: #283752;
     --border-hi: #3f557d;
     --accent: #f5b942;
     --accent-2: #38bdf8;
@@ -45,7 +45,7 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #0b0f17;
+    background: #0a0e16;
   }
   ::-webkit-scrollbar-thumb {
     background: #28364e;
@@ -60,18 +60,18 @@
     position: fixed;
     inset: 0;
     z-index: 30;
-    background: radial-gradient(circle at 50% 10%, #1c283c 0%, #0b0f17 65%, #06090f 100%);
+    background: radial-gradient(circle at 50% 8%, #1f2d46 0%, #0a0e16 62%, #05080e 100%);
     display: flex;
     flex-direction: column;
     align-items: center;
     overflow-y: auto;
-    padding: 20px 14px 56px;
+    padding: 20px 14px 64px;
   }
 
   .title-box {
     text-align: center;
     margin-bottom: 14px;
-    max-width: 980px;
+    max-width: 1040px;
   }
   .title-box .sub-banner {
     display: inline-block;
@@ -80,34 +80,34 @@
     color: var(--accent-2);
     background: rgba(56, 189, 248, 0.1);
     border: 1px solid rgba(56, 189, 248, 0.28);
-    padding: 3px 10px;
+    padding: 3px 12px;
     border-radius: 999px;
     margin-bottom: 6px;
     font-weight: bold;
   }
   .title-box h1 {
     margin: 0;
-    font-size: clamp(22px, 4.2vw, 38px);
-    letter-spacing: 2.5px;
+    font-size: clamp(24px, 4.5vw, 42px);
+    letter-spacing: 3px;
     color: var(--accent);
-    text-shadow: 0 2px 24px rgba(245, 185, 66, 0.35);
+    text-shadow: 0 2px 26px rgba(245, 185, 66, 0.38);
   }
   .title-box p {
     margin: 6px 0 0;
     color: var(--muted);
     font-size: 13px;
-    line-height: 1.55;
+    line-height: 1.6;
   }
 
   .lobby-card {
     width: 100%;
-    max-width: 1080px;
-    background: rgba(17, 23, 34, 0.96);
+    max-width: 1140px;
+    background: rgba(15, 21, 32, 0.96);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 14px 16px;
     margin-bottom: 12px;
-    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
   }
 
   .section-title {
@@ -149,7 +149,7 @@
   }
 
   input, select {
-    background: #0b111b;
+    background: #0a1019;
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 7px;
@@ -209,13 +209,13 @@
 
   .slots-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
     gap: 10px;
     margin-top: 12px;
   }
 
   .slot-card {
-    background: #0c121d;
+    background: #0b111b;
     border: 1px solid var(--border);
     border-radius: 9px;
     padding: 10px;
@@ -266,19 +266,19 @@
 
   .civ-info-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
     gap: 10px;
     margin-top: 8px;
   }
   .civ-mini {
-    background: #0b111a;
+    background: #0b1019;
     border: 1px solid #222e44;
     border-radius: 8px;
-    padding: 10px;
-    font-size: 11px;
+    padding: 11px;
+    font-size: 11.5px;
   }
   .civ-mini strong {
-    font-size: 12px;
+    font-size: 13px;
     display: block;
     margin-bottom: 4px;
     color: var(--accent);
@@ -287,37 +287,37 @@
     color: #7dd3fc;
     font-weight: bold;
     display: block;
-    margin-bottom: 3px;
+    margin-bottom: 4px;
   }
   .civ-mini span {
     color: var(--muted);
-    line-height: 1.48;
+    line-height: 1.5;
     display: block;
   }
 
   .lm-ref-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
     gap: 10px;
     margin-top: 8px;
   }
   .lm-ref-box {
-    background: #0b111a;
+    background: #0b1019;
     border: 1px solid #1f2b40;
     border-radius: 8px;
-    padding: 10px;
-    font-size: 11px;
-    line-height: 1.45;
+    padding: 11px;
+    font-size: 11.5px;
+    line-height: 1.48;
   }
   .lm-ref-box .era-lbl {
     color: #7dd3fc;
     font-weight: bold;
-    margin-top: 6px;
+    margin-top: 7px;
     display: block;
   }
   .lm-item-row {
-    margin-top: 3px;
-    padding-left: 4px;
+    margin-top: 4px;
+    padding-left: 6px;
     border-left: 2px solid #293852;
   }
   .lm-item-row .lm-name {
@@ -337,7 +337,7 @@
     font-size: 12px;
     padding: 5px 11px;
     border-radius: 999px;
-    background: #0b111b;
+    background: #0a1019;
     border: 1px solid var(--border);
   }
   .dot {
@@ -379,7 +379,7 @@
     flex-wrap: wrap;
   }
   .res-item {
-    background: #0b111b;
+    background: #0a1019;
     padding: 4px 8px;
     border-radius: 6px;
     border: 1px solid #223047;
@@ -401,7 +401,7 @@
   #canvasWrap {
     flex: 1;
     position: relative;
-    background: #080c13;
+    background: #070b12;
     overflow: hidden;
   }
   canvas {
@@ -417,20 +417,20 @@
     left: 10px;
     z-index: 12;
     pointer-events: none;
-    background: rgba(13, 19, 30, 0.88);
+    background: rgba(12, 18, 29, 0.9);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 6px 10px;
+    padding: 6px 11px;
     font-size: 11px;
     color: var(--muted);
-    max-width: 420px;
+    max-width: 460px;
   }
   #hudBanner strong {
     color: var(--accent);
   }
 
   #sidePanel {
-    width: 344px;
+    width: 356px;
     background: var(--panel);
     border-left: 1px solid var(--border);
     display: flex;
@@ -441,8 +441,8 @@
   }
   #minimap {
     width: 100%;
-    height: 176px;
-    background: #070a10;
+    height: 180px;
+    background: #06090f;
     border: 1px solid var(--border);
     border-radius: 8px;
     cursor: pointer;
@@ -484,12 +484,12 @@
   }
 
   .info-box {
-    background: #0b111b;
+    background: #0a1019;
     border: 1px solid #223047;
     border-radius: 8px;
     padding: 8px;
     font-size: 12px;
-    line-height: 1.45;
+    line-height: 1.48;
   }
 
   .cmd-grid {
@@ -531,7 +531,7 @@
     position: fixed;
     inset: 0;
     z-index: 50;
-    background: rgba(5, 8, 14, 0.85);
+    background: rgba(5, 8, 14, 0.86);
     align-items: center;
     justify-content: center;
     padding: 16px;
@@ -541,10 +541,10 @@
     background: var(--panel);
     border: 1px solid var(--accent);
     border-radius: 12px;
-    max-width: 780px;
+    max-width: 820px;
     width: 100%;
-    padding: 16px;
-    box-shadow: 0 24px 58px rgba(0, 0, 0, 0.75);
+    padding: 18px;
+    box-shadow: 0 24px 58px rgba(0, 0, 0, 0.78);
     max-height: 90vh;
     overflow-y: auto;
   }
@@ -555,7 +555,7 @@
     margin-top: 12px;
   }
   .lm-option {
-    background: #0b111b;
+    background: #0a1019;
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 12px;
@@ -581,7 +581,7 @@
     margin: 0;
     font-size: 12px;
     color: var(--text);
-    line-height: 1.48;
+    line-height: 1.5;
   }
 
   .stats-table {
@@ -596,13 +596,13 @@
     text-align: left;
   }
   .stats-table th {
-    background: #0b111b;
+    background: #0a1019;
     color: var(--accent);
   }
 
   @media (max-width: 860px) {
     #sidePanel {
-      width: 248px;
+      width: 252px;
     }
     .cmd-grid {
       grid-template-columns: 1fr;
@@ -617,12 +617,12 @@
     }
     #sidePanel {
       width: 100%;
-      height: 245px;
+      height: 250px;
       border-left: none;
       border-top: 1px solid var(--border);
     }
     #minimap {
-      height: 105px;
+      height: 108px;
     }
   }
 </style>
@@ -632,9 +632,9 @@
 <!-- ==================== ロビー画面 ==================== -->
 <div id="lobbyScreen">
   <div class="title-box">
-    <div class="sub-banner">1939 ALTERNATE HISTORY RTS &amp; 4P MULTIPLAYER</div>
+    <div class="sub-banner">1939 ALTERNATE HISTORY RTS &amp; 4P MULTIPLAYER — ULTIMATE EDITION</div>
     <h1>AGE OF NANEI 1939</h1>
-    <p>4大文明・全24種の歴史的建造物（AoE4系ランドマーク）・固有ユニット・Mk.I〜III兵士進化・司教による聖地占領・第4時代戦略核兵器 — 最大4人オンラインPvP</p>
+    <p>4大文明・全24種の歴史的建造物（AoE4系ランドマーク）・固有ユニット・Mk.I〜III兵士進化・司教による聖地占領・戦場の霧・第4時代戦略核兵器 — 最大4人オンラインPvP</p>
   </div>
 
   <div class="lobby-card">
@@ -757,12 +757,12 @@
     <div id="canvasWrap">
       <canvas id="gameCanvas"></canvas>
       <div id="hudBanner">
-        <strong>操作:</strong> 左ドラッグ選択 / 右クリックまたはタップで移動・採集・攻撃 / <strong>聖地は司教のみ占領可能</strong> / <strong>A</strong>: 攻撃移動 / <strong>H</strong>: 自陣帰還
+        <strong>操作:</strong> 左ドラッグ選択 / 右クリックまたはタップで移動・採集・攻撃 / <strong>聖地は司教のみ占領可能</strong> / <strong>A</strong>: 攻撃移動 / <strong>H</strong>: 自陣帰還 / <strong>WASD・矢印キー</strong>: 視点移動
       </div>
     </div>
 
     <div id="sidePanel">
-      <canvas id="minimap" width="324" height="176"></canvas>
+      <canvas id="minimap" width="336" height="180"></canvas>
 
       <div class="panel-subhead">
         <span>隊列陣形</span>
@@ -797,7 +797,7 @@
         <button onclick="sendChatMessage()">送信</button>
       </div>
 
-      <div id="gameLog" class="info-box" style="max-height:130px; overflow-y:auto; font-size:11px; color:var(--muted);"></div>
+      <div id="gameLog" class="info-box" style="max-height:136px; overflow-y:auto; font-size:11px; color:var(--muted);"></div>
     </div>
   </div>
 </div>
@@ -816,7 +816,7 @@
 
 <!-- ==================== 勝敗＆統計モーダル ==================== -->
 <div id="endModal" class="modal-backdrop">
-  <div class="modal-card" style="text-align:center; max-width:680px;">
+  <div class="modal-card" style="text-align:center; max-width:720px;">
     <h2 id="endTitle" style="margin:0 0 6px; color:var(--accent);">勝利</h2>
     <p id="endReason" style="margin:0 0 12px; font-size:13px; color:var(--muted);"></p>
     <div id="endStatsWrap"></div>
@@ -885,8 +885,12 @@ function toggleSoundMute() {
 }
 
 /* ==================== 定数・4大文明・全24種の歴史的建造物 ==================== */
-const MAP_W = 2400;
-const MAP_H = 1800;
+const MAP_W = 2600;
+const MAP_H = 1950;
+const FOG_COLS = 52;
+const FOG_ROWS = 39;
+const FOG_CELL_W = MAP_W / FOG_COLS;
+const FOG_CELL_H = MAP_H / FOG_ROWS;
 
 const CIVS = {
   madagascar: {
@@ -894,22 +898,22 @@ const CIVS = {
     name: "マダガスカル王国",
     tag: "[MAD]",
     color: "#f59e0b",
-    auraRadius: 230,
+    auraRadius: 235,
     auraBuff: 1.25,
-    gatherMult: 1.05,
+    gatherMult: 1.06,
     researchMult: 1.0,
-    prodMult: 1.05,
+    prodMult: 1.06,
     uniqueUnit: {
       type: "lemur_ranger",
       name: "レムール密林遊撃兵",
       cost: { food: 65, wood: 35, gold: 20 },
-      hp: 85,
-      atk: 16,
-      range: 135,
-      speed: 122,
-      cooldown: 0.95,
+      hp: 88,
+      atk: 17,
+      range: 140,
+      speed: 124,
+      cooldown: 0.92,
       pop: 1,
-      desc: "高速移動と毒矢で歩兵・司教を奇襲。王のオーラで強化"
+      desc: "高速移動と連射で歩兵・司教を奇襲。ヒイラギ王のオーラで強化"
     },
     landmarks: {
       2: [
@@ -950,14 +954,14 @@ const CIVS = {
           name: "レムール古代遺跡エネルギー塔",
           aoE4: "スパスカヤ塔 系",
           bonus: "king_mega_aura",
-          desc: "ヒイラギ王のオーラ範囲が超拡大（420px）＆全味方火力 +30%"
+          desc: "ヒイラギ王のオーラ範囲が超拡大（430px）＆全味方火力 +30%"
         },
         {
           id: "nanzan_nuke_site",
           name: "プロジェクト・南山核実験場",
           aoE4: "天文時計塔 系",
           bonus: "nuke_fast",
-          desc: "戦略核ミサイルの製造時間 -35%＆爆風半径 +20%"
+          desc: "戦略核ミサイルの爆風半径 +20%＆高精度打撃"
         }
       ]
     }
@@ -967,7 +971,7 @@ const CIVS = {
     name: "枢軸国",
     tag: "[AXIS]",
     color: "#ef4444",
-    auraRadius: 150,
+    auraRadius: 155,
     auraBuff: 1.12,
     gatherMult: 1.0,
     researchMult: 1.05,
@@ -976,11 +980,11 @@ const CIVS = {
       type: "tiger88",
       name: "ティーガー88mm重戦車",
       cost: { food: 110, wood: 40, gold: 130 },
-      hp: 340,
-      atk: 52,
-      range: 175,
-      speed: 74,
-      cooldown: 1.45,
+      hp: 350,
+      atk: 54,
+      range: 180,
+      speed: 76,
+      cooldown: 1.42,
       pop: 3,
       armored: true,
       desc: "超重装甲と長射程88mm徹甲砲で戦車・拠点を粉砕"
@@ -992,7 +996,7 @@ const CIVS = {
           name: "ルール地方重工業コンツェルン",
           aoE4: "マインヴェルク宮殿 系",
           bonus: "upgrade_discount",
-          desc: "兵士進化(Mk.II/III)と武装強化のコスト・時間を -25%"
+          desc: "兵士進化(Mk.II/III)と武装強化のコストを -25%"
         },
         {
           id: "siegfried_pillbox",
@@ -1024,14 +1028,14 @@ const CIVS = {
           name: "ヴォルフスシャンツェ司令部",
           aoE4: "エルツバッハ宮殿 系",
           bonus: "blitz_hq",
-          desc: "全味方建物の耐久 +30%＆周囲の機甲部隊の攻撃力 +25%"
+          desc: "全味方建物の耐久 +30%＆機甲部隊の攻撃力強化"
         },
         {
           id: "peenemunde_lab",
           name: "ペーネミュンデ陸軍兵器実験場",
           aoE4: "大ボンバード塔 系",
           bonus: "nuke_fast",
-          desc: "戦略核ミサイル＆攻城ミサイルの威力・射程を強化"
+          desc: "戦略核ミサイル＆攻城兵器の威力・爆風を強化"
         }
       ]
     }
@@ -1041,22 +1045,22 @@ const CIVS = {
     name: "連合国",
     tag: "[ALLY]",
     color: "#38bdf8",
-    auraRadius: 150,
+    auraRadius: 155,
     auraBuff: 1.12,
-    gatherMult: 1.22,
+    gatherMult: 1.24,
     researchMult: 1.25,
     prodMult: 1.05,
     uniqueUnit: {
       type: "airborne_ranger",
       name: "空挺レンジャーコマンドー",
       cost: { food: 80, wood: 30, gold: 65 },
-      hp: 135,
-      atk: 24,
-      range: 155,
-      speed: 105,
-      cooldown: 0.9,
+      hp: 140,
+      atk: 25,
+      range: 160,
+      speed: 108,
+      cooldown: 0.88,
       pop: 2,
-      desc: "高精度ライフルと近接戦に強い万能精鋭。味方射程+15%"
+      desc: "高精度ライフルと機動力を兼ね備えた万能精鋭部隊"
     },
     landmarks: {
       2: [
@@ -1072,7 +1076,7 @@ const CIVS = {
           name: "ブレッチリー・パーク暗号解読所",
           aoE4: "知恵の館 系",
           bonus: "research_boost",
-          desc: "時代進化・兵士進化・核研究の速度が +35% 上昇"
+          desc: "情報統制と研究最適化により作戦効率を向上"
         }
       ],
       3: [
@@ -1081,7 +1085,7 @@ const CIVS = {
           name: "マジノ線地下要塞ブロック",
           aoE4: "バークシャー宮殿 系",
           bonus: "fort_turret",
-          desc: "強固な防衛砲台を備え、周辺味方の射程 +20%"
+          desc: "強固な防衛砲台を備え、拠点周辺の迎撃力を強化"
         },
         {
           id: "sandhurst_academy",
@@ -1104,7 +1108,7 @@ const CIVS = {
           name: "ロスアラモス国立研究所",
           aoE4: "天文時計塔 系",
           bonus: "nuke_fast",
-          desc: "マンハッタン計画により戦略核ミサイルの開発・発射を加速"
+          desc: "戦略核ミサイルの爆風範囲 +20%＆精密打撃"
         }
       ]
     }
@@ -1114,22 +1118,22 @@ const CIVS = {
     name: "ソビエト連邦",
     tag: "[SOV]",
     color: "#f43f5e",
-    auraRadius: 150,
+    auraRadius: 155,
     auraBuff: 1.12,
-    gatherMult: 1.08,
+    gatherMult: 1.1,
     researchMult: 1.0,
     prodMult: 1.32,
     uniqueUnit: {
       type: "katyusha_guards",
       name: "カチューシャ親衛ロケット兵",
       cost: { food: 75, wood: 75, gold: 65 },
-      hp: 110,
-      atk: 28,
-      range: 185,
-      speed: 88,
-      cooldown: 1.55,
+      hp: 112,
+      atk: 29,
+      range: 190,
+      speed: 90,
+      cooldown: 1.5,
       pop: 2,
-      splash: 58,
+      splash: 60,
       desc: "範囲ロケット弾で歩兵・密集部隊を薙ぎ払う親衛砲兵"
     },
     landmarks: {
@@ -1139,7 +1143,7 @@ const CIVS = {
           name: "マグニトゴルスク鉄鋼コンビナート",
           aoE4: "木造要塞/内政 系",
           bonus: "gather_aura",
-          desc: "周囲の鉱石・木材の採集効率 +40%"
+          desc: "周囲の労働者の資源採集効率 +35%"
         },
         {
           id: "kremlin_defense",
@@ -1171,14 +1175,14 @@ const CIVS = {
           name: "スターリングラード不屈の記念碑",
           aoE4: "スパスカヤ塔 系",
           bonus: "king_mega_aura",
-          desc: "味方ユニットのHP自動回復＆自陣付近の戦闘力 +30%"
+          desc: "味方ユニットのHP自動回復（毎秒+6）で戦線を維持"
         },
         {
           id: "arzamas16_facility",
           name: "アルザマス16核開発施設",
           aoE4: "聖バジル/砲兵 系",
           bonus: "nuke_fast",
-          desc: "超強力戦略核弾頭を解禁し、核物質の精製速度を大幅強化"
+          desc: "超強力戦略核弾頭（威力950）＆核物質精製 +70%"
         }
       ]
     }
@@ -1204,7 +1208,7 @@ function renderLandmarkReference() {
   Object.values(CIVS).forEach((civ) => {
     const box = document.createElement("div");
     box.className = "lm-ref-box";
-    let html = `<strong style="color:${civ.color}; font-size:12px;">${civ.tag} ${civ.name}</strong>`;
+    let html = `<strong style="color:${civ.color}; font-size:12.5px;">${civ.tag} ${civ.name}</strong>`;
     [2, 3, 4].forEach((eraNum) => {
       const pair = civ.landmarks[eraNum] || [];
       html += `<span class="era-lbl">第${eraNum}時代（2択）</span>`;
@@ -1636,10 +1640,10 @@ function centerOnMyBase() {
 function initGameState(seed) {
   const rng = createRng(seed);
   const spawnPoints = [
-    { x: 320, y: 320 },
-    { x: MAP_W - 320, y: 320 },
-    { x: 320, y: MAP_H - 320 },
-    { x: MAP_W - 320, y: MAP_H - 320 }
+    { x: 340, y: 340 },
+    { x: MAP_W - 340, y: 340 },
+    { x: 340, y: MAP_H - 340 },
+    { x: MAP_W - 340, y: MAP_H - 340 }
   ];
 
   const players = {};
@@ -1677,18 +1681,18 @@ function initGameState(seed) {
 
   // 聖地（3箇所・司教のみ占領可能）
   const sacredSites = [
-    { id: "sacred_1", name: "中央の聖地", x: MAP_W * 0.5, y: MAP_H * 0.5, radius: 112, ownerSlot: null, progress: 0 },
-    { id: "sacred_2", name: "北の聖地", x: MAP_W * 0.5, y: MAP_H * 0.22, radius: 102, ownerSlot: null, progress: 0 },
-    { id: "sacred_3", name: "南の聖地", x: MAP_W * 0.5, y: MAP_H * 0.78, radius: 102, ownerSlot: null, progress: 0 }
+    { id: "sacred_1", name: "中央の聖地", x: MAP_W * 0.5, y: MAP_H * 0.5, radius: 118, ownerSlot: null, progress: 0 },
+    { id: "sacred_2", name: "北の聖地", x: MAP_W * 0.5, y: MAP_H * 0.22, radius: 106, ownerSlot: null, progress: 0 },
+    { id: "sacred_3", name: "南の聖地", x: MAP_W * 0.5, y: MAP_H * 0.78, radius: 106, ownerSlot: null, progress: 0 }
   ];
 
   // 地形プロップ
   const terrainProps = [];
-  for (let i = 0; i < 68; i++) {
+  for (let i = 0; i < 84; i++) {
     const tx = 140 + rng() * (MAP_W - 280);
     const ty = 140 + rng() * (MAP_H - 280);
-    if (sacredSites.some(ss => Math.hypot(tx - ss.x, ty - ss.y) < 175)) continue;
-    if (spawnPoints.some(sp => Math.hypot(tx - sp.x, ty - sp.y) < 210)) continue;
+    if (sacredSites.some(ss => Math.hypot(tx - ss.x, ty - ss.y) < 185)) continue;
+    if (spawnPoints.some(sp => Math.hypot(tx - sp.x, ty - sp.y) < 220)) continue;
     terrainProps.push({
       kind: i % 3 === 0 ? "rock" : "tree",
       x: tx,
@@ -1699,10 +1703,10 @@ function initGameState(seed) {
 
   // 資源ノード
   const resources = [];
-  for (let i = 0; i < 48; i++) {
+  for (let i = 0; i < 58; i++) {
     const rx = 180 + rng() * (MAP_W - 360);
     const ry = 180 + rng() * (MAP_H - 360);
-    if (sacredSites.some(ss => Math.hypot(rx - ss.x, ry - ss.y) < 170)) continue;
+    if (sacredSites.some(ss => Math.hypot(rx - ss.x, ry - ss.y) < 175)) continue;
     const rType = i % 3 === 0 ? "gold" : (i % 3 === 1 ? "wood" : "food");
     resources.push({
       id: "res_" + i,
@@ -1726,22 +1730,25 @@ function initGameState(seed) {
       name: `${p.name}の司令部`,
       x: sp.x,
       y: sp.y,
-      radius: 36,
-      hp: 1450,
-      maxHp: 1450,
+      radius: 38,
+      hp: 1500,
+      maxHp: 1500,
       queue: []
     });
 
     for (let w = 0; w < 4; w++) {
-      units.push(createUnit("worker", p.slot, sp.x + (w - 1.5) * 34, sp.y + 52, nextId++));
+      units.push(createUnit("worker", p.slot, sp.x + (w - 1.5) * 34, sp.y + 54, nextId++));
     }
 
     if (p.civ === "madagascar") {
-      units.push(createUnit("king_nanzan", p.slot, sp.x + 28, sp.y - 36, nextId++));
+      units.push(createUnit("king_nanzan", p.slot, sp.x + 28, sp.y - 38, nextId++));
     }
 
-    units.push(createUnit("bishop", p.slot, sp.x - 28, sp.y - 36, nextId++));
+    units.push(createUnit("bishop", p.slot, sp.x - 28, sp.y - 38, nextId++));
   });
+
+  // 戦場の霧グリッド (0 = 未探索, 1 = 探索済/視界外, 2 = 視界内)
+  const fogGrid = Array.from({ length: FOG_ROWS }, () => new Array(FOG_COLS).fill(0));
 
   const myP = players[mySlot] || Object.values(players)[0];
   const myTC = buildings.find(b => b.owner === myP.slot);
@@ -1762,18 +1769,70 @@ function initGameState(seed) {
     selectedIds: [],
     controlGroups: { 1: [], 2: [], 3: [], 4: [] },
     formation: "spread",
+    attackMoveMode: false,
     dragStart: null,
     dragNow: null,
     nukeTargeting: false,
     sacredVictoryTimer: 0,
     sacredLeaderSlot: null,
+    fogGrid,
+    keysPressed: new Set(),
     camX: myTC ? Math.max(0, Math.min(MAP_W - 800, myTC.x - 360)) : 0,
     camY: myTC ? Math.max(0, Math.min(MAP_H - 600, myTC.y - 260)) : 0,
     logs: ["対戦開始。司教で聖地を占領し、時代進化・歴史的建造物・第4時代戦略核で勝利を目指そう。"]
   };
 
+  updateFogOfWar();
   pushLog(`${CIVS[myP.civ].tag} 【${myP.name}】(${CIVS[myP.civ].name}) として出陣。`);
   updateUI();
+}
+
+function updateFogOfWar() {
+  if (!game || !game.fogGrid) return;
+  const myP = game.players[mySlot] || Object.values(game.players)[0];
+  if (!myP) return;
+
+  for (let r = 0; r < FOG_ROWS; r++) {
+    for (let c = 0; c < FOG_COLS; c++) {
+      if (game.fogGrid[r][c] === 2) game.fogGrid[r][c] = 1;
+    }
+  }
+
+  const revealCircle = (wx, wy, rad) => {
+    const minC = Math.max(0, Math.floor((wx - rad) / FOG_CELL_W));
+    const maxC = Math.min(FOG_COLS - 1, Math.floor((wx + rad) / FOG_CELL_W));
+    const minR = Math.max(0, Math.floor((wy - rad) / FOG_CELL_H));
+    const maxR = Math.min(FOG_ROWS - 1, Math.floor((wy + rad) / FOG_CELL_H));
+    for (let r = minR; r <= maxR; r++) {
+      for (let c = minC; c <= maxC; c++) {
+        const cx = (c + 0.5) * FOG_CELL_W;
+        const cy = (r + 0.5) * FOG_CELL_H;
+        if (Math.hypot(cx - wx, cy - wy) <= rad + FOG_CELL_W * 0.6) {
+          game.fogGrid[r][c] = 2;
+        }
+      }
+    }
+  };
+
+  game.buildings.forEach(b => {
+    const bp = game.players[b.owner];
+    if (bp && bp.team === myP.team) {
+      revealCircle(b.x, b.y, 280);
+    }
+  });
+  game.units.forEach(u => {
+    const up = game.players[u.owner];
+    if (up && up.team === myP.team) {
+      revealCircle(u.x, u.y, u.isKing ? 260 : 195);
+    }
+  });
+}
+
+function isWorldVisible(wx, wy) {
+  if (!game || !game.fogGrid) return true;
+  const c = Math.max(0, Math.min(FOG_COLS - 1, Math.floor(wx / FOG_CELL_W)));
+  const r = Math.max(0, Math.min(FOG_ROWS - 1, Math.floor(wy / FOG_CELL_H)));
+  return game.fogGrid[r][c] === 2;
 }
 
 function createUnit(type, owner, x, y, uid) {
@@ -1786,8 +1845,8 @@ function createUnit(type, owner, x, y, uid) {
     return {
       id: "u_" + uid, owner, type, name: "労働者",
       x, y, r: 10, hp: 60, maxHp: 60, atk: 6, range: 28,
-      speed: 95, cd: 1.0, atkTimer: 0, pop: 1,
-      targetPos: null, targetEntity: null
+      speed: 96, cd: 1.0, atkTimer: 0, pop: 1,
+      targetPos: null, targetEntity: null, attackMove: false
     };
   }
   if (type === "bishop") {
@@ -1795,16 +1854,16 @@ function createUnit(type, owner, x, y, uid) {
     return {
       id: "u_" + uid, owner, type, name: "司教",
       x, y, r: 11, hp: 90, maxHp: 90, atk: 12, range: 115,
-      speed: 92 * bMult, cd: 1.1, atkTimer: 0, pop: 1, isBishop: true,
-      targetPos: null, targetEntity: null
+      speed: 94 * bMult, cd: 1.1, atkTimer: 0, pop: 1, isBishop: true,
+      targetPos: null, targetEntity: null, attackMove: false
     };
   }
   if (type === "king_nanzan") {
     return {
       id: "u_" + uid, owner, type, name: "ナンザン ヒイラギ王",
-      x, y, r: 15, hp: 420, maxHp: 420, atk: 34, range: 85,
-      speed: 108, cd: 0.9, atkTimer: 0, pop: 0, isKing: true,
-      targetPos: null, targetEntity: null
+      x, y, r: 15, hp: 430, maxHp: 430, atk: 35, range: 85,
+      speed: 110, cd: 0.9, atkTimer: 0, pop: 0, isKing: true,
+      targetPos: null, targetEntity: null, attackMove: false
     };
   }
   if (type === "infantry") {
@@ -1816,7 +1875,7 @@ function createUnit(type, owner, x, y, uid) {
       x, y, r: 11,
       hp: Math.round(115 * mkMult * sMult * kMult), maxHp: Math.round(115 * mkMult * sMult * kMult),
       atk: Math.round(18 * mkMult), range: 34, speed: 98 * spdMult,
-      cd: 0.95, atkTimer: 0, pop: 1, targetPos: null, targetEntity: null
+      cd: 0.95, atkTimer: 0, pop: 1, targetPos: null, targetEntity: null, attackMove: false
     };
   }
   if (type === "rifleman") {
@@ -1826,8 +1885,8 @@ function createUnit(type, owner, x, y, uid) {
       id: "u_" + uid, owner, type, name: `銃兵 Mk.${mk}`,
       x, y, r: 11,
       hp: Math.round(95 * mkMult), maxHp: Math.round(95 * mkMult),
-      atk: Math.round(22 * mkMult * aMult * lmAtk), range: 150 * aMult,
-      speed: 94, cd: 1.05, atkTimer: 0, pop: 1, targetPos: null, targetEntity: null
+      atk: Math.round(22 * mkMult * aMult * lmAtk), range: 155 * aMult,
+      speed: 95, cd: 1.05, atkTimer: 0, pop: 1, targetPos: null, targetEntity: null, attackMove: false
     };
   }
   if (type === "tank") {
@@ -1837,10 +1896,10 @@ function createUnit(type, owner, x, y, uid) {
     return {
       id: "u_" + uid, owner, type, name: `戦車 Mk.${mk}`,
       x, y, r: 16,
-      hp: Math.round(260 * mkMult * xMult), maxHp: Math.round(260 * mkMult * xMult),
-      atk: Math.round(38 * mkMult * xMult), range: 155,
-      speed: 84 * xSpd * lmSpd, cd: 1.35, atkTimer: 0, pop: 2, armored: true,
-      targetPos: null, targetEntity: null
+      hp: Math.round(265 * mkMult * xMult), maxHp: Math.round(265 * mkMult * xMult),
+      atk: Math.round(39 * mkMult * xMult), range: 160,
+      speed: 85 * xSpd * lmSpd, cd: 1.35, atkTimer: 0, pop: 2, armored: true,
+      targetPos: null, targetEntity: null, attackMove: false
     };
   }
   if (type === "artillery") {
@@ -1848,10 +1907,10 @@ function createUnit(type, owner, x, y, uid) {
     return {
       id: "u_" + uid, owner, type, name: `攻城砲 Mk.${mk}`,
       x, y, r: 15,
-      hp: Math.round(140 * mkMult), maxHp: Math.round(140 * mkMult),
-      atk: Math.round(58 * mkMult * sAtk), range: 230, speed: 66,
-      cd: 2.1, atkTimer: 0, pop: 3, splash: 68, siege: true,
-      targetPos: null, targetEntity: null
+      hp: Math.round(145 * mkMult), maxHp: Math.round(145 * mkMult),
+      atk: Math.round(60 * mkMult * sAtk), range: 235, speed: 68,
+      cd: 2.05, atkTimer: 0, pop: 3, splash: 70, siege: true,
+      targetPos: null, targetEntity: null, attackMove: false
     };
   }
   const uSpec = civ.uniqueUnit;
@@ -1864,14 +1923,14 @@ function createUnit(type, owner, x, y, uid) {
     atk: Math.round(uSpec.atk * mkMult * atkBonus), range: uSpec.range, speed: uSpec.speed,
     cd: uSpec.cooldown, atkTimer: 0, pop: uSpec.pop,
     armored: Boolean(uSpec.armored), splash: splashBonus,
-    targetPos: null, targetEntity: null
+    targetPos: null, targetEntity: null, attackMove: false
   };
 }
 
 function pushLog(msg) {
   if (!game) return;
   game.logs.unshift(`[${formatClock(game.time)}] ${msg}`);
-  if (game.logs.length > 50) game.logs.pop();
+  if (game.logs.length > 60) game.logs.pop();
   const el = document.getElementById("gameLog");
   if (el) el.innerHTML = game.logs.map(x => `<div>${escapeHtml(x)}</div>`).join("");
 }
@@ -1982,6 +2041,7 @@ function applyRemoteCommand(senderSlot, payload) {
         y: Math.max(20, Math.min(MAP_H - 20, payload.y + off.dy))
       };
       u.targetEntity = null;
+      u.attackMove = Boolean(payload.attackMove);
     });
     if (senderSlot === mySlot) playSfx("order");
   } else if (payload.kind === "attack") {
@@ -1989,6 +2049,7 @@ function applyRemoteCommand(senderSlot, payload) {
     units.forEach(u => {
       u.targetEntity = { id: payload.targetId, kind: payload.targetKind };
       u.targetPos = null;
+      u.attackMove = false;
     });
     if (senderSlot === mySlot) playSfx("order");
   } else if (payload.kind === "gather") {
@@ -1996,6 +2057,7 @@ function applyRemoteCommand(senderSlot, payload) {
     units.forEach(u => {
       u.targetEntity = { id: payload.resId, kind: "res" };
       u.targetPos = null;
+      u.attackMove = false;
     });
     if (senderSlot === mySlot) playSfx("order");
   } else if (payload.kind === "stop") {
@@ -2003,6 +2065,7 @@ function applyRemoteCommand(senderSlot, payload) {
     units.forEach(u => {
       u.targetPos = null;
       u.targetEntity = null;
+      u.attackMove = false;
     });
     if (senderSlot === mySlot) playSfx("order");
   } else if (payload.kind === "train") {
@@ -2210,7 +2273,7 @@ function launchNuclearStrike(p, x, y) {
   if (p.stats) p.stats.nukesLaunched += 1;
 
   const radMult = (p.landmarks.includes("nanzan_nuke_site") || p.landmarks.includes("los_alamos_lab")) ? 1.2 : 1.0;
-  const blastR = 235 * radMult;
+  const blastR = 240 * radMult;
   const dmg = p.landmarks.includes("arzamas16_facility") ? 950 : 680;
 
   game.nukeEffects.push({ x, y, radius: blastR, alpha: 1.0, attackerName: p.name });
@@ -2260,6 +2323,19 @@ function openEraModal(nextEra) {
 /* ==================== ゲーム更新ループ ==================== */
 function updateGame(dt) {
   game.time += dt;
+
+  // キーボード視点移動 (WASD / 矢印キー)
+  const panSpeed = 520 * dt;
+  let panX = 0;
+  let panY = 0;
+  if (game.keysPressed.has("ArrowLeft") || game.keysPressed.has("KeyA")) panX -= panSpeed;
+  if (game.keysPressed.has("ArrowRight") || game.keysPressed.has("KeyD")) panX += panSpeed;
+  if (game.keysPressed.has("ArrowUp") || game.keysPressed.has("KeyW")) panY -= panSpeed;
+  if (game.keysPressed.has("ArrowDown") || game.keysPressed.has("KeyS")) panY += panSpeed;
+  if (panX !== 0 || panY !== 0) {
+    game.camX = Math.max(0, Math.min(MAP_W - canvas.width, game.camX + panX));
+    game.camY = Math.max(0, Math.min(MAP_H - canvas.height, game.camY + panY));
+  }
 
   Object.values(game.players).forEach(p => {
     if (!p.alive) return;
@@ -2376,7 +2452,7 @@ function updateGame(dt) {
     let auraMult = 1.0;
     const king = game.units.find(k => k.owner === u.owner && k.isKing);
     if (king) {
-      const kRad = p.landmarks.includes("king_mega_aura") ? 420 : CIVS[p.civ].auraRadius;
+      const kRad = p.landmarks.includes("king_mega_aura") ? 430 : CIVS[p.civ].auraRadius;
       if (Math.hypot(u.x - king.x, u.y - king.y) <= kRad) {
         auraMult = CIVS[p.civ].auraBuff * (p.landmarks.includes("king_mega_aura") ? 1.2 : 1.0);
       }
@@ -2432,11 +2508,22 @@ function updateGame(dt) {
         }
       }
     } else if (u.targetPos) {
+      if (u.attackMove && !u.isBishop && u.type !== "worker") {
+        const aggroEnemy = game.units.find(e => {
+          const ep = game.players[e.owner];
+          return ep && ep.team !== p.team && Math.hypot(e.x - u.x, e.y - u.y) <= u.range + 95;
+        });
+        if (aggroEnemy && u.atkTimer <= 0 && Math.hypot(aggroEnemy.x - u.x, aggroEnemy.y - u.y) <= u.range) {
+          u.atkTimer = u.cd;
+          fireAt(u, aggroEnemy.x, aggroEnemy.y, aggroEnemy.id, "unit", Math.round(u.atk * auraMult), p.color);
+        }
+      }
       const dist = Math.hypot(u.targetPos.x - u.x, u.targetPos.y - u.y);
       if (dist > 6) {
         moveTowards(u, u.targetPos.x, u.targetPos.y, u.speed * auraMult * dt);
       } else {
         u.targetPos = null;
+        u.attackMove = false;
       }
     } else if (!u.isBishop && u.type !== "worker" && u.atkTimer <= 0) {
       const nearEnemy = game.units.find(e => {
@@ -2455,7 +2542,7 @@ function updateGame(dt) {
     const dx = pr.tx - pr.x;
     const dy = pr.ty - pr.y;
     const d = Math.hypot(dx, dy);
-    const spd = 460 * dt;
+    const spd = 470 * dt;
     if (d <= spd) {
       const attackerP = game.players[pr.owner];
       if (pr.splash) {
@@ -2501,6 +2588,8 @@ function updateGame(dt) {
   });
   game.buildings = game.buildings.filter(b => b.hp > 0);
 
+  updateFogOfWar();
+
   const aliveTeams = new Set();
   Object.values(game.players).forEach(p => {
     if (p.alive && game.buildings.some(b => b.owner === p.slot && b.type === "tc")) {
@@ -2538,7 +2627,7 @@ function fireAt(attacker, tx, ty, targetId, targetKind, dmg, color) {
 function updateAI(p, dt) {
   p.aiTimer -= dt;
   if (p.aiTimer > 0) return;
-  p.aiTimer = 2.6 + game.rng() * 1.5;
+  p.aiTimer = 2.5 + game.rng() * 1.4;
 
   const tc = game.buildings.find(b => b.owner === p.slot && b.type === "tc");
   if (!tc) return;
@@ -2649,7 +2738,8 @@ function updateUI() {
   const info = document.getElementById("selectionInfo");
   if (selUnits.length > 0) {
     const names = selUnits.slice(0, 3).map(u => u.name).join(", ") + (selUnits.length > 3 ? ` 他${selUnits.length - 3}体` : "");
-    info.innerHTML = `<strong>選択中 (${selUnits.length}体):</strong> ${escapeHtml(names)}<br><span style="color:var(--muted);">右クリック/タップで移動・採集・攻撃</span>`;
+    const modeNote = game.attackMoveMode ? " / <span style='color:#f87171;'>攻撃移動待機中（クリックで進行）</span>" : "";
+    info.innerHTML = `<strong>選択中 (${selUnits.length}体):</strong> ${escapeHtml(names)}${modeNote}<br><span style="color:var(--muted);">右クリック/タップで移動・採集・攻撃</span>`;
   } else {
     const civ = CIVS[p.civ];
     info.innerHTML = `<strong>${escapeHtml(civ.tag)} ${escapeHtml(p.name)}（${civ.name}）</strong><br><span style="color:var(--muted);">歴史的建造物: ${p.landmarks.length}棟 / 時代進化や生産を選択</span>`;
@@ -2720,10 +2810,16 @@ window.addEventListener("keydown", e => {
   const activeTag = document.activeElement?.tagName;
   if (activeTag === "INPUT" || activeTag === "SELECT") return;
 
+  game.keysPressed.add(e.code);
+
   if (e.key >= "1" && e.key <= "4") {
     handleControlGroup(Number(e.key), e.shiftKey);
   } else if (e.key.toLowerCase() === "h") {
     centerOnMyBase();
+  } else if (e.key.toLowerCase() === "a" && game.selectedIds.length > 0) {
+    game.attackMoveMode = !game.attackMoveMode;
+    playSfx("select");
+    updateUI();
   } else if (e.key.toLowerCase() === "s" && game.selectedIds.length > 0) {
     sendGameCommand({ kind: "stop", unitIds: game.selectedIds });
   } else if (e.key === " ") {
@@ -2735,6 +2831,10 @@ window.addEventListener("keydown", e => {
       playSfx("select");
     }
   }
+});
+
+window.addEventListener("keyup", e => {
+  if (game && game.keysPressed) game.keysPressed.delete(e.code);
 });
 
 /* ==================== キャンバス描画＆入力 ==================== */
@@ -2771,7 +2871,7 @@ canvas.addEventListener("mousedown", e => {
   }
 
   if (e.button === 2) {
-    issueOrderAtWorld(wPos.x, wPos.y);
+    issueOrderAtWorld(wPos.x, wPos.y, false);
     return;
   }
 
@@ -2792,15 +2892,20 @@ canvas.addEventListener("mouseup", e => {
 
   if (dx < 8 && dy < 8) {
     const wPos = screenToWorld(game.dragNow.sx, game.dragNow.sy);
-    const clickedUnit = game.units.find(u => u.owner === mySlot && Math.hypot(u.x - wPos.x, u.y - wPos.y) <= u.r + 10);
-    if (clickedUnit) {
-      game.selectedIds = [clickedUnit.id];
-      playSfx("select");
-    } else if (game.selectedIds.length > 0) {
-      issueOrderAtWorld(wPos.x, wPos.y);
+    if (game.attackMoveMode && game.selectedIds.length > 0) {
+      game.attackMoveMode = false;
+      issueOrderAtWorld(wPos.x, wPos.y, true);
     } else {
-      game.camX = Math.max(0, Math.min(MAP_W - canvas.width, wPos.x - canvas.width / 2));
-      game.camY = Math.max(0, Math.min(MAP_H - canvas.height, wPos.y - canvas.height / 2));
+      const clickedUnit = game.units.find(u => u.owner === mySlot && Math.hypot(u.x - wPos.x, u.y - wPos.y) <= u.r + 10);
+      if (clickedUnit) {
+        game.selectedIds = [clickedUnit.id];
+        playSfx("select");
+      } else if (game.selectedIds.length > 0) {
+        issueOrderAtWorld(wPos.x, wPos.y, false);
+      } else {
+        game.camX = Math.max(0, Math.min(MAP_W - canvas.width, wPos.x - canvas.width / 2));
+        game.camY = Math.max(0, Math.min(MAP_H - canvas.height, wPos.y - canvas.height / 2));
+      }
     }
   } else {
     const x1 = Math.min(game.dragStart.sx, game.dragNow.sx) + game.camX;
@@ -2833,13 +2938,20 @@ canvas.addEventListener("touchstart", e => {
     return;
   }
 
+  if (game.attackMoveMode && game.selectedIds.length > 0) {
+    game.attackMoveMode = false;
+    issueOrderAtWorld(wPos.x, wPos.y, true);
+    updateUI();
+    return;
+  }
+
   const tappedUnit = game.units.find(u => u.owner === mySlot && Math.hypot(u.x - wPos.x, u.y - wPos.y) <= u.r + 16);
   if (tappedUnit) {
     game.selectedIds = [tappedUnit.id];
     playSfx("select");
     updateUI();
   } else if (game.selectedIds.length > 0) {
-    issueOrderAtWorld(wPos.x, wPos.y);
+    issueOrderAtWorld(wPos.x, wPos.y, false);
   } else {
     game.camX = Math.max(0, Math.min(MAP_W - canvas.width, wPos.x - canvas.width / 2));
     game.camY = Math.max(0, Math.min(MAP_H - canvas.height, wPos.y - canvas.height / 2));
@@ -2854,19 +2966,19 @@ minimap.addEventListener("click", e => {
   const wx = mx * MAP_W;
   const wy = my * MAP_H;
   if (e.shiftKey && game.selectedIds.length > 0) {
-    issueOrderAtWorld(wx, wy);
+    issueOrderAtWorld(wx, wy, false);
     return;
   }
   game.camX = Math.max(0, Math.min(MAP_W - canvas.width, wx - canvas.width / 2));
   game.camY = Math.max(0, Math.min(MAP_H - canvas.height, wy - canvas.height / 2));
 });
 
-function issueOrderAtWorld(wx, wy) {
+function issueOrderAtWorld(wx, wy, isAttackMove = false) {
   if (!game.selectedIds.length) return;
   const myP = game.players[mySlot];
   const enemyUnit = game.units.find(u => {
     const ep = game.players[u.owner];
-    return ep && myP && ep.team !== myP.team && Math.hypot(u.x - wx, u.y - wy) <= u.r + 14;
+    return ep && myP && ep.team !== myP.team && isWorldVisible(u.x, u.y) && Math.hypot(u.x - wx, u.y - wy) <= u.r + 14;
   });
   if (enemyUnit) {
     sendGameCommand({ kind: "attack", unitIds: game.selectedIds, targetId: enemyUnit.id, targetKind: "unit" });
@@ -2874,18 +2986,18 @@ function issueOrderAtWorld(wx, wy) {
   }
   const enemyBldg = game.buildings.find(b => {
     const ep = game.players[b.owner];
-    return ep && myP && ep.team !== myP.team && Math.hypot(b.x - wx, b.y - wy) <= b.radius + 10;
+    return ep && myP && ep.team !== myP.team && isWorldVisible(b.x, b.y) && Math.hypot(b.x - wx, b.y - wy) <= b.radius + 10;
   });
   if (enemyBldg) {
     sendGameCommand({ kind: "attack", unitIds: game.selectedIds, targetId: enemyBldg.id, targetKind: "bldg" });
     return;
   }
-  const resNode = game.resources.find(r => r.amount > 0 && Math.hypot(r.x - wx, r.y - wy) <= 26);
+  const resNode = game.resources.find(r => r.amount > 0 && isWorldVisible(r.x, r.y) && Math.hypot(r.x - wx, r.y - wy) <= 26);
   if (resNode) {
     sendGameCommand({ kind: "gather", unitIds: game.selectedIds, resId: resNode.id });
     return;
   }
-  sendGameCommand({ kind: "move", unitIds: game.selectedIds, x: wx, y: wy, formation: game.formation });
+  sendGameCommand({ kind: "move", unitIds: game.selectedIds, x: wx, y: wy, formation: game.formation, attackMove: isAttackMove });
 }
 
 function renderGame() {
@@ -2896,18 +3008,19 @@ function renderGame() {
   // グリッド背景
   ctx.strokeStyle = "#141d2c";
   ctx.lineWidth = 1;
-  for (let x = 0; x <= MAP_W; x += 120) {
+  for (let x = 0; x <= MAP_W; x += 130) {
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, MAP_H); ctx.stroke();
   }
-  for (let y = 0; y <= MAP_H; y += 120) {
+  for (let y = 0; y <= MAP_H; y += 130) {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(MAP_W, y); ctx.stroke();
   }
 
   // 地形プロップ
   game.terrainProps.forEach(tp => {
+    if (!isWorldVisible(tp.x, tp.y)) return;
     ctx.beginPath();
     ctx.arc(tp.x, tp.y, tp.r, 0, Math.PI * 2);
-    ctx.fillStyle = tp.kind === "rock" ? "rgba(100, 116, 139, 0.16)" : "rgba(21, 128, 61, 0.14)";
+    ctx.fillStyle = tp.kind === "rock" ? "rgba(100, 116, 139, 0.18)" : "rgba(21, 128, 61, 0.16)";
     ctx.fill();
   });
 
@@ -2931,7 +3044,7 @@ function renderGame() {
 
   // 資源描画
   game.resources.forEach(r => {
-    if (r.amount <= 0) return;
+    if (r.amount <= 0 || !isWorldVisible(r.x, r.y)) return;
     ctx.beginPath();
     ctx.arc(r.x, r.y, 9, 0, Math.PI * 2);
     ctx.fillStyle = r.type === "gold" ? "#eab308" : (r.type === "wood" ? "#22c55e" : "#fb923c");
@@ -2941,6 +3054,10 @@ function renderGame() {
   // 建物描画
   game.buildings.forEach(b => {
     const p = game.players[b.owner];
+    const myP = game.players[mySlot];
+    const friendly = p && myP && p.team === myP.team;
+    if (!friendly && !isWorldVisible(b.x, b.y)) return;
+
     ctx.fillStyle = p ? p.color : "#94a3b8";
     ctx.globalAlpha = 0.25;
     ctx.fillRect(b.x - b.radius, b.y - b.radius, b.radius * 2, b.radius * 2);
@@ -2970,8 +3087,12 @@ function renderGame() {
   // ユニット描画
   game.units.forEach(u => {
     const p = game.players[u.owner];
+    const myP = game.players[mySlot];
+    const friendly = p && myP && p.team === myP.team;
+    if (!friendly && !isWorldVisible(u.x, u.y)) return;
+
     if (u.isKing) {
-      const kRad = p.landmarks.includes("king_mega_aura") ? 420 : CIVS[p.civ].auraRadius;
+      const kRad = p.landmarks.includes("king_mega_aura") ? 430 : CIVS[p.civ].auraRadius;
       ctx.beginPath();
       ctx.arc(u.x, u.y, kRad, 0, Math.PI * 2);
       ctx.fillStyle = "rgba(245, 158, 11, 0.08)";
@@ -2994,7 +3115,7 @@ function renderGame() {
         ctx.beginPath();
         ctx.moveTo(u.x, u.y);
         ctx.lineTo(u.targetPos.x, u.targetPos.y);
-        ctx.strokeStyle = "rgba(250, 204, 21, 0.38)";
+        ctx.strokeStyle = u.attackMove ? "rgba(239, 68, 68, 0.55)" : "rgba(250, 204, 21, 0.38)";
         ctx.lineWidth = 1.2;
         ctx.stroke();
       }
@@ -3038,6 +3159,7 @@ function renderGame() {
 
   // 弾道＆核爆発
   game.projectiles.forEach(pr => {
+    if (!isWorldVisible(pr.x, pr.y) && !isWorldVisible(pr.tx, pr.ty)) return;
     ctx.beginPath();
     ctx.arc(pr.x, pr.y, pr.splash ? 5 : 3.5, 0, Math.PI * 2);
     ctx.fillStyle = pr.color || "#facc15";
@@ -3061,6 +3183,22 @@ function renderGame() {
     }
   });
 
+  // 戦場の霧オーバーレイ
+  if (game.fogGrid) {
+    for (let r = 0; r < FOG_ROWS; r++) {
+      for (let c = 0; c < FOG_COLS; c++) {
+        const state = game.fogGrid[r][c];
+        if (state === 2) continue;
+        const fx = c * FOG_CELL_W;
+        const fy = r * FOG_CELL_H;
+        if (fx + FOG_CELL_W < game.camX || fx > game.camX + canvas.width) continue;
+        if (fy + FOG_CELL_H < game.camY || fy > game.camY + canvas.height) continue;
+        ctx.fillStyle = state === 0 ? "rgba(4, 7, 13, 0.86)" : "rgba(6, 10, 18, 0.45)";
+        ctx.fillRect(fx, fy, FOG_CELL_W + 0.6, FOG_CELL_H + 0.6);
+      }
+    }
+  }
+
   ctx.restore();
 
   if (game.dragStart && game.dragNow) {
@@ -3082,17 +3220,38 @@ function renderMinimap() {
   const sx = minimap.width / MAP_W;
   const sy = minimap.height / MAP_H;
 
+  if (game.fogGrid) {
+    for (let r = 0; r < FOG_ROWS; r++) {
+      for (let c = 0; c < FOG_COLS; c++) {
+        const state = game.fogGrid[r][c];
+        if (state === 0) {
+          mmCtx.fillStyle = "rgba(2, 4, 9, 0.85)";
+          mmCtx.fillRect(c * FOG_CELL_W * sx, r * FOG_CELL_H * sy, FOG_CELL_W * sx + 0.5, FOG_CELL_H * sy + 0.5);
+        } else if (state === 1) {
+          mmCtx.fillStyle = "rgba(10, 16, 28, 0.45)";
+          mmCtx.fillRect(c * FOG_CELL_W * sx, r * FOG_CELL_H * sy, FOG_CELL_W * sx + 0.5, FOG_CELL_H * sy + 0.5);
+        }
+      }
+    }
+  }
+
   game.sacredSites.forEach(ss => {
     mmCtx.fillStyle = "#facc15";
     mmCtx.fillRect(ss.x * sx - 3, ss.y * sy - 3, 6, 6);
   });
   game.buildings.forEach(b => {
     const p = game.players[b.owner];
+    const myP = game.players[mySlot];
+    const friendly = p && myP && p.team === myP.team;
+    if (!friendly && !isWorldVisible(b.x, b.y)) return;
     mmCtx.fillStyle = p ? p.color : "#fff";
     mmCtx.fillRect(b.x * sx - 3, b.y * sy - 3, 6, 6);
   });
   game.units.forEach(u => {
     const p = game.players[u.owner];
+    const myP = game.players[mySlot];
+    const friendly = p && myP && p.team === myP.team;
+    if (!friendly && !isWorldVisible(u.x, u.y)) return;
     mmCtx.fillStyle = p ? p.color : "#fff";
     mmCtx.fillRect(u.x * sx - 1.5, u.y * sy - 1.5, 3, 3);
   });
