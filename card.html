@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AGE OF NANZAN</title>
+<style>
+  :root {
+    --bg-dark: #0e131b;
+    --bg-panel: #17202e;
+    --bg-card: #1f2b3d;
+    --border-gold: #d4af37;
+    --border-subtle: #33445e;
+    --text-main: #f0f4f8;
+    --text-muted: #9fb3c8;
+    --accent-nanzan: #2ecc71;
+    --accent-axis: #e74c3c;
+    --accent-allies: #3498db;
+    --accent-soviet: #f39c12;
+    --uranium: #39ff14;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background: radial-gradient(circle at top, #1b2738 0%, #090d14 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* タイトル画面 */
+  #title-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+    text-align: center;
+  }
+  .game-logo {
+    font-size: clamp(2.6rem, 6vw, 4.8rem);
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    color: #fff;
+    text-shadow: 0 0 24px rgba(212, 175, 55, 0.7), 0 4px 12px rgba(0,0,0,0.9);
+    border-top: 3px solid var(--border-gold);
+    border-bottom: 3px solid var(--border-gold);
+    padding: 16px 36px;
+    margin-bottom: 32px;
+    background: rgba(15, 22, 34, 0.75);
+  }
+  .setup-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-gold);
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 820px;
+    width: 100%;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+  }
+  .setup-section-title {
+    font-size: 1rem;
+    color: var(--border-gold);
+    margin-bottom: 12px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+  }
+  .faction-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .faction-btn {
+    background: var(--bg-card);
+    border: 2px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 14px 12px;
+    color: var(--text-main);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s;
+  }
+  .faction-btn:hover { transform: translateY(-2px); border-color: #88a4c7; }
+  .faction-btn.selected {
+    border-color: var(--border-gold);
+    background: #27374f;
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.35);
+  }
+  .faction-btn h3 { font-size: 1.05rem; margin-bottom: 6px; }
+  .faction-btn p { font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; }
+
+  .mode-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn-primary, .btn-secondary, .btn-danger, .btn-gold {
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: none;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, #e5c158, #b88a1e);
+    color: #111;
+  }
+  .btn-gold:hover { filter: brightness(1.1); }
+  .btn-primary {
+    background: #2b6cb0;
+    color: #fff;
+    border: 1px solid #4299e1;
+  }
+  .btn-primary:hover { background: #3182ce; }
+  .btn-secondary {
+    background: #2d3748;
+    color: #e2e8f0;
+    border: 1px solid #4a5568;
+  }
+  .btn-secondary:hover { background: #4a5568; }
+  .btn-danger {
+    background: #9b2c2c;
+    color: #fff;
+    border: 1px solid #f56565;
+  }
+  .btn-danger:hover { background: #c53030; }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* ゲーム画面レイアウト */
+  #game-screen {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  /* トップステータスバー */
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 8px 14px;
+    gap: 10px;
+  }
+  .turn-order-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    flex-wrap: wrap;
+  }
+  .order-pill {
+    padding: 3px 8px;
+    border-radius: 12px;
+    background: #243247;
+    border: 1px solid #3f5373;
+  }
+  .order-pill.active {
+    border-color: var(--border-gold);
+    background: #3d3318;
+    color: #ffe885;
+    font-weight: bold;
+  }
+  .order-pill.dead {
+    text-decoration: line-through;
+    opacity: 0.4;
+  }
+  .resource-bar {
+    display: flex;
+    gap: 12px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    flex-wrap: wrap;
+  }
+  .res-item {
+    background: #101722;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid #2c3b52;
+  }
+
+  /* 他陣営エリア（上段・3枠） */
+  .opponents-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 900px) {
+    .opponents-row { grid-template-columns: 1fr; }
+  }
+  .opp-board {
+    background: rgba(23, 32, 46, 0.9);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 8px;
+    position: relative;
+  }
+  .opp-board.eliminated {
+    opacity: 0.45;
+    filter: grayscale(0.9);
+  }
+  .opp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #2b3a50;
+    padding-bottom: 4px;
+  }
+  .opp-cards-mini {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  /* ポケカ風自陣バトル場（中段） */
+  .player-arena {
+    background: linear-gradient(180deg, rgba(26,38,54,0.95) 0%, rgba(16,24,36,0.98) 100%);
+    border: 2px solid var(--border-gold);
+    border-radius: 10px;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 900px) {
+    .player-arena { grid-template-columns: 1fr; }
+  }
+  .zone-box {
+    background: rgba(11, 16, 24, 0.65);
+    border: 1px dashed #3d5270;
+    border-radius: 8px;
+    padding: 8px;
+  }
+  .zone-label {
+    font-size: 0.78rem;
+    color: var(--border-gold);
+    margin-bottom: 6px;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+  }
+  .card-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-height: 146px;
+    align-items: flex-start;
+  }
+
+  /* ポケカ風カードデザイン */
+  .tcg-card {
+    width: 118px;
+    background: linear-gradient(145deg, #273549, #182230);
+    border: 2px solid #526a8a;
+    border-radius: 8px;
+    padding: 5px;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+    position: relative;
+    flex-shrink: 0;
+    user-select: none;
+  }
+  .tcg-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-gold);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.6);
+  }
+  .tcg-card.king-card { border-color: #f1c40f; box-shadow: 0 0 10px rgba(241,196,15,0.3); }
+  .tcg-card.building-card { border-color: #63b3ed; }
+  .tcg-card.acted { opacity: 0.72; }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    font-weight: bold;
+    margin-bottom: 3px;
+    gap: 2px;
+  }
+  .card-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 78px;
+  }
+  .card-hp { color: #fc8181; }
+  .card-art {
+    width: 100%;
+    height: 68px;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #0d131c;
+    display: block;
+    margin-bottom: 4px;
+    border: 1px solid #354761;
+  }
+  .card-stats {
+    font-size: 0.68rem;
+    color: #cbd5e0;
+    display: flex;
+    justify-content: space-between;
+  }
+  .card-tag {
+    font-size: 0.62rem;
+    background: #101722;
+    color: #a0aec0;
+    padding: 1px 4px;
+    border-radius: 3px;
+    margin-top: 3px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ミニカード（他陣営用） */
+  .mini-card {
+    width: 96px;
+    background: #1a2433;
+    border: 1px solid #455a78;
+    border-radius: 6px;
+    padding: 4px;
+    font-size: 0.66rem;
+    flex-shrink: 0;
+  }
+  .mini-card img {
+    width: 100%;
+    height: 46px;
+    object-fit: cover;
+    border-radius: 3px;
+    margin: 2px 0;
+  }
+
+  /* 下段コントロール＆ログ */
+  .bottom-deck {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 10px;
+  }
+  @media (max-width: 900px) {
+    .bottom-deck { grid-template-columns: 1fr; }
+  }
+  .action-dock {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dock-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dock-btn {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #4a6282;
+    background: #233145;
+    color: #fff;
+    font-size: 0.84rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .dock-btn:hover:not(:disabled) {
+    border-color: var(--border-gold);
+    background: #2d4059;
+  }
+  .dock-btn.nuke-btn {
+    background: linear-gradient(135deg, #742a2a, #9b2c2c);
+    border-color: #fc8181;
+  }
+  .battle-log {
+    background: #0b0f17;
+    border: 1px solid #2d3b50;
+    border-radius: 8px;
+    padding: 8px;
+    height: 150px;
+    overflow-y: auto;
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: #cbd5e0;
+  }
+  .log-entry { margin-bottom: 4px; border-bottom: 1px solid #18202c; padding-bottom: 2px; }
+
+  /* アクションウィンドウ（モーダル） */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 14, 0.82);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-window {
+    background: #16202e;
+    border: 2px solid var(--border-gold);
+    border-radius: 12px;
+    max-width: 680px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 18px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.85);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #33445e;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .modal-header h2 { font-size: 1.15rem; color: var(--border-gold); }
+  .modal-close {
+    background: #2d3748;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .modal-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+  }
+  .modal-item {
+    background: #1f2d40;
+    border: 1px solid #3c506e;
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .modal-item img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #4a6282;
+    flex-shrink: 0;
+  }
+  .modal-item-info { flex: 1; font-size: 0.8rem; }
+  .modal-item-info h4 { font-size: 0.9rem; margin-bottom: 3px; color: #fff; }
+  .modal-item-info p { color: #a0aec0; font-size: 0.74rem; margin-bottom: 6px; }
+
+  .pick-chip {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 2px solid #4a6282;
+    background: #1b2838;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .pick-chip.selected {
+    border-color: var(--border-gold);
+    background: #332d18;
+    color: #ffe885;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== タイトル画面 ==================== -->
+<div id="title-screen">
+  <div class="game-logo">AGE OF NANZAN</div>
+  <div class="setup-box">
+    <div class="setup-section-title">1. 陣営を選択してください</div>
+    <div class="faction-grid" id="faction-select-grid">
+      <button class="faction-btn selected" data-faction="nanzan" onclick="selectFaction('nanzan')">
+        <h3 style="color:var(--accent-nanzan)">ナンザンヒイラギ陣営</h3>
+        <p>王のオーラ＋装備3枠。近接・遠距離を1進化/2進化で育成。王が倒されると敗北。</p>
+      </button>
+      <button class="faction-btn" data-faction="axis" onclick="selectFaction('axis')">
+        <h3 style="color:var(--accent-axis)">枢軸陣営</h3>
+        <p>少資源・高軍質。兵科一括強化と精密砲撃・重戦車で建造物を撃ち抜く。</p>
+      </button>
+      <button class="faction-btn" data-faction="allies" onclick="selectFaction('allies')">
+        <h3 style="color:var(--accent-allies)">連合陣営</h3>
+        <p>豊富資源・脆い建造物。圧倒的な資源展開と兵科一括強化で物量制圧。</p>
+      </button>
+      <button class="faction-btn" data-faction="soviet" onclick="selectFaction('soviet')">
+        <h3 style="color:var(--accent-soviet)">ソ連陣営</h3>
+        <p>初動弱・最強防衛。第2時代のウラン解禁から重戦車と核で逆転反撃。</p>
+      </button>
+    </div>
+
+    <div class="setup-section-title">2. 対戦モードを選択</div>
+    <div class="mode-buttons">
+      <button class="btn-gold" onclick="startGame('ai')">AI対戦を開始（4人乱戦）</button>
+      <button class="btn-primary" onclick="openLobbyModal()">オンライン対戦ロビー</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== メインバトル画面 ==================== -->
+<div id="game-screen">
+  <!-- トップ情報バー -->
+  <div class="top-bar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <strong style="color:var(--border-gold);letter-spacing:0.08em;">AGE OF NANZAN</strong>
+      <span id="round-display" class="order-pill">ラウンド 1</span>
+      <span id="era-display" class="order-pill" style="border-color:#63b3ed;">第1時代（ウラン未解禁）</span>
+    </div>
+
+    <div class="turn-order-strip" id="turn-order-strip"></div>
+
+    <div class="resource-bar" id="player-resource-bar"></div>
+  </div>
+
+  <!-- 他3陣営ボード -->
+  <div class="opponents-row" id="opponents-row"></div>
+
+  <!-- ポケカ風・自陣営バトル場 -->
+  <div class="player-arena">
+    <!-- 左：歴史的建造物ゾーン -->
+    <div class="zone-box">
+      <div class="zone-label">
+        <span>歴史的建造物（全壊で敗北※）</span>
+        <span id="player-building-count"></span>
+      </div>
+      <div class="card-row" id="player-buildings-zone"></div>
+    </div>
+
+    <!-- 右：バトル場（前衛）＆ベンチ（後衛） -->
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="zone-box">
+        <div class="zone-label">
+          <span>バトル場（前衛 → 敵前衛のみ攻撃可）</span>
+          <span id="aura-indicator" style="color:#68d391;"></span>
+        </div>
+        <div class="card-row" id="player-active-zone"></div>
+      </div>
+
+      <div class="zone-box">
+        <div class="zone-label">
+          <span>ベンチ（後衛 → 敵前衛・後衛を攻撃可 / 前衛後衛全滅後に建造物可）</span>
+          <span>最大4体</span>
+        </div>
+        <div class="card-row" id="player-bench-zone"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 下段：アクションドック＆バトルログ -->
+  <div class="bottom-deck">
+    <div class="action-dock">
+      <div style="font-size:0.82rem;color:var(--border-gold);font-weight:bold;">
+        ルール：前衛は前衛のみ / 後衛は前衛・後衛のみ / 前衛・後衛が全滅すると歴史的建造物を攻撃可能
+      </div>
+      <div class="dock-buttons">
+        <button class="dock-btn" id="btn-deploy" onclick="openDeployWindow()">＋ ユニット召喚・配置</button>
+        <button class="dock-btn" id="btn-evolve" onclick="openUpgradeWindow()">▲ 進化 / 兵科一括強化</button>
+        <button class="dock-btn" id="btn-era" onclick="openEraWindow()">🏛 歴史的建造物・時代進化</button>
+        <button class="dock-btn" id="btn-refine" onclick="openRefineWindow()">☢ ウラン精錬</button>
+        <button class="dock-btn" id="btn-shop" onclick="openShopWindow()">🎒 ショップ・装備</button>
+        <button class="dock-btn nuke-btn" id="btn-nuke" onclick="openNukeWindow()">☢ 第4時代・核攻撃</button>
+        <button class="btn-gold" style="margin-left:auto;padding:8px 18px;font-size:0.9rem;" id="btn-end-turn" onclick="endPlayerTurn()">ターン終了 ▶</button>
+      </div>
+    </div>
+
+    <div class="battle-log" id="battle-log"></div>
+  </div>
+</div>
+
+<!-- ==================== 汎用アクションウィンドウ ==================== -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this && !forcedModalLock) closeModal()">
+  <div class="modal-window">
+    <div class="modal-header">
+      <h2 id="modal-title">アクションウィンドウ</h2>
+      <button class="modal-close" id="modal-close-btn" onclick="closeModal()">✕ 閉じる</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+ * 1. 全48枚＋予備アセットのマスターデータ定義
+ * ========================================================= */
+const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='200' height='120' viewBox='0 0 200 120'>
+    <rect width='200' height='120' fill='#152030'/>
+    <rect x='6' y='6' width='188' height='108' rx='8' fill='none' stroke='#d4af37' stroke-width='2'/>
+    <text x='100' y='64' font-size='14' fill='#d4af37' text-anchor='middle' font-family='sans-serif'>AGE OF NANZAN</text>
+  </svg>`
+);
+
+const FACTIONS = {
+  nanzan: {
+    id: "nanzan",
+    name: "ナンザンヒイラギ陣営",
+    color: "#2ecc71",
+    income: { gold: 3, wood: 3, magic: 3, uranium: 1 },
+    king: {
+      name: "ナンザンヒイラギ王",
+      img: "黄金の瞳のレムリア王者.png",
+      hp: 120, maxHp: 120, atk: 35, range: "melee", isKing: true, equipSlots: 3
+    },
+    units: {
+      melee0: { id: "melee0", name: "知性なしワオキツネザル", role: "近接・基本", range: "melee", era: 1, cost: { gold: 3, wood: 2, magic: 1, uranium: 0 }, hp: 45, atk: 18, img: "バオバブの大地を駆けるワオキツネザル.png", nextEvo: "melee1" },
+      melee1: { id: "melee1", name: "ワオキツネザル（1進化）", role: "近接・1進化", range: "melee", era: 2, cost: { gold: 4, wood: 3, magic: 3, uranium: 1 }, hp: 80, atk: 32, img: "サバンナの凶戦士レムール.png", nextEvo: "melee2" },
+      melee2: { id: "melee2", name: "ワオキツネザル（2進化）", role: "近接・2進化", range: "melee", era: 3, cost: { gold: 6, wood: 4, magic: 5, uranium: 2 }, hp: 125, atk: 50, img: "黄金の瞳のレムリア王者.png", nextEvo: null },
+      ranged0: { id: "ranged0", name: "樹冠の弓斥候・魔導射手", role: "遠距離・基本", range: "ranged", era: 1, cost: { gold: 4, wood: 3, magic: 2, uranium: 0 }, hp: 42, atk: 22, img: "炎の戦場を射抜く森の射手.png", nextEvo: "ranged1" },
+      ranged1: { id: "ranged1", name: "森影の魔導弓兵（1進化）", role: "遠距離・1進化", range: "ranged", era: 2, cost: { gold: 5, wood: 4, magic: 4, uranium: 1 }, hp: 72, atk: 36, img: "魔法の矢を放つレムールの英雄.png", nextEvo: "ranged2" },
+      ranged2: { id: "ranged2", name: "聖樹の精霊射手（2進化）", role: "遠距離・2進化", range: "ranged", era: 3, cost: { gold: 7, wood: 5, magic: 6, uranium: 2 }, hp: 105, atk: 54, img: "Gemini_Generated_Image_ex43gkex43gkex43.jpeg", nextEvo: null }
+    },
+    buildings: [
+      { era: 1, name: "王立キツネザル闘技場", route: "攻め", hp: 90, img: "バオバブの闘技場と獣戦士たち.png", desc: "初期建造物・近接攻撃支援" },
+      { era: 2, name: "バオバブ大書庫", route: "知恵", hp: 100, img: "巨樹に抱かれた魔導図書館.png", desc: "第2時代進化・ウラン＆魔導解禁" },
+      { era: 3, name: "大砲鋳造所", route: "重装", hp: 115, img: "レムリアン鍛冶場の溶鉄砲造り.png", desc: "第3時代進化・2進化＆重火器解禁" },
+      { era: 3, name: "聖域の王宮", route: "王権", hp: 125, img: "黄金の滝宮殿と王家の守護者.png", desc: "第3時代進化・王の守護強化" },
+      { era: 4, name: "ウラン精錬炉", route: "核開発", hp: 130, img: "ネオングリーンの蒸気炉工場.png", desc: "第4時代進化・核攻撃解禁" },
+      { era: 4, name: "大地下防空シェルター", route: "防衛", hp: 145, img: "Gemini_Generated_Image_nvvjvfnvvjvfnvvj.jpeg", desc: "第4時代進化・対核＆拠点防衛" }
+    ]
+  },
+
+  axis: {
+    id: "axis",
+    name: "枢軸陣営",
+    color: "#e74c3c",
+    income: { gold: 3, wood: 3, magic: 2, uranium: 1 },
+    units: {
+      infantry: { id: "infantry", name: "突撃歩兵・精鋭班", role: "近距離兵科", range: "melee", era: 1, cost: { gold: 3, wood: 2, magic: 1, uranium: 0 }, hp: 58, atk: 26, img: "Gemini_Generated_Image_r4uzd7r4uzd7r4uz.jpeg" },
+      artillery: { id: "artillery", name: "重迫撃砲・精密砲兵班", role: "遠距離兵科", range: "ranged", era: 1, cost: { gold: 4, wood: 3, magic: 1, uranium: 1 }, hp: 50, atk: 30, img: "夕暮れの砲兵隊と大地の閃光.png" },
+      tank: { id: "tank", name: "装甲戦車・重突撃兵", role: "戦車・重装", range: "melee", era: 2, cost: { gold: 6, wood: 4, magic: 2, uranium: 2 }, hp: 110, atk: 44, img: "砂塵を駆ける重戦車.png" }
+    },
+    buildings: [
+      { era: 1, name: "電撃訓練場", route: "攻め", hp: 110, img: "Gemini_Generated_Image_t2oo9tt2oo9tt2oo.jpeg", desc: "初期建造物・精鋭訓練拠点" },
+      { era: 2, name: "軍需補給廠", route: "補給", hp: 115, img: "Gemini_Generated_Image_fe1ubrfe1ubrfe1u.jpeg", desc: "第2時代進化・ウラン＆戦車解禁" },
+      { era: 3, name: "装甲・突撃工廠", route: "重装", hp: 130, img: "Gemini_Generated_Image_wi8kq4wi8kq4wi8k.jpeg", desc: "第3時代進化・戦車火力強化" },
+      { era: 3, name: "野戦司令部", route: "統率", hp: 125, img: "Gemini_Generated_Image_ozsck0ozsck0ozsc.jpeg", desc: "第3時代進化・全軍指揮強化" },
+      { era: 4, name: "重核開発基地", route: "核開発", hp: 135, img: "Gemini_Generated_Image_6wgzgd6wgzgd6wgz.jpeg", desc: "第4時代進化・核攻撃解禁" },
+      { era: 4, name: "要塞防空陣地", route: "防衛", hp: 150, img: "Gemini_Generated_Image_sbs4vqsbs4vqsbs4.jpeg", desc: "第4時代進化・防空要塞" }
+    ]
+  },
+
+  allies: {
+    id: "allies",
+    name: "連合陣営",
+    color: "#3498db",
+    income: { gold: 5, wood: 4, magic: 3, uranium: 1 },
+    units: {
+      infantry: { id: "infantry", name: "植民地歩兵・展開部隊", role: "近距離兵科", range: "melee", era: 1, cost: { gold: 3, wood: 2, magic: 1, uranium: 0 }, hp: 50, atk: 20, img: "熱帯海岸を進む植民地軍パトロール.png" },
+      artillery: { id: "artillery", name: "野戦砲兵・弾幕支援隊", role: "遠距離兵科", range: "ranged", era: 1, cost: { gold: 4, wood: 3, magic: 1, uranium: 1 }, hp: 46, atk: 25, img: "海岸砲台の一斉射撃.png" },
+      tank: { id: "tank", name: "機械化歩兵・支援砲兵", role: "戦車・重装", range: "melee", era: 2, cost: { gold: 6, wood: 4, magic: 2, uranium: 2 }, hp: 96, atk: 38, img: "第二次大戦の激戦地帯.png" }
+    },
+    buildings: [
+      { era: 1, name: "植民地総督府", route: "経済", hp: 85, img: "Gemini_Generated_Image_3xw24w3xw24w3xw2.jpeg", desc: "初期建造物（脆いが資源豊富）" },
+      { era: 2, name: "沿岸砲台群", route: "迎撃", hp: 90, img: "Gemini_Generated_Image_8ffuh88ffuh88ffu.jpeg", desc: "第2時代進化・ウラン＆機械化解禁" },
+      { era: 3, name: "統合造兵廠", route: "物量", hp: 100, img: "Gemini_Generated_Image_922qwr922qwr922q.jpeg", desc: "第3時代進化・大量生産ライン" },
+      { era: 3, name: "防空・哨戒網", route: "警戒", hp: 95, img: "Gemini_Generated_Image_e389jte389jte389.jpeg", desc: "第3時代進化・哨戒レーダー網" },
+      { era: 4, name: "マンハッタン研究所", route: "核開発", hp: 105, img: "地下研究所の輝く量子炉.png", desc: "第4時代進化・核攻撃解禁" },
+      { era: 4, name: "本土防空司令部", route: "防衛", hp: 115, img: "緊迫の軍事指揮所、空を監視する将校たち.png", desc: "第4時代進化・防空指令中枢" }
+    ]
+  },
+
+  soviet: {
+    id: "soviet",
+    name: "ソ連陣営",
+    color: "#f39c12",
+    income: { gold: 3, wood: 3, magic: 2, uranium: 2 },
+    units: {
+      infantry: { id: "infantry", name: "徴兵歩兵・防衛守備隊", role: "近距離・堅守", range: "melee", era: 1, cost: { gold: 2, wood: 2, magic: 0, uranium: 0 }, hp: 62, atk: 16, img: "Gemini_Generated_Image_574zfh574zfh574z.jpeg" },
+      artillery: { id: "artillery", name: "カチューシャ・重砲支援中隊", role: "遠距離・面制圧", range: "ranged", era: 2, cost: { gold: 4, wood: 3, magic: 1, uranium: 2 }, hp: 56, atk: 34, img: "Gemini_Generated_Image_467ktx467ktx467k.jpeg" },
+      tank: { id: "tank", name: "親衛歩兵・T系重戦車", role: "戦車・反撃主力", range: "melee", era: 2, cost: { gold: 6, wood: 4, magic: 2, uranium: 3 }, hp: 120, atk: 46, img: "雪原を進む赤星戦車部隊.png" }
+    },
+    buildings: [
+      { era: 1, name: "集団農場・動員センター", route: "基盤", hp: 135, img: "秋の農場での軍事点呼.png", desc: "初期建造物・高耐久の動員拠点" },
+      { era: 2, name: "前線塹壕網", route: "堅守", hp: 145, img: "雪原の塹壕と遠雷の爆発.png", desc: "第2時代進化・ウラン＆重戦車解禁" },
+      { era: 3, name: "重戦車工廠", route: "重装", hp: 160, img: "Gemini_Generated_Image_yejmi7yejmi7yejm.jpeg", desc: "第3時代進化・T系重戦車量産" },
+      { era: 3, name: "首都防空要塞", route: "防衛", hp: 165, img: "Gemini_Generated_Image_x7utnfx7utnfx7ut.jpeg", desc: "第3時代進化・鉄壁防衛線" },
+      { era: 4, name: "秘密原子力都市", route: "核開発", hp: 170, img: "Gemini_Generated_Image_o2jdd3o2jdd3o2jd.jpeg", desc: "第4時代進化・核攻撃解禁" },
+      { era: 4, name: "深部地下バンカー", route: "最終防衛", hp: 190, img: "Gemini_Generated_Image_fixcnjfixcnjfixc.jpeg", desc: "第4時代進化・対核地下要塞" }
+    ]
+  }
+};
+
+const SHOP_ITEMS = [
+  { id: "kevlar", name: "ケブラーベスト", type: "equip", cost: { gold: 3, wood: 1, magic: 0, uranium: 0 }, hpBonus: 25, atkBonus: 0, img: "ヴィンテージ装備の戦術プレートキャリア.png", desc: "装備したユニット/王の最大HP+25" },
+  { id: "medallion", name: "守護のメダリオン", type: "equip", cost: { gold: 2, wood: 0, magic: 3, uranium: 0 }, hpBonus: 15, atkBonus: 10, img: "琥珀の輝く古代魔法メダリオン.png", desc: "装備者のHP+15・攻撃+10" },
+  { id: "helmet", name: "タクティカルヘルメット＆ガントレット", type: "equip", cost: { gold: 3, wood: 1, magic: 1, uranium: 0 }, hpBonus: 15, atkBonus: 8, img: "戦術ヘルメットと装甲グローブ.png", desc: "装備者のHP+15・攻撃+8" },
+  { id: "ap_ammo", name: "強化弾薬（AP弾）", type: "equip", cost: { gold: 3, wood: 2, magic: 0, uranium: 1 }, hpBonus: 0, atkBonus: 14, img: "弾薬とマガジンの軍用テーブル配置.png", desc: "装備者の攻撃力+14（ウラン1消費）" },
+  { id: "radio", name: "野戦双眼鏡＆通信機", type: "consumable", cost: { gold: 3, wood: 2, magic: 1, uranium: 0 }, img: "Gemini_Generated_Image_k9yn8tk9yn8tk9yn.jpeg", desc: "自軍全体の攻撃力+5（永続バフ）" },
+  { id: "multitool", name: "マルチツール／工兵キット", type: "consumable", cost: { gold: 3, wood: 3, magic: 0, uranium: 1 }, img: "Gemini_Generated_Image_fonelfonelfonelf.jpeg", desc: "自陣の歴史的建造物すべてのHPを35回復（ウラン1消費）" },
+  { id: "lead_shield", name: "鉛遮蔽シールド", type: "shield", cost: { gold: 4, wood: 2, magic: 0, uranium: 3 }, img: "Gemini_Generated_Image_xnh1pvxnh1pvxnh1.jpeg", desc: "核攻撃のダメージを1回だけ70%軽減する防壁を付与（ウラン3消費）" }
+];
+
+const NUKE_CARD = {
+  name: "核攻撃",
+  cost: { gold: 10, wood: 6, magic: 6, uranium: 8 },
+  damage: 110,
+  img: "Gemini_Generated_Image_ey8qy7ey8qy7ey8q.jpeg",
+  desc: "第4時代解禁。指定した敵陣営の建造物・全ユニット（王を含む）に壊滅的ダメージ！"
+};
+
+/* =========================================================
+ * 2. ゲーム状態管理
+ * ========================================================= */
+let selectedPlayerFaction = "nanzan";
+let gameMode = "ai";
+let state = null;
+let uidCounter = 1;
+let selectedTwoResources = [];
+let forcedModalLock = false;
+
+function nextUid() { return "u_" + (uidCounter++); }
+
+function selectFaction(fid) {
+  selectedPlayerFaction = fid;
+  document.querySelectorAll(".faction-btn").forEach(btn => {
+    btn.classList.toggle("selected", btn.dataset.faction === fid);
+  });
+}
+
+function openLobbyModal() {
+  const html = `
+    <p style="font-size:0.86rem;color:#cbd5e0;margin-bottom:12px;">
+      オンライン4人対戦ロビー（<code>/api/lobby</code> 連携およびローカルテスト参加に対応）
+    </p>
+    <div style="background:#0f1722;padding:12px;border-radius:8px;border:1px solid #33445e;margin-bottom:14px;">
+      <div style="margin-bottom:8px;font-size:0.84rem;">選択中の自陣営: <strong style="color:var(--border-gold)">${FACTIONS[selectedPlayerFaction].name}</strong></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="lobby-room-id" type="text" value="nanzan-room-01" style="padding:8px;border-radius:6px;border:1px solid #4a5568;background:#1a202c;color:#fff;flex:1;" placeholder="ルームIDを入力" />
+        <button class="btn-primary" onclick="connectOnlineLobby()">ロビー接続 / マッチ開始</button>
+      </div>
+      <div id="lobby-status" style="margin-top:8px;font-size:0.78rem;color:#68d391;"></div>
+    </div>
+  `;
+  openModal("オンライン対戦ロビー", html, false);
+}
+
+async function connectOnlineLobby() {
+  const roomId = document.getElementById("lobby-room-id").value || "default";
+  const statusEl = document.getElementById("lobby-status");
+  statusEl.textContent = `ルーム「${roomId}」へ接続中...`;
+  try {
+    const res = await fetch(`/api/lobby?room=${encodeURIComponent(roomId)}`);
+    if (res.ok) {
+      statusEl.textContent = "サーバーロビーと同期しました。対戦を開始します！";
+    } else {
+      statusEl.textContent = "ローカル環境のためAI補完マルチモードで起動します。";
+    }
+  } catch (e) {
+    statusEl.textContent = "オフライン環境を検出：AI補完4人対戦モードで起動します。";
+  }
+  setTimeout(() => {
+    closeModal();
+    startGame("online");
+  }, 600);
+}
+
+function startGame(mode) {
+  gameMode = mode;
+  document.getElementById("title-screen").style.display = "none";
+  document.getElementById("game-screen").style.display = "flex";
+
+  const order = ["nanzan", "axis", "allies", "soviet"];
+  const players = {};
+
+  order.forEach(fid => {
+    const fData = FACTIONS[fid];
+    const startBuilding = { ...fData.buildings[0], uid: nextUid(), maxHp: fData.buildings[0].hp };
+    const pObj = {
+      id: fid,
+      name: fData.name,
+      isHuman: fid === selectedPlayerFaction,
+      eliminated: false,
+      era: 1,
+      classUpgradeLevel: 0,
+      globalAtkBonus: 0,
+      hasLeadShield: false,
+      resources: { gold: 8, wood: 8, magic: 4, uranium: 0 }, // 第1時代はウラン0
+      buildings: [startBuilding],
+      active: [],
+      bench: []
+    };
+
+    if (fid === "nanzan") {
+      pObj.active.push({
+        ...fData.king,
+        uid: nextUid(),
+        equips: [],
+        acted: false
+      });
+      pObj.bench.push({
+        ...fData.units.melee0,
+        uid: nextUid(),
+        maxHp: fData.units.melee0.hp,
+        equips: [],
+        acted: false
+      });
+    } else {
+      const firstUnitKey = Object.keys(fData.units)[0];
+      const uTemplate = fData.units[firstUnitKey];
+      pObj.active.push({
+        ...uTemplate,
+        uid: nextUid(),
+        maxHp: uTemplate.hp,
+        equips: [],
+        acted: false
+      });
+    }
+    players[fid] = pObj;
+  });
+
+  state = {
+    round: 1,
+    turnOrder: shuffleArray([...order]),
+    turnIndex: 0,
+    players
+  };
+
+  addLog(`=== AGE OF NANZAN 開戦！ ===`);
+  addLog(`第1ラウンド行動順: ${state.turnOrder.map(id => FACTIONS[id].name).join(" → ")}`);
+  beginTurn();
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function addLog(msg) {
+  const logEl = document.getElementById("battle-log");
+  if (!logEl) return;
+  const div = document.createElement("div");
+  div.className = "log-entry";
+  div.textContent = msg;
+  logEl.prepend(div);
+}
+
+/* =========================================================
+ * 3. ターン進行・ランダム順序・王のオーラ回復・毎ターン強制2種選択
+ * ========================================================= */
+function getCurrentActorId() {
+  return state.turnOrder[state.turnIndex];
+}
+
+function beginTurn() {
+  checkEliminations();
+  const aliveIds = Object.keys(state.players).filter(id => !state.players[id].eliminated);
+  if (aliveIds.length <= 1) {
+    const winner = aliveIds[0] ? FACTIONS[aliveIds[0]].name : "引き分け";
+    openModal("決着！", `<h3 style="color:var(--border-gold);margin-bottom:10px;">勝者：${winner}</h3><button class="btn-gold" onclick="location.reload()">タイトルへ戻る</button>`, false);
+    return;
+  }
+
+  const actorId = getCurrentActorId();
+  const actor = state.players[actorId];
+  if (actor.eliminated) {
+    advanceTurnIndex();
+    return;
+  }
+
+  // 基本資源収入（第1時代はウラン0・第2時代でウラン解禁）
+  const inc = FACTIONS[actorId].income;
+  actor.resources.gold += inc.gold;
+  actor.resources.wood += inc.wood;
+  actor.resources.magic += inc.magic;
+  if (actor.era >= 2) {
+    actor.resources.uranium += inc.uranium;
+  } else {
+    actor.resources.uranium = 0;
+  }
+
+  // 行動フラグと王のオーラ回復（毎ターンHP+10）
+  const allUnits = [...actor.active, ...actor.bench];
+  const hasKing = actorId === "nanzan" && allUnits.some(u => u.isKing && u.hp > 0);
+  allUnits.forEach(u => {
+    u.acted = false;
+    if (hasKing) {
+      u.hp = Math.min(u.maxHp, u.hp + 10);
+    }
+  });
+
+  renderAll();
+
+  if (!actor.isHuman) {
+    // AIも2種選択相当のボーナスを適用
+    const pool = actor.era >= 2 ? ["gold", "wood", "magic", "uranium"] : ["gold", "wood", "magic"];
+    for (let i = 0; i < 2; i++) {
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (pick === "gold") actor.resources.gold += 4;
+      if (pick === "wood") actor.resources.wood += 4;
+      if (pick === "magic") actor.resources.magic += 3;
+      if (pick === "uranium") actor.resources.uranium += 2;
+    }
+    setTimeout(() => runAiTurn(actor), 650);
+  } else {
+    addLog(`【あなたのターン】まずは資源を2つ選択してください。`);
+    openForcedResourceModal();
+  }
+}
+
+function openForcedResourceModal() {
+  const me = state.players[selectedPlayerFaction];
+  selectedTwoResources = [];
+
+  const options = [
+    { key: "gold", label: "金 (+4)", disabled: false },
+    { key: "wood", label: "材木 (+4)", disabled: false },
+    { key: "magic", label: "魔導 (+3)", disabled: false },
+    { key: "uranium", label: me.era >= 2 ? "ウラン (+2)" : "ウラン (第2時代で解禁)", disabled: me.era < 2 }
+  ];
+
+  const html = `
+    <p style="font-size:0.86rem;color:#cbd5e0;margin-bottom:12px;">
+      ターン開始時の資源補給です。<strong>資源を2つ選んで</strong>ください（重複選択もOK）。
+    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;" id="res-pick-chips">
+      ${options.map(opt => `
+        <button class="pick-chip" ${opt.disabled ? 'disabled' : ''} onclick="toggleResourceChoice('${opt.key}', this)">${opt.label}</button>
+      `).join("")}
+    </div>
+    <div id="res-pick-preview" style="font-size:0.84rem;color:#f6e05e;margin-bottom:14px;">選択中: 0 / 2 つ</div>
+    <button class="btn-gold" id="btn-confirm-two-res" disabled onclick="confirmTwoResourcePick()">選んだ2つの資源を受け取る</button>
+  `;
+  openModal("📦 ターン開始・資源2種選択（必須）", html, true);
+}
+
+function toggleResourceChoice(key, btnEl) {
+  if (selectedTwoResources.length < 2) {
+    selectedTwoResources.push(key);
+  } else {
+    selectedTwoResources = [key];
+  }
+
+  const labelMap = { gold: "金(+4)", wood: "材木(+4)", magic: "魔導(+3)", uranium: "ウラン(+2)" };
+  document.getElementById("res-pick-preview").textContent =
+    `選択中 (${selectedTwoResources.length}/2): ${selectedTwoResources.map(k => labelMap[k]).join(" 、 ") || "なし"}`;
+  document.getElementById("btn-confirm-two-res").disabled = selectedTwoResources.length !== 2;
+
+  document.querySelectorAll("#res-pick-chips .pick-chip").forEach(c => c.classList.remove("selected"));
+  if (btnEl) btnEl.classList.add("selected");
+}
+
+function confirmTwoResourcePick() {
+  const me = state.players[selectedPlayerFaction];
+  if (selectedTwoResources.length !== 2) return;
+
+  const gainDesc = [];
+  selectedTwoResources.forEach(k => {
+    if (k === "gold") { me.resources.gold += 4; gainDesc.push("金+4"); }
+    if (k === "wood") { me.resources.wood += 4; gainDesc.push("材木+4"); }
+    if (k === "magic") { me.resources.magic += 3; gainDesc.push("魔導+3"); }
+    if (k === "uranium" && me.era >= 2) { me.resources.uranium += 2; gainDesc.push("ウラン+2"); }
+  });
+
+  selectedTwoResources = [];
+  forcedModalLock = false;
+  addLog(`📦 ${me.name} が資源を2つ選択（${gainDesc.join(" / ")}）！`);
+  closeModal();
+  renderAll();
+}
+
+function endPlayerTurn() {
+  if (getCurrentActorId() !== selectedPlayerFaction) return;
+  advanceTurnIndex();
+}
+
+function advanceTurnIndex() {
+  state.turnIndex++;
+  if (state.turnIndex >= state.turnOrder.length) {
+    state.round++;
+    state.turnIndex = 0;
+    state.turnOrder = shuffleArray([...state.turnOrder]);
+    addLog(`--- ラウンド ${state.round} 開始！ランダム行動順: ${state.turnOrder.map(id => FACTIONS[id].name).join(" → ")} ---`);
+  }
+  beginTurn();
+}
+
+/* =========================================================
+ * 4. 勝利・敗北判定
+ * ========================================================= */
+function checkEliminations() {
+  Object.values(state.players).forEach(p => {
+    if (p.eliminated) return;
+    if (p.id === "nanzan") {
+      const kingAlive = [...p.active, ...p.bench].some(u => u.isKing && u.hp > 0);
+      if (!kingAlive) {
+        p.eliminated = true;
+        addLog(`💀 ナンザンヒイラギ王が撃破された！ナンザンヒイラギ陣営は敗北！`);
+      }
+    } else {
+      const bAlive = p.buildings.some(b => b.hp > 0);
+      if (!bAlive) {
+        p.eliminated = true;
+        addLog(`💥 ${p.name}の歴史的建造物がすべて破壊された！${p.name}は敗北！`);
+      }
+    }
+  });
+}
+
+/* =========================================================
+ * 5. 描画処理（ポケカ風バトル場＋他陣営ボード）
+ * ========================================================= */
+function getEffectiveAtk(player, unit) {
+  let atk = unit.atk + player.globalAtkBonus;
+  if (unit.equips) {
+    unit.equips.forEach(eq => { atk += (eq.atkBonus || 0); });
+  }
+  if (player.id === "nanzan") {
+    const kingAlive = [...player.active, ...player.bench].some(u => u.isKing && u.hp > 0);
+    if (kingAlive && !unit.isKing) atk += 10;
+  }
+  return atk;
+}
+
+function canAfford(res, cost) {
+  return res.gold >= (cost.gold || 0) &&
+         res.wood >= (cost.wood || 0) &&
+         res.magic >= (cost.magic || 0) &&
+         res.uranium >= (cost.uranium || 0);
+}
+
+function payCost(res, cost) {
+  res.gold -= (cost.gold || 0);
+  res.wood -= (cost.wood || 0);
+  res.magic -= (cost.magic || 0);
+  res.uranium -= (cost.uranium || 0);
+}
+
+function formatCost(cost) {
+  const parts = [];
+  if (cost.gold) parts.push(`金${cost.gold}`);
+  if (cost.wood) parts.push(`材${cost.wood}`);
+  if (cost.magic) parts.push(`魔${cost.magic}`);
+  if (cost.uranium) parts.push(`ウ${cost.uranium}`);
+  return parts.join(" / ") || "無料";
+}
+
+function renderAll() {
+  const me = state.players[selectedPlayerFaction];
+  const isMyTurn = getCurrentActorId() === selectedPlayerFaction && !me.eliminated;
+
+  document.getElementById("round-display").textContent = `ラウンド ${state.round}`;
+  document.getElementById("era-display").textContent = `第${me.era}時代${me.era >= 2 ? "（ウラン解禁済）" : "（ウラン未解禁）"}`;
+
+  const strip = document.getElementById("turn-order-strip");
+  strip.innerHTML = `<span style="color:#a0aec0;">行動順:</span>` + state.turnOrder.map((id, idx) => {
+    const p = state.players[id];
+    const cls = ["order-pill"];
+    if (idx === state.turnIndex) cls.push("active");
+    if (p.eliminated) cls.push("dead");
+    return `<span class="${cls.join(" ")}">${FACTIONS[id].name}</span>`;
+  }).join(" › ");
+
+  document.getElementById("player-resource-bar").innerHTML = `
+    <span class="res-item" style="color:#f6e05e;">金: ${me.resources.gold}</span>
+    <span class="res-item" style="color:#ed8936;">材木: ${me.resources.wood}</span>
+    <span class="res-item" style="color:#b794f4;">魔導: ${me.resources.magic}</span>
+    <span class="res-item" style="color:${me.era >= 2 ? 'var(--uranium)' : '#718096'};">ウラン: ${me.era >= 2 ? me.resources.uranium : '0 (第2時代解禁)'}</span>
+  `;
+
+  const oppRow = document.getElementById("opponents-row");
+  oppRow.innerHTML = Object.values(state.players)
+    .filter(p => p.id !== selectedPlayerFaction)
+    .map(opp => {
+      const bCount = opp.buildings.filter(b => b.hp > 0).length;
+      const fCount = opp.active.filter(u => u.hp > 0).length;
+      const rCount = opp.bench.filter(u => u.hp > 0).length;
+      const cardsHtml = [
+        ...opp.active.filter(u => u.hp > 0).map(u => `
+          <div class="mini-card" style="border-color:#68d391;${u.isKing ? 'box-shadow:0 0 6px #f1c40f;' : ''}">
+            <div style="font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">[前]${u.isKing ? '👑' : ''}${u.name}</div>
+            <img src="${u.img}" onerror="this.src='${FALLBACK_SVG}'" alt="${u.name}" />
+            <div>HP ${u.hp} / 攻${getEffectiveAtk(opp, u)}</div>
+          </div>
+        `),
+        ...opp.bench.filter(u => u.hp > 0).map(u => `
+          <div class="mini-card" style="border-color:#f6ad55;">
+            <div style="font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">[後]${u.name}</div>
+            <img src="${u.img}" onerror="this.src='${FALLBACK_SVG}'" alt="${u.name}" />
+            <div>HP ${u.hp} / 攻${getEffectiveAtk(opp, u)}</div>
+          </div>
+        `),
+        ...opp.buildings.filter(b => b.hp > 0).map(b => `
+          <div class="mini-card" style="border-color:#63b3ed;">
+            <div style="font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🏛 ${b.name}</div>
+            <img src="${b.img}" onerror="this.src='${FALLBACK_SVG}'" alt="${b.name}" />
+            <div style="color:#fc8181;">HP ${b.hp}/${b.maxHp}</div>
+          </div>
+        `)
+      ].join("");
+
+      return `
+        <div class="opp-board ${opp.eliminated ? 'eliminated' : ''}">
+          <div class="opp-header">
+            <strong style="color:${FACTIONS[opp.id].color}">${opp.name} ${opp.eliminated ? '【敗北】' : ''}</strong>
+            <span style="font-size:0.74rem;color:#cbd5e0;">第${opp.era}時代 / 前${fCount} 後${rCount} 建${bCount}</span>
+          </div>
+          <div class="opp-cards-mini">${cardsHtml || '<span style="font-size:0.75rem;color:#718096;">場にカードなし</span>'}</div>
+        </div>
+      `;
+    }).join("");
+
+  const aliveBuildings = me.buildings.filter(b => b.hp > 0);
+  document.getElementById("player-building-count").textContent = `${aliveBuildings.length}棟稼働中`;
+  document.getElementById("player-buildings-zone").innerHTML = aliveBuildings.map(b => `
+    <div class="tcg-card building-card" onclick="openBuildingInfo('${b.uid}')">
+      <div class="card-top">
+        <span class="card-name">${b.name}</span>
+        <span class="card-hp">${b.hp}</span>
+      </div>
+      <img class="card-art" src="${b.img}" onerror="this.src='${FALLBACK_SVG}'" alt="${b.name}" />
+      <div class="card-stats"><span>第${b.era}時代</span><span>${b.route}</span></div>
+      <div class="card-tag">歴史的建造物</div>
+    </div>
+  `).join("");
+
+  const kingAlive = me.id === "nanzan" && [...me.active, ...me.bench].some(u => u.isKing && u.hp > 0);
+  document.getElementById("aura-indicator").textContent = kingAlive ? "👑 王のオーラ発動中（味方攻+10 / 毎T回復+10）" : "";
+
+  document.getElementById("player-active-zone").innerHTML = me.active.filter(u => u.hp > 0).map(u => renderUnitCard(me, u, "active")).join("");
+  document.getElementById("player-bench-zone").innerHTML = me.bench.filter(u => u.hp > 0).map(u => renderUnitCard(me, u, "bench")).join("");
+
+  ["btn-deploy", "btn-evolve", "btn-era", "btn-refine", "btn-shop", "btn-end-turn"].forEach(id => {
+    document.getElementById(id).disabled = !isMyTurn;
+  });
+  document.getElementById("btn-nuke").disabled = !(isMyTurn && me.era >= 4);
+}
+
+function renderUnitCard(player, u, zone) {
+  const atk = getEffectiveAtk(player, u);
+  const eqCount = u.equips ? u.equips.length : 0;
+  return `
+    <div class="tcg-card ${u.isKing ? 'king-card' : ''} ${u.acted ? 'acted' : ''}" onclick="openUnitActionWindow('${u.uid}', '${zone}')">
+      <div class="card-top">
+        <span class="card-name">${u.isKing ? '👑' : ''}${u.name}</span>
+        <span class="card-hp">HP${u.hp}</span>
+      </div>
+      <img class="card-art" src="${u.img}" onerror="this.src='${FALLBACK_SVG}'" alt="${u.name}" />
+      <div class="card-stats">
+        <span>攻:${atk}</span>
+        <span>${zone === 'active' ? '前衛' : '後衛'}</span>
+      </div>
+      <div class="card-tag">${u.acted ? '行動済' : '行動可能'}${eqCount > 0 ? ` / 装${eqCount}` : ''}</div>
+    </div>
+  `;
+}
+
+/* =========================================================
+ * 6. アクションウィンドウ群（射程制限・前衛後衛全滅後建造物攻撃）
+ * ========================================================= */
+function openModal(title, html, lock = false) {
+  forcedModalLock = lock;
+  document.getElementById("modal-close-btn").style.display = lock ? "none" : "inline-block";
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-body").innerHTML = html;
+  document.getElementById("modal-overlay").style.display = "flex";
+}
+
+function closeModal() {
+  if (forcedModalLock) return;
+  document.getElementById("modal-overlay").style.display = "none";
+}
+
+function openRefineWindow() {
+  const me = state.players[selectedPlayerFaction];
+  const html = `
+    <div style="background:#101722;padding:14px;border-radius:8px;border:1px solid #33445e;">
+      <h3 style="margin-bottom:6px;color:var(--uranium);">☢ ウラン精錬コンバーター</h3>
+      <p style="font-size:0.84rem;color:#cbd5e0;margin-bottom:12px;">現在ウラン: <strong>${me.resources.uranium}</strong>（ウラン2を消費して他資源へ変換）</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-secondary" ${me.resources.uranium >= 2 ? '' : 'disabled'} onclick="refineUranium('gold')">ウラン2 → 金+5</button>
+        <button class="btn-secondary" ${me.resources.uranium >= 2 ? '' : 'disabled'} onclick="refineUranium('wood')">ウラン2 → 材木+5</button>
+        <button class="btn-secondary" ${me.resources.uranium >= 2 ? '' : 'disabled'} onclick="refineUranium('magic')">ウラン2 → 魔導+4</button>
+      </div>
+    </div>
+  `;
+  openModal("☢ ウラン精錬", html, false);
+}
+
+function refineUranium(targetKey) {
+  const me = state.players[selectedPlayerFaction];
+  if (me.resources.uranium < 2) return;
+  me.resources.uranium -= 2;
+  if (targetKey === "gold") { me.resources.gold += 5; addLog(`☢→🪙 ウラン2を精錬して金+5を獲得！`); }
+  if (targetKey === "wood") { me.resources.wood += 5; addLog(`☢→🪵 ウラン2を精錬して材木+5を獲得！`); }
+  if (targetKey === "magic") { me.resources.magic += 4; addLog(`☢→✨ ウラン2を精錬して魔導+4を獲得！`); }
+  closeModal();
+  renderAll();
+}
+
+function openBuildingInfo(bUid) {
+  const me = state.players[selectedPlayerFaction];
+  const b = me.buildings.find(x => x.uid === bUid);
+  if (!b) return;
+  openModal(`🏛 ${b.name}`, `
+    <div style="display:flex;gap:14px;align-items:center;">
+      <img src="${b.img}" onerror="this.src='${FALLBACK_SVG}'" style="width:140px;height:100px;object-fit:cover;border-radius:8px;" />
+      <div>
+        <p style="margin-bottom:6px;"><strong>耐久HP:</strong> ${b.hp} / ${b.maxHp}</p>
+        <p style="margin-bottom:6px;"><strong>時代 / 系統:</strong> 第${b.era}時代（${b.route}）</p>
+        <p style="color:#cbd5e0;font-size:0.85rem;">${b.desc}</p>
+      </div>
+    </div>
+  `, false);
+}
+
+function openUnitActionWindow(uid, zone) {
+  const me = state.players[selectedPlayerFaction];
+  const isMyTurn = getCurrentActorId() === selectedPlayerFaction && !me.eliminated;
+  const list = zone === "active" ? me.active : me.bench;
+  const unit = list.find(u => u.uid === uid);
+  if (!unit) return;
+
+  const atk = getEffectiveAtk(me, unit);
+  let html = `
+    <div style="display:flex;gap:12px;margin-bottom:14px;align-items:center;background:#101722;padding:10px;border-radius:8px;">
+      <img src="${unit.img}" onerror="this.src='${FALLBACK_SVG}'" style="width:90px;height:72px;object-fit:cover;border-radius:6px;" />
+      <div>
+        <h3 style="margin-bottom:4px;">${unit.name}</h3>
+        <p style="font-size:0.82rem;color:#cbd5e0;">HP: ${unit.hp}/${unit.maxHp} ｜ 攻撃力: ${atk} ｜ 配置: ${zone === 'active' ? '前衛（バトル場）' : '後衛（ベンチ）'}</p>
+        ${unit.equips && unit.equips.length ? `<p style="font-size:0.76rem;color:#f6e05e;">装備中: ${unit.equips.map(e => e.name).join("、")}</p>` : ''}
+      </div>
+    </div>
+  `;
+
+  if (!isMyTurn) {
+    html += `<p style="color:#a0aec0;font-size:0.85rem;">※現在は他陣営のターンです。</p>`;
+    openModal("ユニット詳細", html, false);
+    return;
+  }
+
+  // 前衛・後衛の配置変更ボタン
+  if (zone === "bench" && me.active.filter(u => u.hp > 0).length < 3) {
+    html += `<button class="btn-secondary" style="margin-bottom:12px;margin-right:8px;" onclick="moveUnit('${uid}','bench','active')">▲ 前衛（バトル場）へ出す</button>`;
+  } else if (zone === "active" && me.bench.filter(u => u.hp > 0).length < 4) {
+    html += `<button class="btn-secondary" style="margin-bottom:12px;margin-right:8px;" onclick="moveUnit('${uid}','active','bench')">▼ 後衛（ベンチ）へ下げる</button>`;
+  }
+
+  // 攻撃ターゲット選択（前衛は前衛のみ / 後衛は前衛・後衛のみ / 前衛後衛全滅後のみ建造物）
+  if (!unit.acted) {
+    html += `<h4 style="color:var(--border-gold);margin-bottom:8px;">攻撃ターゲットを選択（ダメージ: ${atk}）</h4><div class="modal-list">`;
+    let anyTarget = false;
+
+    Object.values(state.players).filter(p => p.id !== me.id && !p.eliminated).forEach(opp => {
+      const oppFront = opp.active.filter(u => u.hp > 0);
+      const oppBack = opp.bench.filter(u => u.hp > 0);
+
+      if (zone === "active") {
+        // 前衛は前衛のみ攻撃可能
+        oppFront.forEach(targetU => {
+          anyTarget = true;
+          html += `
+            <div class="modal-item">
+              <img src="${targetU.img}" onerror="this.src='${FALLBACK_SVG}'" />
+              <div class="modal-item-info">
+                <h4>[前衛] ${targetU.isKing ? '👑 ' : ''}${targetU.name}</h4>
+                <p>${opp.name} / HP ${targetU.hp}</p>
+                <button class="btn-danger" style="padding:4px 10px;font-size:0.78rem;" onclick="executeAttack('${uid}','${zone}','${opp.id}','unit','${targetU.uid}')">前衛を攻撃</button>
+              </div>
+            </div>
+          `;
+        });
+      } else {
+        // 後衛は前衛と後衛を攻撃可能
+        [...oppFront.map(u => ({ u, label: "前衛" })), ...oppBack.map(u => ({ u, label: "後衛" }))].forEach(({ u: targetU, label }) => {
+          anyTarget = true;
+          html += `
+            <div class="modal-item">
+              <img src="${targetU.img}" onerror="this.src='${FALLBACK_SVG}'" />
+              <div class="modal-item-info">
+                <h4>[${label}] ${targetU.isKing ? '👑 ' : ''}${targetU.name}</h4>
+                <p>${opp.name} / HP ${targetU.hp}</p>
+                <button class="btn-danger" style="padding:4px 10px;font-size:0.78rem;" onclick="executeAttack('${uid}','${zone}','${opp.id}','unit','${targetU.uid}')">${label}を攻撃</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      // 前衛・後衛すべていなくなったら歴史的建造物を攻撃可能
+      if (oppFront.length === 0 && oppBack.length === 0) {
+        opp.buildings.filter(b => b.hp > 0).forEach(targetB => {
+          anyTarget = true;
+          html += `
+            <div class="modal-item">
+              <img src="${targetB.img}" onerror="this.src='${FALLBACK_SVG}'" />
+              <div class="modal-item-info">
+                <h4>🏛 ${targetB.name}</h4>
+                <p>${opp.name} / HP ${targetB.hp}</p>
+                <button class="btn-danger" style="padding:4px 10px;font-size:0.78rem;" onclick="executeAttack('${uid}','${zone}','${opp.id}','building','${targetB.uid}')">建造物を攻撃</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+    });
+
+    if (!anyTarget) {
+      html += `<p style="color:#a0aec0;font-size:0.82rem;">現在このユニットから攻撃できる有効ターゲットがいません。</p>`;
+    }
+    html += `</div>`;
+  } else {
+    html += `<p style="color:#a0aec0;font-size:0.84rem;">このユニットは今ターンすでに行動済みです。</p>`;
+  }
+
+  openModal("ユニットアクション", html, false);
+}
+
+function moveUnit(uid, fromZone, toZone) {
+  const me = state.players[selectedPlayerFaction];
+  const fromArr = fromZone === "active" ? me.active : me.bench;
+  const toArr = toZone === "active" ? me.active : me.bench;
+  const idx = fromArr.findIndex(u => u.uid === uid);
+  if (idx === -1) return;
+  const [unit] = fromArr.splice(idx, 1);
+  toArr.push(unit);
+  addLog(`${unit.name} が${toZone === 'active' ? '前衛（バトル場）' : '後衛（ベンチ）'}へ移動した。`);
+  closeModal();
+  renderAll();
+}
+
+function executeAttack(attackerUid, zone, targetPlayerId, targetType, targetUid) {
+  const me = state.players[selectedPlayerFaction];
+  const attacker = (zone === "active" ? me.active : me.bench).find(u => u.uid === attackerUid);
+  const opp = state.players[targetPlayerId];
+  if (!attacker || !opp) return;
+
+  const dmg = getEffectiveAtk(me, attacker);
+  attacker.acted = true;
+
+  if (targetType === "unit") {
+    const target = [...opp.active, ...opp.bench].find(u => u.uid === targetUid);
+    if (target) {
+      target.hp = Math.max(0, target.hp - dmg);
+      addLog(`⚔ ${attacker.name} が ${opp.name} の ${target.name} に ${dmg} ダメージ！（残HP:${target.hp}）`);
+      if (target.hp > 0 && opp.active.some(u => u.uid === targetUid)) {
+        const counter = Math.floor(getEffectiveAtk(opp, target) * 0.4);
+        attacker.hp = Math.max(0, attacker.hp - counter);
+        addLog(`↩ ${target.name} の反撃！ ${attacker.name} に ${counter} ダメージ`);
+      }
+    }
+  } else {
+    const targetB = opp.buildings.find(b => b.uid === targetUid);
+    if (targetB) {
+      targetB.hp = Math.max(0, targetB.hp - dmg);
+      addLog(`🔥 ${attacker.name} が ${opp.name} の「${targetB.name}」に ${dmg} ダメージ！（残HP:${targetB.hp}）`);
+    }
+  }
+
+  checkEliminations();
+  closeModal();
+  renderAll();
+}
+
+function openDeployWindow() {
+  const me = state.players[selectedPlayerFaction];
+  const fUnits = FACTIONS[me.id].units;
+  const html = `<div class="modal-list">` + Object.values(fUnits).map(u => {
+    const unlocked = me.era >= u.era;
+    const affordable = unlocked && canAfford(me.resources, u.cost);
+    const spaceOk = (me.active.filter(x => x.hp > 0).length < 3) || (me.bench.filter(x => x.hp > 0).length < 4);
+    const bonusHp = me.classUpgradeLevel * 12;
+    const bonusAtk = me.classUpgradeLevel * 6;
+    return `
+      <div class="modal-item">
+        <img src="${u.img}" onerror="this.src='${FALLBACK_SVG}'" />
+        <div class="modal-item-info">
+          <h4>${u.name}</h4>
+          <p>${u.role} / 第${u.era}時代〜<br>HP:${u.hp + bonusHp} 攻:${u.atk + bonusAtk}<br>コスト: ${formatCost(u.cost)}</p>
+          <button class="btn-gold" style="padding:4px 10px;font-size:0.78rem;" ${affordable && spaceOk ? '' : 'disabled'} onclick="deployUnit('${u.id}')">
+            ${!unlocked ? `第${u.era}時代で解禁` : !spaceOk ? '場が満員' : '召喚する'}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("") + `</div>`;
+  openModal("ユニット召喚・配置", html, false);
+}
+
+function deployUnit(unitKey) {
+  const me = state.players[selectedPlayerFaction];
+  const template = FACTIONS[me.id].units[unitKey];
+  if (!template || !canAfford(me.resources, template.cost)) return;
+
+  payCost(me.resources, template.cost);
+  const bonusHp = me.classUpgradeLevel * 12;
+  const bonusAtk = me.classUpgradeLevel * 6;
+  const newUnit = {
+    ...template,
+    uid: nextUid(),
+    hp: template.hp + bonusHp,
+    maxHp: template.hp + bonusHp,
+    atk: template.atk + bonusAtk,
+    equips: [],
+    acted: false
+  };
+
+  if (me.active.filter(u => u.hp > 0).length < 3) {
+    me.active.push(newUnit);
+  } else {
+    me.bench.push(newUnit);
+  }
+  addLog(`📯 ${me.name} が「${newUnit.name}」を戦場に召喚した！`);
+  closeModal();
+  renderAll();
+}
+
+function openUpgradeWindow() {
+  const me = state.players[selectedPlayerFaction];
+  if (me.id === "nanzan") {
+    const candidates = [...me.active, ...me.bench].filter(u => u.hp > 0 && u.nextEvo);
+    let html = `<p style="font-size:0.84rem;color:#cbd5e0;margin-bottom:10px;">ナンザンヒイラギ陣営は個々のワオキツネザルを1進化・2進化へ育成できます。</p><div class="modal-list">`;
+    if (candidates.length === 0) {
+      html += `<p style="color:#a0aec0;">現在進化可能なワオキツネザルが場にいません。</p>`;
+    } else {
+      candidates.forEach(u => {
+        const nextTemplate = FACTIONS.nanzan.units[u.nextEvo];
+        const evoCost = { gold: 3, wood: 2, magic: 3, uranium: nextTemplate.era >= 2 ? (nextTemplate.era >= 3 ? 2 : 1) : 0 };
+        const unlocked = me.era >= nextTemplate.era;
+        const ok = unlocked && canAfford(me.resources, evoCost);
+        html += `
+          <div class="modal-item">
+            <img src="${nextTemplate.img}" onerror="this.src='${FALLBACK_SVG}'" />
+            <div class="modal-item-info">
+              <h4>${u.name} → ${nextTemplate.name}</h4>
+              <p>第${nextTemplate.era}時代〜 / 進化コスト: ${formatCost(evoCost)}</p>
+              <button class="btn-gold" style="padding:4px 10px;font-size:0.78rem;" ${ok ? '' : 'disabled'} onclick="evolveLemur('${u.uid}')">
+                ${unlocked ? '進化させる' : `第${nextTemplate.era}時代で解禁`}
+              </button>
+            </div>
+          </div>
+        `;
+      });
+    }
+    html += `</div>`;
+    openModal("▲ ワオキツネザル個別進化", html, false);
+  } else {
+    const lv = me.classUpgradeLevel;
+    const cost = { gold: 5 + lv * 2, wood: 4 + lv * 2, magic: 2 + lv, uranium: 1 + lv };
+    const ok = canAfford(me.resources, cost);
+    const html = `
+      <div style="background:#101722;padding:14px;border-radius:8px;">
+        <h3 style="margin-bottom:6px;">兵科一括強化（現在 Lv.${lv} → Lv.${lv + 1}）</h3>
+        <p style="font-size:0.84rem;color:#cbd5e0;margin-bottom:10px;">
+          自軍の全兵科（歩兵・砲兵・戦車）のHP+12・攻撃力+6を一括で底上げします。
+        </p>
+        <p style="font-size:0.84rem;color:#f6e05e;margin-bottom:12px;">強化コスト: ${formatCost(cost)}</p>
+        <button class="btn-gold" ${ok ? '' : 'disabled'} onclick="upgradeAllClasses()">全兵科を一括強化する</button>
+      </div>
+    `;
+    openModal("▲ 兵科一括強化", html, false);
+  }
+}
+
+function evolveLemur(uid) {
+  const me = state.players[selectedPlayerFaction];
+  const unit = [...me.active, ...me.bench].find(u => u.uid === uid);
+  if (!unit || !unit.nextEvo) return;
+  const nextTemplate = FACTIONS.nanzan.units[unit.nextEvo];
+  const evoCost = { gold: 3, wood: 2, magic: 3, uranium: nextTemplate.era >= 2 ? (nextTemplate.era >= 3 ? 2 : 1) : 0 };
+  if (!canAfford(me.resources, evoCost)) return;
+
+  payCost(me.resources, evoCost);
+  const oldName = unit.name;
+  unit.id = nextTemplate.id;
+  unit.name = nextTemplate.name;
+  unit.img = nextTemplate.img;
+  unit.maxHp = nextTemplate.hp;
+  unit.hp = nextTemplate.hp;
+  unit.atk = nextTemplate.atk;
+  unit.nextEvo = nextTemplate.nextEvo;
+  addLog(`✨ ${oldName} が「${unit.name}」へ進化した！`);
+  closeModal();
+  renderAll();
+}
+
+function upgradeAllClasses() {
+  const me = state.players[selectedPlayerFaction];
+  const lv = me.classUpgradeLevel;
+  const cost = { gold: 5 + lv * 2, wood: 4 + lv * 2, magic: 2 + lv, uranium: 1 + lv };
+  if (!canAfford(me.resources, cost)) return;
+  payCost(me.resources, cost);
+  me.classUpgradeLevel++;
+  [...me.active, ...me.bench].forEach(u => {
+    u.maxHp += 12;
+    u.hp += 12;
+    u.atk += 6;
+  });
+  addLog(`⚙ ${me.name} が兵科一括強化（Lv.${me.classUpgradeLevel}）を実施！全ユニット強化！`);
+  closeModal();
+  renderAll();
+}
+
+function openEraWindow() {
+  const me = state.players[selectedPlayerFaction];
+  if (me.era >= 4) {
+    openModal("🏛 歴史的建造物・時代進化", `<p>すでに最終時代（第4時代）に到達しています！</p>`, false);
+    return;
+  }
+  const nextEra = me.era + 1;
+  const candidates = FACTIONS[me.id].buildings.filter(b => b.era === nextEra);
+  const eraCost = {
+    gold: nextEra * 4,
+    wood: nextEra * 4,
+    magic: nextEra * 2,
+    uranium: nextEra >= 3 ? nextEra * 2 : 0
+  };
+  const ok = canAfford(me.resources, eraCost);
+
+  const html = `
+    <p style="font-size:0.84rem;color:#cbd5e0;margin-bottom:10px;">
+      第${nextEra}時代へ進化する歴史的建造物を選択して建設します（コスト: <strong style="color:#f6e05e;">${formatCost(eraCost)}</strong>）。
+      ${nextEra === 2 ? '<br><span style="color:var(--uranium);">※第2時代到達でウラン資源の獲得が解禁されます！</span>' : ''}
+    </p>
+    <div class="modal-list">
+      ${candidates.map((b, i) => `
+        <div class="modal-item">
+          <img src="${b.img}" onerror="this.src='${FALLBACK_SVG}'" />
+          <div class="modal-item-info">
+            <h4>${b.name}（${b.route}）</h4>
+            <p>耐久HP: ${b.hp}<br>${b.desc}</p>
+            <button class="btn-gold" style="padding:4px 10px;font-size:0.78rem;" ${ok ? '' : 'disabled'} onclick="advanceEraWithBuilding(${nextEra}, ${i})">建設して第${nextEra}時代へ</button>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+  openModal(`🏛 第${nextEra}時代への歴史的建造物建設`, html, false);
+}
+
+function advanceEraWithBuilding(nextEra, idx) {
+  const me = state.players[selectedPlayerFaction];
+  const candidates = FACTIONS[me.id].buildings.filter(b => b.era === nextEra);
+  const chosen = candidates[idx];
+  const eraCost = {
+    gold: nextEra * 4,
+    wood: nextEra * 4,
+    magic: nextEra * 2,
+    uranium: nextEra >= 3 ? nextEra * 2 : 0
+  };
+  if (!chosen || !canAfford(me.resources, eraCost)) return;
+
+  payCost(me.resources, eraCost);
+  me.era = nextEra;
+  me.buildings.push({ ...chosen, uid: nextUid(), maxHp: chosen.hp });
+  addLog(`🏛 ${me.name} が「${chosen.name}」を建設し、第${nextEra}時代へ進化した！`);
+  closeModal();
+  renderAll();
+}
+
+function openShopWindow() {
+  const me = state.players[selectedPlayerFaction];
+  const targetUnit = me.active.find(u => u.isKing && u.hp > 0) || me.active.find(u => u.hp > 0) || me.bench.find(u => u.hp > 0);
+  const html = `
+    <p style="font-size:0.82rem;color:#cbd5e0;margin-bottom:10px;">
+      装備品は現在前衛のエース（<strong>${targetUnit ? targetUnit.name : 'なし'}</strong>）に装着されます（王は最大3枠、通常ユニットは1枠）。
+    </p>
+    <div class="modal-list">
+      ${SHOP_ITEMS.map(item => {
+        const ok = canAfford(me.resources, item.cost) && (item.type !== "equip" || targetUnit);
+        return `
+          <div class="modal-item">
+            <img src="${item.img}" onerror="this.src='${FALLBACK_SVG}'" />
+            <div class="modal-item-info">
+              <h4>${item.name}</h4>
+              <p>${item.desc}<br>価格: ${formatCost(item.cost)}</p>
+              <button class="btn-primary" style="padding:4px 10px;font-size:0.78rem;" ${ok ? '' : 'disabled'} onclick="buyShopItem('${item.id}')">購入する</button>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+  openModal("🎒 戦術ショップ＆グッズ", html, false);
+}
+
+function buyShopItem(itemId) {
+  const me = state.players[selectedPlayerFaction];
+  const item = SHOP_ITEMS.find(x => x.id === itemId);
+  if (!item || !canAfford(me.resources, item.cost)) return;
+
+  const targetUnit = me.active.find(u => u.isKing && u.hp > 0) || me.active.find(u => u.hp > 0) || me.bench.find(u => u.hp > 0);
+  if (item.type === "equip") {
+    if (!targetUnit) return;
+    const maxSlots = targetUnit.isKing ? 3 : 1;
+    if (targetUnit.equips.length >= maxSlots) {
+      alert(`${targetUnit.name} の装備枠（${maxSlots}枠）がいっぱいです！`);
+      return;
+    }
+    payCost(me.resources, item.cost);
+    targetUnit.equips.push(item);
+    targetUnit.maxHp += item.hpBonus;
+    targetUnit.hp += item.hpBonus;
+    addLog(`🎒 ${targetUnit.name} に「${item.name}」を装備した！`);
+  } else if (item.id === "radio") {
+    payCost(me.resources, item.cost);
+    me.globalAtkBonus += 5;
+    addLog(`📡 「${item.name}」を使用！自軍全体の攻撃力が+5された！`);
+  } else if (item.id === "multitool") {
+    payCost(me.resources, item.cost);
+    me.buildings.filter(b => b.hp > 0).forEach(b => { b.hp = Math.min(b.maxHp, b.hp + 35); });
+    addLog(`🔧 「${item.name}」で歴史的建造物を修復した！`);
+  } else if (item.id === "lead_shield") {
+    payCost(me.resources, item.cost);
+    me.hasLeadShield = true;
+    addLog(`🛡 「${item.name}」を展開！次の核攻撃ダメージを70%軽減！`);
+  }
+
+  closeModal();
+  renderAll();
+}
+
+function openNukeWindow() {
+  const me = state.players[selectedPlayerFaction];
+  const ok = me.era >= 4 && canAfford(me.resources, NUKE_CARD.cost);
+  const targets = Object.values(state.players).filter(p => p.id !== me.id && !p.eliminated);
+
+  const html = `
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px;">
+      <img src="${NUKE_CARD.img}" onerror="this.src='${FALLBACK_SVG}'" style="width:120px;height:120px;object-fit:cover;border-radius:8px;border:2px solid #fc8181;" />
+      <div>
+        <h3 style="color:#fc8181;margin-bottom:6px;">☢ ${NUKE_CARD.name}（第4時代専用）</h3>
+        <p style="font-size:0.84rem;color:#cbd5e0;margin-bottom:6px;">${NUKE_CARD.desc}</p>
+        <p style="font-size:0.85rem;color:#f6e05e;">発射コスト: ${formatCost(NUKE_CARD.cost)}</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      ${targets.map(opp => `
+        <button class="btn-danger" ${ok ? '' : 'disabled'} onclick="launchNuke('${opp.id}')">☢ ${opp.name} に投下する</button>
+      `).join("")}
+    </div>
+  `;
+  openModal("☢ 戦略核攻撃", html, false);
+}
+
+function launchNuke(targetId) {
+  const me = state.players[selectedPlayerFaction];
+  const opp = state.players[targetId];
+  if (!opp || !canAfford(me.resources, NUKE_CARD.cost)) return;
+
+  payCost(me.resources, NUKE_CARD.cost);
+  let dmg = NUKE_CARD.damage;
+  if (opp.hasLeadShield) {
+    dmg = Math.floor(dmg * 0.3);
+    opp.hasLeadShield = false;
+    addLog(`🛡 ${opp.name} の鉛遮蔽シールドが核ダメージを70%軽減した！`);
+  }
+
+  opp.buildings.forEach(b => { if (b.hp > 0) b.hp = Math.max(0, b.hp - dmg); });
+  [...opp.active, ...opp.bench].forEach(u => { if (u.hp > 0) u.hp = Math.max(0, u.hp - dmg); });
+
+  addLog(`☢💥 ${me.name} が ${opp.name} に核攻撃を実行！全施設・全兵力に ${dmg} ダメージ！`);
+  checkEliminations();
+  closeModal();
+  renderAll();
+}
+
+/* =========================================================
+ * 7. AI思考ルーチン（同じ射程・建造物解禁ルールを適用）
+ * ========================================================= */
+function runAiTurn(ai) {
+  if (ai.era < 4) {
+    const nextEra = ai.era + 1;
+    const eraCost = { gold: nextEra * 4, wood: nextEra * 4, magic: nextEra * 2, uranium: nextEra >= 3 ? nextEra * 2 : 0 };
+    if (canAfford(ai.resources, eraCost)) {
+      const cands = FACTIONS[ai.id].buildings.filter(b => b.era === nextEra);
+      const chosen = cands[Math.floor(Math.random() * cands.length)];
+      if (chosen) {
+        payCost(ai.resources, eraCost);
+        ai.era = nextEra;
+        ai.buildings.push({ ...chosen, uid: nextUid(), maxHp: chosen.hp });
+        addLog(`🏛 ${ai.name} が「${chosen.name}」を建設し、第${nextEra}時代へ進んだ！`);
+      }
+    }
+  }
+
+  const unitTemplates = Object.values(FACTIONS[ai.id].units).filter(u => u.era <= ai.era);
+  const pickU = unitTemplates[Math.floor(Math.random() * unitTemplates.length)];
+  if (pickU && canAfford(ai.resources, pickU.cost) && (ai.active.filter(u => u.hp > 0).length < 3 || ai.bench.filter(u => u.hp > 0).length < 4)) {
+    payCost(ai.resources, pickU.cost);
+    const newU = {
+      ...pickU,
+      uid: nextUid(),
+      hp: pickU.hp + ai.classUpgradeLevel * 12,
+      maxHp: pickU.hp + ai.classUpgradeLevel * 12,
+      atk: pickU.atk + ai.classUpgradeLevel * 6,
+      equips: [],
+      acted: false
+    };
+    if (ai.active.filter(u => u.hp > 0).length < 3) ai.active.push(newU);
+    else ai.bench.push(newU);
+    addLog(`📯 ${ai.name} が「${newU.name}」を展開した。`);
+  }
+
+  const enemies = Object.values(state.players).filter(p => p.id !== ai.id && !p.eliminated);
+  if (enemies.length > 0) {
+    // 前衛攻撃
+    ai.active.filter(u => u.hp > 0 && !u.acted).forEach(atkUnit => {
+      const dmg = getEffectiveAtk(ai, atkUnit);
+      atkUnit.acted = true;
+
+      for (const targetOpp of enemies) {
+        const oppFront = targetOpp.active.filter(u => u.hp > 0);
+        const oppBack = targetOpp.bench.filter(u => u.hp > 0);
+        if (oppFront.length > 0) {
+          const t = oppFront[0];
+          t.hp = Math.max(0, t.hp - dmg);
+          addLog(`⚔ ${ai.name} の前衛 ${atkUnit.name} が ${targetOpp.name} の前衛 ${t.name} に ${dmg} ダメージ！`);
+          return;
+        }
+        if (oppFront.length === 0 && oppBack.length === 0) {
+          const bTargets = targetOpp.buildings.filter(b => b.hp > 0);
+          if (bTargets.length > 0) {
+            bTargets[0].hp = Math.max(0, bTargets[0].hp - dmg);
+            addLog(`🔥 ${ai.name} の前衛 ${atkUnit.name} が ${targetOpp.name} の「${bTargets[0].name}」に ${dmg} ダメージ！`);
+            return;
+          }
+        }
+      }
+    });
+
+    // 後衛攻撃
+    ai.bench.filter(u => u.hp > 0 && !u.acted).forEach(atkUnit => {
+      const dmg = getEffectiveAtk(ai, atkUnit);
+      atkUnit.acted = true;
+
+      for (const targetOpp of enemies) {
+        const oppFront = targetOpp.active.filter(u => u.hp > 0);
+        const oppBack = targetOpp.bench.filter(u => u.hp > 0);
+        const unitPool = [...oppFront, ...oppBack];
+        if (unitPool.length > 0) {
+          const t = unitPool[0];
+          t.hp = Math.max(0, t.hp - dmg);
+          addLog(`🏹 ${ai.name} の後衛 ${atkUnit.name} が ${targetOpp.name} の ${t.name} に ${dmg} ダメージ！`);
+          return;
+        }
+        if (oppFront.length === 0 && oppBack.length === 0) {
+          const bTargets = targetOpp.buildings.filter(b => b.hp > 0);
+          if (bTargets.length > 0) {
+            bTargets[0].hp = Math.max(0, bTargets[0].hp - dmg);
+            addLog(`🔥 ${ai.name} の後衛 ${atkUnit.name} が ${targetOpp.name} の「${bTargets[0].name}」に ${dmg} ダメージ！`);
+            return;
+          }
+        }
+      }
+    });
+  }
+
+  checkEliminations();
+  renderAll();
+  setTimeout(() => advanceTurnIndex(), 350);
+}
+</script>
+</body>
+</html>

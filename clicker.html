@@ -8,415 +8,985 @@ if (sessionStorage.getItem("nanei_login") !== "ok") {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ナンザンクリッカー</title>
+<title>ナンザンクリッカー【3通貨・魔導石＆王冠メダル拡張版】</title>
 <link rel="stylesheet" href="style.css">
 <style>
-.hidden { display: none; }
-.stack-3 {
-  max-width: 540px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.block-3 {
-  border-top: 4px solid #dc2626;
-}
-.block-3.mid {
-  border-top-color: #2563eb;
-}
-.block-3.right {
-  border-top-color: #16a34a;
-}
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 10px;
-}
-.auth-form input {
-  padding: 10px;
-  border-radius: 8px;
-  border: 1px solid #94a3b8;
-  font-size: 15px;
-}
-.row-between {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.click-zone {
-  margin: 10px 0;
-  padding: 16px;
-  border: 2px dashed #64748b;
-  border-radius: 12px;
-  text-align: center;
-  cursor: pointer;
-  user-select: none;
-  background: rgba(15, 23, 42, 0.04);
-}
-.click-zone:active {
-  transform: scale(0.98);
-}
-.click-zone img {
-  max-width: 140px;
-  max-height: 140px;
-  border-radius: 10px;
-  display: block;
-  margin: 0 auto 8px;
-}
-.item-row, .upg-row {
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(100, 116, 139, 0.25);
-  text-align: left;
-}
-.item-row:last-child, .upg-row:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-.bar-bg {
-  width: 100%;
-  height: 14px;
-  background: #cbd5e1;
-  border-radius: 999px;
-  overflow: hidden;
-  margin: 6px 0;
-}
-.bar-hp {
-  height: 100%;
-  background: #ef4444;
-  transition: width 0.15s ease;
-}
-.bar-player {
-  height: 100%;
-  background: #22c55e;
-  transition: width 0.15s ease;
-}
-.bar-wave {
-  height: 8px;
-  background: #f59e0b;
-  transition: width 0.2s ease;
-}
+  :root {
+    --bg-dark: #070b14;
+    --card-bg: rgba(17, 25, 43, 0.92);
+    --card-border: rgba(148, 163, 184, 0.22);
+    --gold: #fbbf24;
+    --gold-bright: #fde047;
+    --mana: #38bdf8;
+    --medal: #f472b6;
+    --crimson: #ef4444;
+    --royal-blue: #3b82f6;
+    --emerald: #22c55e;
+    --purple: #a855f7;
+    --text-main: #f8fafc;
+    --text-sub: #94a3b8;
+  }
 
-/* スライム伝説風 横スクロールバトルステージ */
-.slime-arena {
-  position: relative;
-  margin: 10px 0;
-  padding: 14px 12px 12px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #1e293b 0%, #0f172a 68%, #14532d 68%, #166534 100%);
-  color: #f8fafc;
-  overflow: hidden;
-  border: 2px solid #334155;
-}
-.slime-arena.boss-stage {
-  background: linear-gradient(180deg, #450a0a 0%, #1c1917 68%, #3f1d1d 68%, #4c1d1d 100%);
-  border-color: #ef4444;
-}
-.arena-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  margin-bottom: 8px;
-}
-.boss-tag {
-  background: #dc2626;
-  color: #fff;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-weight: bold;
-  font-size: 11px;
-}
-.arena-stage-field {
-  position: relative;
-  height: 92px;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  padding: 0 18px 8px;
-}
-.fighter-box {
-  position: relative;
-  text-align: center;
-  transition: transform 0.12s ease;
-  cursor: pointer;
-  user-select: none;
-}
-.fighter-box.lunge-right {
-  transform: translateX(26px) scale(1.08);
-}
-.fighter-box.lunge-left {
-  transform: translateX(-26px) scale(1.08);
-}
-.fighter-box.hit-shake {
-  transform: translateX(10px) rotate(8deg);
-  filter: brightness(1.6);
-}
-.fighter-sprite {
-  font-size: 46px;
-  line-height: 1;
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
-}
-.fighter-label {
-  font-size: 11px;
-  margin-top: 3px;
-  background: rgba(15, 23, 42, 0.72);
-  padding: 1px 6px;
-  border-radius: 6px;
-}
-.shield-aura {
-  position: absolute;
-  top: -8px;
-  right: -12px;
-  background: #38bdf8;
-  color: #0f172a;
-  font-size: 11px;
-  font-weight: bold;
-  padding: 2px 6px;
-  border-radius: 999px;
-}
-.dmg-popup {
-  position: absolute;
-  top: 6px;
-  right: 26px;
-  font-weight: bold;
-  font-size: 15px;
-  color: #fde047;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.2s ease, transform 0.35s ease;
-}
-.dmg-popup.show {
-  opacity: 1;
-  transform: translateY(-10px);
-}
-.dmg-popup.crit {
-  color: #fb7185;
-  font-size: 18px;
-}
-.arena-bars {
-  margin-top: 6px;
-  font-size: 12px;
-}
-.log-box {
-  font-size: 13px;
-  margin-top: 8px;
-  min-height: 22px;
-  text-align: left;
-}
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(220, 38, 38, 0.18), transparent 40%),
+      radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.18), transparent 40%),
+      radial-gradient(circle at 50% 90%, rgba(244, 114, 182, 0.14), transparent 45%),
+      var(--bg-dark);
+    color: var(--text-main);
+    font-family: "Yu Gothic", "Meiryo", sans-serif;
+    padding: 18px;
+  }
+
+  body.fever-mode {
+    background:
+      radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.35), transparent 45%),
+      radial-gradient(circle at 80% 25%, rgba(239, 68, 68, 0.35), transparent 45%),
+      radial-gradient(circle at 50% 85%, rgba(168, 85, 247, 0.28), transparent 50%),
+      #140814;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  header {
+    max-width: 1380px;
+    margin: 0 auto 18px;
+    padding: 16px 22px;
+    border-radius: 16px;
+    background: linear-gradient(120deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: 0.04em;
+    background: linear-gradient(90deg, #fde047, #38bdf8, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  header p {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--text-sub);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .header-badge {
+    background: rgba(251, 191, 36, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    color: var(--gold-bright);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  .fever-pill {
+    background: linear-gradient(90deg, #dc2626, #f59e0b);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.7);
+  }
+
+  .currency-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .curr-box {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(9, 13, 22, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+
+  .curr-box.pt { border-color: rgba(250, 204, 21, 0.45); }
+  .curr-box.mana { border-color: rgba(56, 189, 248, 0.45); }
+  .curr-box.medal { border-color: rgba(244, 114, 182, 0.45); }
+
+  .curr-label {
+    font-size: 11px;
+    color: var(--text-sub);
+  }
+
+  .curr-val {
+    font-size: 16px;
+    font-weight: 900;
+    margin-top: 2px;
+  }
+
+  .curr-box.pt .curr-val { color: var(--gold-bright); }
+  .curr-box.mana .curr-val { color: var(--mana); }
+  .curr-box.medal .curr-val { color: var(--medal); }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(8px);
+  }
+
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  button {
+    background: linear-gradient(135deg, #f59e0b, #eab308);
+    color: #090d16;
+    border: none;
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(234, 179, 8, 0.25);
+    transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  button:hover:not(:disabled) {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(250, 204, 21, 0.35);
+  }
+
+  button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  button:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .mana-btn {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  }
+
+  .medal-btn {
+    background: linear-gradient(135deg, #ec4899, #db2777);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(219, 39, 119, 0.3);
+  }
+
+  .buy-group {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .buy-btn-10 {
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3);
+  }
+
+  .buy-btn-max {
+    background: linear-gradient(135deg, #f97316, #dc2626);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(239, 68, 68, 0.3);
+  }
+
+  .auth-wrap {
+    max-width: 460px;
+    margin: 40px auto;
+  }
+
+  .auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .auth-form input {
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid #475569;
+    background: #090d16;
+    color: #f8fafc;
+    font-size: 15px;
+  }
+
+  .game-shell {
+    max-width: 1380px;
+    margin: 0 auto;
+  }
+
+  .columns-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 1050px) {
+    .columns-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .col-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .block-3 {
+    border-top: 4px solid #ef4444;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 -2px 16px rgba(239, 68, 68, 0.2);
+  }
+  .block-3.mid {
+    border-top-color: #3b82f6;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 -2px 16px rgba(59, 130, 246, 0.2);
+  }
+  .block-3.right {
+    border-top-color: #22c55e;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 -2px 16px rgba(34, 197, 94, 0.2);
+  }
+  .block-3.ach {
+    border-top-color: #f59e0b;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 -2px 16px rgba(245, 158, 11, 0.2);
+  }
+
+  .row-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .mult-pill {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: rgba(168, 85, 247, 0.16);
+    border: 1px solid rgba(192, 132, 252, 0.45);
+    color: #e9d5ff;
+  }
+
+  .click-zone {
+    position: relative;
+    margin: 12px 0 8px;
+    padding: 15px;
+    border: 2px dashed rgba(251, 191, 36, 0.55);
+    border-radius: 14px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    background: linear-gradient(145deg, rgba(251, 191, 36, 0.1), rgba(220, 38, 38, 0.08));
+    transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    overflow: hidden;
+  }
+
+  .click-zone:hover {
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.22);
+  }
+
+  .click-zone:active {
+    transform: scale(0.97);
+  }
+
+  .click-zone img {
+    max-width: 112px;
+    max-height: 112px;
+    border-radius: 12px;
+    display: block;
+    margin: 0 auto 8px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+  }
+
+  .combo-bar-wrap {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(9, 13, 22, 0.72);
+    border: 1px solid rgba(251, 191, 36, 0.25);
+    font-size: 12px;
+  }
+
+  .bar-fever {
+    height: 9px;
+    background: linear-gradient(90deg, #38bdf8, #a855f7, #f59e0b, #ef4444);
+    transition: width 0.15s ease;
+  }
+
+  .float-pt {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    font-weight: 900;
+    font-size: 14px;
+    color: var(--gold-bright);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.18s ease, transform 0.35s ease;
+    pointer-events: none;
+  }
+
+  .float-pt.show {
+    opacity: 1;
+    transform: translateY(-10px);
+  }
+
+  .item-row, .upg-row {
+    padding: 9px 10px;
+    margin-top: 8px;
+    border-radius: 10px;
+    background: rgba(9, 13, 22, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    text-align: left;
+  }
+
+  .item-row small, .upg-row small {
+    color: var(--text-sub);
+  }
+
+  .bar-bg {
+    width: 100%;
+    height: 13px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 5px 0;
+  }
+
+  .bar-hp {
+    height: 100%;
+    background: linear-gradient(90deg, #dc2626, #f87171);
+    transition: width 0.15s ease;
+  }
+
+  .bar-player {
+    height: 100%;
+    background: linear-gradient(90deg, #16a34a, #4ade80);
+    transition: width 0.15s ease;
+  }
+
+  .bar-wave {
+    height: 8px;
+    background: linear-gradient(90deg, #d97706, #fde047);
+    transition: width 0.2s ease;
+  }
+
+  .slime-arena {
+    position: relative;
+    margin: 8px 0 10px;
+    padding: 14px 12px 12px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 66%, #14532d 66%, #166534 100%);
+    color: #f8fafc;
+    overflow: hidden;
+    border: 2px solid #38bdf8;
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
+  }
+
+  .slime-arena.boss-stage {
+    background: linear-gradient(180deg, #450a0a 0%, #1c1917 66%, #451a1a 66%, #7f1d1d 100%);
+    border-color: #f87171;
+    animation: bossPulse 1.4s infinite alternate;
+  }
+
+  @keyframes bossPulse {
+    from { box-shadow: 0 0 10px rgba(239, 68, 68, 0.35); }
+    to { box-shadow: 0 0 24px rgba(248, 113, 113, 0.75); }
+  }
+
+  .arena-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+
+  .boss-tag {
+    background: linear-gradient(90deg, #dc2626, #f59e0b);
+    color: #fff;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-weight: bold;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+
+  .arena-stage-field {
+    position: relative;
+    height: 98px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 0 14px 8px;
+  }
+
+  .party-cluster {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .companion-slot {
+    font-size: 26px;
+    line-height: 1;
+    margin-bottom: 18px;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
+    transition: transform 0.12s ease;
+  }
+
+  .companion-slot.hop {
+    transform: translateY(-8px) scale(1.15);
+  }
+
+  .fighter-box {
+    position: relative;
+    text-align: center;
+    transition: transform 0.12s ease;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .fighter-box.lunge-right {
+    transform: translateX(28px) scale(1.1);
+  }
+
+  .fighter-box.lunge-left {
+    transform: translateX(-28px) scale(1.1);
+  }
+
+  .fighter-box.hit-shake {
+    transform: translateX(10px) rotate(8deg);
+    filter: brightness(1.7);
+  }
+
+  .fighter-sprite {
+    font-size: 46px;
+    line-height: 1;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65));
+  }
+
+  .fighter-label {
+    font-size: 11px;
+    margin-top: 4px;
+    background: rgba(9, 13, 22, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 1px 7px;
+    border-radius: 6px;
+  }
+
+  .shield-aura {
+    position: absolute;
+    top: -10px;
+    right: -14px;
+    background: #38bdf8;
+    color: #090d16;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 2px 7px;
+    border-radius: 999px;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+  }
+
+  .dmg-popup {
+    position: absolute;
+    top: 4px;
+    right: 26px;
+    font-weight: 900;
+    font-size: 15px;
+    color: #fde047;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.18s ease, transform 0.35s ease;
+  }
+
+  .dmg-popup.show {
+    opacity: 1;
+    transform: translateY(-10px);
+  }
+
+  .dmg-popup.crit {
+    color: #fb7185;
+    font-size: 19px;
+  }
+
+  .arena-bars {
+    margin-top: 6px;
+    font-size: 12px;
+  }
+
+  .skill-btn {
+    background: linear-gradient(135deg, #ec4899, #8b5cf6);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(168, 85, 247, 0.35);
+  }
+
+  .rebirth-btn {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+  }
+
+  .gear-row {
+    padding: 8px 10px;
+    margin-top: 8px;
+    border-radius: 10px;
+    background: rgba(9, 13, 22, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    font-size: 12px;
+  }
+
+  .rar-common { border-left: 4px solid #94a3b8; }
+  .rar-rare { border-left: 4px solid #38bdf8; }
+  .rar-epic { border-left: 4px solid #c084fc; }
+  .rar-legendary { border-left: 4px solid #fbbf24; }
+  .rar-mythic { border-left: 4px solid #fb7185; }
+
+  .bonus-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    font-size: 12.5px;
+  }
+
+  .ach-item {
+    padding: 9px 11px;
+    margin-top: 8px;
+    border-radius: 10px;
+    background: rgba(9, 13, 22, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+  }
+
+  .ach-item.unlocked {
+    background: rgba(251, 191, 36, 0.12);
+    border-color: rgba(251, 191, 36, 0.5);
+  }
+
+  .ach-badge {
+    font-size: 11px;
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(100, 116, 139, 0.25);
+    color: #cbd5e1;
+    white-space: nowrap;
+  }
+
+  .ach-item.unlocked .ach-badge {
+    background: linear-gradient(90deg, #f59e0b, #fde047);
+    color: #090d16;
+  }
+
+  .log-box {
+    font-size: 12.5px;
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: rgba(9, 13, 22, 0.75);
+    border-left: 3px solid var(--gold);
+    color: #e2e8f0;
+    min-height: 24px;
+    text-align: left;
+  }
+
+  .menu-link-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #334155, #1e293b);
+    color: #f8fafc;
+    border: 1px solid #64748b;
+    box-shadow: none;
+  }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>ナンザンクリッカー</h1>
-  <p>縦3ブロック構成・鬼畜サバイバル＆クリッカー</p>
+  <div>
+    <h1>ナンザンクリッカー</h1>
+    <p>3通貨システム（PT・魔導石・王冠メダル）・装備育成＆お供同行</p>
+  </div>
+  <div class="header-right">
+    <div id="feverBadge" class="fever-pill hidden">🔥 狂気フィーバー中（2.5倍）！残り <span id="feverSec">0</span>s</div>
+    <div class="header-badge">TRIPLE CURRENCY EDITION</div>
+  </div>
 </header>
 
-<div class="stack-3">
-
-  <!-- ユーザー名＋合言葉ログイン -->
-  <div id="authCard" class="card">
-    <h2>プレイヤーログイン</h2>
-    <div class="auth-form">
-      <input type="text" id="usernameInput" placeholder="ユーザー名">
-      <input type="password" id="passcodeInput" placeholder="合言葉（パスコード）">
-      <div style="display:flex; gap:8px;">
-        <button onclick="loginPlayer()" style="flex:1;">ログイン</button>
-        <button onclick="registerPlayer()" style="flex:1;">新規登録</button>
-      </div>
+<div id="authCard" class="card auth-wrap">
+  <h2>プレイヤーログイン</h2>
+  <div class="auth-form">
+    <input type="text" id="usernameInput" placeholder="ユーザー名">
+    <input type="password" id="passcodeInput" placeholder="合言葉（パスコード）">
+    <div style="display:flex; gap:8px;">
+      <button onclick="loginPlayer()" style="flex:1;">ログイン</button>
+      <button onclick="registerPlayer()" style="flex:1;">新規登録</button>
     </div>
-    <div id="authLog" class="log-box">ユーザー名と合言葉を入力してください。</div>
   </div>
+  <div id="authLog" class="log-box">ユーザー名と合言葉を入力してください。</div>
+</div>
 
-  <!-- ゲーム本体（縦3ブロック） -->
-  <div id="gameArea" class="hidden" style="display:none; flex-direction:column; gap:16px;">
+<div id="gameArea" class="game-shell hidden">
+  <div class="columns-3">
 
-    <!-- 縦1つ目：PT・クリック・自動生産 -->
-    <div class="card block-3">
-      <h2>① ナンザンPT＆生産（左列枠）</h2>
+    <!-- 左列：3通貨・クリック・一括購入＆自動生産 -->
+    <div class="col-stack">
+      <div class="card block-3">
+        <h2>① 所持通貨＆生産（一括購入対応）</h2>
 
-      <div class="row-between">
-        <div>
-          <div><strong id="dispUser"></strong></div>
-          <div style="font-size:20px; font-weight:bold;"><span id="dispPt">0</span> ナンザンPT</div>
-        </div>
-        <button onclick="logoutPlayer()">ログアウト</button>
-      </div>
-      <div style="font-size:12px; margin-top:6px;">
-        転生倍率: <strong id="dispRebirthMult">1.00</strong>x（転生回数: <strong id="dispRebirthCount">0</strong>）
-      </div>
-
-      <div class="click-zone" onclick="handleManualClick()">
-        <img id="clickTargetImg" src="images/actor.jpg" alt="クリック対象" onerror="this.style.display='none'">
-        <div style="font-weight:bold;">クリックする場所（+<span id="dispClickGain">1</span> PT / 追撃）</div>
-      </div>
-      <div id="clickLog" class="log-box">クリックしてPTと追撃ダメージを獲得！</div>
-
-      <div class="item-row">
         <div class="row-between">
-          <div>
-            <strong>カーソル</strong>（所持: <span id="cntCursor">0</span>）<br>
-            <small>コスト: 10PT ／ +1 PT/秒</small>
+          <div style="font-size:13px; color:#cbd5e1;">プレイヤー: <strong id="dispUser"></strong></div>
+          <button onclick="logoutPlayer()">ログアウト</button>
+        </div>
+
+        <div class="currency-strip">
+          <div class="curr-box pt">
+            <div class="curr-label">ナンザンPT</div>
+            <div class="curr-val" id="dispPt">0</div>
           </div>
-          <button id="btnCursor" onclick="buyProducer('cursor', 10)">購入</button>
+          <div class="curr-box mana">
+            <div class="curr-label">💎 魔導石</div>
+            <div class="curr-val" id="dispMana">0</div>
+          </div>
+          <div class="curr-box medal">
+            <div class="curr-label">🏅 王冠メダル</div>
+            <div class="curr-val" id="dispMedal">0</div>
+          </div>
+        </div>
+
+        <div class="mult-pill">
+          総合倍率: <strong id="dispRebirthMult">1.00</strong>x ／ 自動生産: <strong id="dispPps">0</strong> PT/秒
+        </div>
+
+        <div class="click-zone" onclick="handleManualClick()">
+          <span id="floatPt" class="float-pt">+0 PT</span>
+          <img id="clickTargetImg" src="images/actor.jpg" alt="クリック対象" onerror="this.style.display='none'">
+          <div style="font-weight:bold; color:#fde047;">クリックしてPT＆追撃（+<span id="dispClickGain">1</span> PT）</div>
+        </div>
+
+        <div class="combo-bar-wrap">
+          <div class="row-between">
+            <span>🔥 狂気フィーバーゲージ（コンボ: <strong id="dispCombo">0</strong>）</span>
+            <span id="feverGaugeLabel">0%</span>
+          </div>
+          <div class="bar-bg" style="height:9px; margin:5px 0 0;">
+            <div id="feverGaugeBar" class="bar-fever" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <div id="clickLog" class="log-box">クリックしてPTと追撃ダメージを獲得！</div>
+
+        <div class="item-row">
+          <div class="row-between">
+            <div>
+              <strong>カーソル</strong>（所持: <span id="cntCursor">0</span>）<br>
+              <small>1個コスト: <strong id="costCursor1">10</strong> PT ／ +1 PT/秒</small>
+            </div>
+          </div>
+          <div class="buy-group">
+            <button id="btnCursor1" onclick="buyProducerBulk('cursor', 10, 1)">1個 (<span id="lblCursor1">10</span>)</button>
+            <button id="btnCursor10" class="buy-btn-10" onclick="buyProducerBulk('cursor', 10, 10)">10個 (<span id="lblCursor10">0</span>)</button>
+            <button id="btnCursorMax" class="buy-btn-max" onclick="buyProducerBulk('cursor', 10, 'max')">MAX (<span id="lblCursorMaxCnt">0</span>個)</button>
+          </div>
+        </div>
+
+        <div class="item-row">
+          <div class="row-between">
+            <div>
+              <strong>グリコ</strong>（所持: <span id="cntGlico">0</span>）<br>
+              <small>1個コスト: <strong id="costGlico1">100</strong> PT ／ +15 PT/秒</small>
+            </div>
+          </div>
+          <div class="buy-group">
+            <button id="btnGlico1" onclick="buyProducerBulk('glico', 100, 1)">1個 (<span id="lblGlico1">100</span>)</button>
+            <button id="btnGlico10" class="buy-btn-10" onclick="buyProducerBulk('glico', 100, 10)">10個 (<span id="lblGlico10">0</span>)</button>
+            <button id="btnGlicoMax" class="buy-btn-max" onclick="buyProducerBulk('glico', 100, 'max')">MAX (<span id="lblGlicoMaxCnt">0</span>個)</button>
+          </div>
+        </div>
+
+        <div class="item-row">
+          <div class="row-between">
+            <div>
+              <strong>ワオキツネザル</strong>（所持: <span id="cntLemur">0</span>）<br>
+              <small>1個コスト: <strong id="costLemur1">100.00M</strong> PT ／ +2.50M PT/秒</small>
+            </div>
+          </div>
+          <div class="buy-group">
+            <button id="btnLemur1" onclick="buyProducerBulk('lemur', 100000000, 1)">1個 (<span id="lblLemur1">100.00M</span>)</button>
+            <button id="btnLemur10" class="buy-btn-10" onclick="buyProducerBulk('lemur', 100000000, 10)">10個 (<span id="lblLemur10">0</span>)</button>
+            <button id="btnLemurMax" class="buy-btn-max" onclick="buyProducerBulk('lemur', 100000000, 'max')">MAX (<span id="lblLemurMaxCnt">0</span>個)</button>
+          </div>
+        </div>
+
+        <div class="item-row">
+          <div class="row-between">
+            <div>
+              <strong>南山</strong>（所持: <span id="cntNanzan">0</span>）<br>
+              <small>1個コスト: <strong id="costNanzan1">100.00B</strong> PT ／ +5.00B PT/秒</small>
+            </div>
+          </div>
+          <div class="buy-group">
+            <button id="btnNanzan1" onclick="buyProducerBulk('nanzan', 100000000000, 1)">1個 (<span id="lblNanzan1">100.00B</span>)</button>
+            <button id="btnNanzan10" class="buy-btn-10" onclick="buyProducerBulk('nanzan', 100000000000, 10)">10個 (<span id="lblNanzan10">0</span>)</button>
+            <button id="btnNanzanMax" class="buy-btn-max" onclick="buyProducerBulk('nanzan', 100000000000, 'max')">MAX (<span id="lblNanzanMaxCnt">0</span>個)</button>
+          </div>
         </div>
       </div>
-      <div class="item-row">
-        <div class="row-between">
-          <div>
-            <strong>グリコ</strong>（所持: <span id="cntGlico">0</span>）<br>
-            <small>コスト: 100PT ／ +15 PT/秒</small>
-          </div>
-          <button id="btnGlico" onclick="buyProducer('glico', 100)">購入</button>
-        </div>
+
+      <div class="card">
+        <a href="game_menu.html"><button class="menu-link-btn">ゲームメニューへ戻る</button></a>
       </div>
-      <div class="item-row">
-        <div class="row-between">
-          <div>
-            <strong>ワオキツネザル</strong>（所持: <span id="cntLemur">0</span>）<br>
-            <small>コスト: 100MPT（100,000,000PT） ／ +2,500,000 PT/秒</small>
+    </div>
+
+    <!-- 中央列：スライム伝説風バトル＆お供（魔導石）＆強化 -->
+    <div class="col-stack">
+      <div class="card block-3 mid">
+        <h2>② スライム伝説バトル＆魔導お供</h2>
+
+        <div id="slimeArena" class="slime-arena">
+          <div class="arena-top">
+            <div><strong>STAGE <span id="stageNum">1</span></strong> － <span id="enemyName">漆黒スライム</span></div>
+            <div id="bossBadge" class="boss-tag hidden">BOSS</div>
           </div>
-          <button id="btnLemur" onclick="buyProducer('lemur', 100000000)">購入</button>
+
+          <div class="arena-stage-field">
+            <div class="party-cluster">
+              <div id="compSlimeIcon" class="companion-slot hidden" title="子スライム">🫧</div>
+              <div id="compFoxIcon" class="companion-slot hidden" title="火炎キツネ">🦊</div>
+              <div id="compDroneIcon" class="companion-slot hidden" title="雷電ドローン">⚡</div>
+
+              <div id="playerFighter" class="fighter-box" onclick="handleManualClick()" title="タップで追撃！">
+                <span id="shieldBadge" class="shield-aura hidden">🛡️x0</span>
+                <div class="fighter-sprite">👑</div>
+                <div class="fighter-label">ナンザン軍</div>
+              </div>
+            </div>
+
+            <div id="dmgPopup" class="dmg-popup">-0</div>
+
+            <div id="enemyFighter" class="fighter-box" onclick="handleManualClick()" title="タップで攻撃！">
+              <div id="enemySprite" class="fighter-sprite">🟢</div>
+              <div class="fighter-label" id="enemyLabel">スライム</div>
+            </div>
+          </div>
+
+          <div class="arena-bars">
+            <div>敵HP: <span id="enemyHp">100</span> / <span id="enemyMaxHp">100</span>（敵ATK: <span id="enemyAtk">12</span>）</div>
+            <div class="bar-bg"><div id="enemyHpBar" class="bar-hp" style="width:100%;"></div></div>
+
+            <div style="margin-top:6px;">
+              自分HP: <span id="myHp">100</span> / <span id="myMaxHp">100</span> ／
+              シールド: <span id="shieldCount">0</span>/3（残盾HP: <span id="shieldHp">0</span>）
+            </div>
+            <div class="bar-bg"><div id="myHpBar" class="bar-player" style="width:100%;"></div></div>
+
+            <div style="margin-top:6px;">
+              次ステージ進行: 撃破 <span id="waveKills">0</span> / 3 体
+            </div>
+            <div class="bar-bg" style="height:8px;"><div id="waveBar" class="bar-wave" style="width:0%;"></div></div>
+          </div>
         </div>
-      </div>
-      <div class="item-row">
-        <div class="row-between">
-          <div>
-            <strong>南山</strong>（所持: <span id="cntNanzan">0</span>）<br>
-            <small>コスト: 100BPT（100,000,000,000PT） ／ +5,000,000,000 PT/秒</small>
+
+        <div id="battleLog" class="log-box">敵撃破で💎魔導石、BOSS撃破で🏅王冠メダルを獲得！</div>
+
+        <!-- お供召喚（魔導石消費） -->
+        <div class="upg-row">
+          <div class="row-between">
+            <div><strong>🫧 子スライム（お供）</strong> Lv.<span id="lvCompSlime">0</span><br><small>追撃ダメージ ／ 必要: <span id="costCompSlime">3</span> 💎魔導石</small></div>
+            <button id="btnCompSlime" class="mana-btn" onclick="summonCompanion('slime')">召喚/強化</button>
           </div>
-          <button id="btnNanzan" onclick="buyProducer('nanzan', 100000000000)">購入</button>
+        </div>
+        <div class="upg-row">
+          <div class="row-between">
+            <div><strong>🦊 火炎キツネ（お供）</strong> Lv.<span id="lvCompFox">0</span><br><small>高火力追撃 ／ 必要: <span id="costCompFox">8</span> 💎魔導石</small></div>
+            <button id="btnCompFox" class="mana-btn" onclick="summonCompanion('fox')">召喚/強化</button>
+          </div>
+        </div>
+        <div class="upg-row">
+          <div class="row-between">
+            <div><strong>⚡ 雷電ドローン（お供）</strong> Lv.<span id="lvCompDrone">0</span><br><small>超高速追撃 ／ 必要: <span id="costCompDrone">18</span> 💎魔導石</small></div>
+            <button id="btnCompDrone" class="mana-btn" onclick="summonCompanion('drone')">召喚/強化</button>
+          </div>
+        </div>
+
+        <div class="upg-row">
+          <div class="row-between">
+            <div><strong>攻撃力</strong>（Lv.<span id="lvAtk">1</span> / 威力: <span id="valAtk">8</span>）<br><small>必要: <span id="costAtk">40</span> PT</small></div>
+            <button id="btnAtk" onclick="upgradeStat('atk')">強化</button>
+          </div>
+        </div>
+
+        <div class="upg-row">
+          <div class="row-between">
+            <div><strong>体力</strong>（Lv.<span id="lvHp">1</span> / 最大HP: <span id="valHp">100</span>）<br><small>必要: <span id="costHp">40</span> PT</small></div>
+            <button id="btnHp" onclick="upgradeStat('hp')">強化</button>
+          </div>
+        </div>
+
+        <div class="upg-row">
+          <div class="row-between">
+            <div><strong>攻撃頻度</strong>（Lv.<span id="lvSpd">1</span> / <span id="valSpd">1.0</span>回/秒・上限3.0）<br><small>必要: <span id="costSpd">80</span> PT</small></div>
+            <button id="btnSpd" onclick="upgradeStat('spd')">強化</button>
+          </div>
+        </div>
+
+        <div class="upg-row">
+          <div class="row-between">
+            <div><strong>シールド</strong>（所持: <span id="valShield">0</span> / 最大3個）<br><small>必要: <span id="costShield">120</span> PT</small></div>
+            <button id="btnShield" onclick="upgradeStat('shield')">付与</button>
+          </div>
+        </div>
+
+        <div class="upg-row">
+          <div class="row-between">
+            <div><strong>シールド体力増加</strong>（Lv.<span id="lvShieldHp">1</span> / 体力連動倍率: <span id="valShieldMult">0.25</span>x）<br><small>必要: <span id="costShieldHp">90</span> PT</small></div>
+            <button id="btnShieldHp" onclick="upgradeStat('shieldHp')">強化</button>
+          </div>
+        </div>
+
+        <div class="upg-row">
+          <div class="row-between">
+            <div><strong>クリティカル攻撃（倍率）</strong>（Lv.<span id="lvCritDmg">1</span> / <span id="valCritDmg">1.50</span>x）<br><small>必要: <span id="costCritDmg">150</span> PT</small></div>
+            <button id="btnCritDmg" onclick="upgradeStat('critDmg')">強化</button>
+          </div>
+        </div>
+
+        <div class="upg-row">
+          <div class="row-between">
+            <div><strong>クリティカル頻度</strong>（Lv.<span id="lvCritRate">0</span> / <span id="valCritRate">0.01</span>%・最大5.00%）<br><small>必要: <span id="costCritRate">250</span> PT</small></div>
+            <button id="btnCritRate" onclick="upgradeStat('critRate')">強化</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- 縦2つ目：スライム伝説風バトル＆鬼畜強化 -->
-    <div class="card block-3 mid">
-      <h2>② スライム伝説風バトル＆強化（中央列枠）</h2>
+    <!-- 右列：装備育成（王冠メダル）・覚醒スキル・転生・実績 -->
+    <div class="col-stack">
+      <div class="card block-3 right">
+        <h2>③ 装備育成＆覚醒スキル＆転生</h2>
 
-      <div id="slimeArena" class="slime-arena">
-        <div class="arena-top">
-          <div><strong>STAGE <span id="stageNum">1</span></strong> － <span id="enemyName">漆黒スライム</span></div>
-          <div id="bossBadge" class="boss-tag hidden">BOSS</div>
-        </div>
-
-        <div class="arena-stage-field">
-          <div id="playerFighter" class="fighter-box" onclick="handleManualClick()" title="タップで追撃！">
-            <span id="shieldBadge" class="shield-aura hidden">🛡️x0</span>
-            <div class="fighter-sprite">👑</div>
-            <div class="fighter-label">ナンザン軍</div>
-          </div>
-
-          <div id="dmgPopup" class="dmg-popup">-0</div>
-
-          <div id="enemyFighter" class="fighter-box" onclick="handleManualClick()" title="タップで攻撃！">
-            <div id="enemySprite" class="fighter-sprite">🟢</div>
-            <div class="fighter-label" id="enemyLabel">スライム</div>
+        <div id="gearSlotWeapon" class="gear-row rar-common">
+          <div class="row-between">
+            <div>
+              ⚔️ <strong id="gearNameWeapon">木の剣</strong>（Lv.<span id="gearLvWeapon">1</span>・<span id="gearRarWeapon">コモン</span>）<br>
+              <small>攻撃力 +<strong id="gearPowerWeapon">3</strong> ／ 強化: <span id="gearCostWeapon">2</span> 🏅王冠メダル（Lv.5/10/20/35で進化）</small>
+            </div>
+            <button id="btnGearWeapon" class="medal-btn" onclick="upgradeGear('weapon')">鍛錬</button>
           </div>
         </div>
 
-        <div class="arena-bars">
-          <div>敵HP: <span id="enemyHp">100</span> / <span id="enemyMaxHp">100</span>（敵ATK: <span id="enemyAtk">12</span>）</div>
-          <div class="bar-bg"><div id="enemyHpBar" class="bar-hp" style="width:100%;"></div></div>
-
-          <div style="margin-top:6px;">
-            自分HP: <span id="myHp">100</span> / <span id="myMaxHp">100</span> ／
-            シールド: <span id="shieldCount">0</span>/3（残盾HP: <span id="shieldHp">0</span>）
+        <div id="gearSlotArmor" class="gear-row rar-common">
+          <div class="row-between">
+            <div>
+              🛡️ <strong id="gearNameArmor">布の鎧</strong>（Lv.<span id="gearLvArmor">1</span>・<span id="gearRarArmor">コモン</span>）<br>
+              <small>最大HP +<strong id="gearPowerArmor">20</strong> ／ 強化: <span id="gearCostArmor">2</span> 🏅王冠メダル（Lv.5/10/20/35で進化）</small>
+            </div>
+            <button id="btnGearArmor" class="medal-btn" onclick="upgradeGear('armor')">鍛錬</button>
           </div>
-          <div class="bar-bg"><div id="myHpBar" class="bar-player" style="width:100%;"></div></div>
+        </div>
 
-          <div style="margin-top:6px;">
-            次ステージ進行: 撃破 <span id="waveKills">0</span> / 3 体
+        <div id="gearSlotRing" class="gear-row rar-common">
+          <div class="row-between">
+            <div>
+              💍 <strong id="gearNameRing">銅の指輪</strong>（Lv.<span id="gearLvRing">1</span>・<span id="gearRarRing">コモン</span>）<br>
+              <small>会心倍率 +<strong id="gearPowerRing">0.05</strong>x ／ 強化: <span id="gearCostRing">3</span> 🏅王冠メダル（Lv.5/10/20/35で進化）</small>
+            </div>
+            <button id="btnGearRing" class="medal-btn" onclick="upgradeGear('ring')">鍛錬</button>
           </div>
-          <div class="bar-bg" style="height:8px;"><div id="waveBar" class="bar-wave" style="width:0%;"></div></div>
         </div>
-      </div>
 
-      <div id="battleLog" class="log-box">バトル進行中...</div>
-
-      <div class="upg-row" style="margin-top:10px;">
-        <div class="row-between">
-          <div><strong>攻撃力</strong>（Lv.<span id="lvAtk">1</span> / 威力: <span id="valAtk">8</span>）<br><small>必要: <span id="costAtk">40</span> PT</small></div>
-          <button id="btnAtk" onclick="upgradeStat('atk')">強化</button>
-        </div>
-      </div>
-
-      <div class="upg-row">
-        <div class="row-between">
-          <div><strong>体力</strong>（Lv.<span id="lvHp">1</span> / 最大HP: <span id="valHp">100</span>）<br><small>必要: <span id="costHp">40</span> PT</small></div>
-          <button id="btnHp" onclick="upgradeStat('hp')">強化</button>
-        </div>
-      </div>
-
-      <div class="upg-row">
-        <div class="row-between">
-          <div><strong>攻撃頻度</strong>（Lv.<span id="lvSpd">1</span> / <span id="valSpd">1.0</span>回/秒・上限3.0）<br><small>必要: <span id="costSpd">80</span> PT</small></div>
-          <button id="btnSpd" onclick="upgradeStat('spd')">強化</button>
-        </div>
-      </div>
-
-      <div class="upg-row">
-        <div class="row-between">
-          <div><strong>シールド</strong>（所持: <span id="valShield">0</span> / 最大3個）<br><small>必要: <span id="costShield">120</span> PT</small></div>
-          <button id="btnShield" onclick="upgradeStat('shield')">付与</button>
-        </div>
-      </div>
-
-      <div class="upg-row">
-        <div class="row-between">
-          <div><strong>シールド体力増加</strong>（Lv.<span id="lvShieldHp">1</span> / 体力連動倍率: <span id="valShieldMult">0.25</span>x）<br><small>必要: <span id="costShieldHp">90</span> PT</small></div>
-          <button id="btnShieldHp" onclick="upgradeStat('shieldHp')">強化</button>
-        </div>
-      </div>
-
-      <div class="upg-row">
-        <div class="row-between">
-          <div><strong>クリティカル攻撃（倍率）</strong>（Lv.<span id="lvCritDmg">1</span> / <span id="valCritDmg">1.50</span>x）<br><small>必要: <span id="costCritDmg">150</span> PT</small></div>
-          <button id="btnCritDmg" onclick="upgradeStat('critDmg')">強化</button>
-        </div>
-      </div>
-
-      <div class="upg-row">
-        <div class="row-between">
-          <div><strong>クリティカル頻度</strong>（Lv.<span id="lvCritRate">0</span> / <span id="valCritRate">0.01</span>%・最大5.00%）<br><small>必要: <span id="costCritRate">250</span> PT</small></div>
-          <button id="btnCritRate" onclick="upgradeStat('critRate')">強化</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 縦3つ目：覚醒スキル＆転生 -->
-    <div class="card block-3 right">
-      <h2>③ 覚醒スキル＆転生（右列枠）</h2>
-      <p style="font-size:12px;">鬼畜な敵を突破するための切り札です。転生するとPTとステージがリセットされる代わりに永続倍率が増えます。</p>
-      <div class="item-row">
-        <div class="row-between">
-          <div>
-            <strong>南山一閃（覚醒スキル）</strong><br>
-            <small>クールタイム: <span id="skillCd">15</span>秒 ／ 攻撃力の5倍ダメージ＋全快</small>
+        <div class="item-row">
+          <div class="row-between">
+            <div>
+              <strong>南山一閃（覚醒スキル）</strong><br>
+              <small>CT: <span id="skillCd">15</span>秒 ／ 攻撃力の5倍ダメージ＋全快</small>
+            </div>
+            <button id="btnSkill" class="skill-btn" onclick="useAwakenSkill()">発動</button>
           </div>
-          <button id="btnSkill" onclick="useAwakenSkill()">発動</button>
         </div>
-      </div>
-      <div class="item-row">
-        <div class="row-between">
-          <div>
-            <strong>王政転生</strong>（ステージ5以上で解放）<br>
-            <small>獲得予定倍率: +<span id="nextRebirthGain">0.25</span>x</small>
-          </div>
-          <button id="btnRebirth" onclick="doRebirth()">転生する</button>
-        </div>
-      </div>
-      <div id="extraLog" class="log-box">スキル準備完了。</div>
-    </div>
 
-    <div class="card">
-      <a href="game_menu.html"><button style="width:100%;">ゲームメニューへ戻る</button></a>
+        <div class="item-row">
+          <div class="row-between">
+            <div>
+              <strong>王政転生</strong>（ステージ5以上で解放・転生回数: <span id="dispRebirthCount">0</span>回）<br>
+              <small>獲得予定: +<span id="nextRebirthGain">0.25</span>x ／ +<span id="nextRebirthMedal">5</span> 🏅メダル</small>
+            </div>
+            <button id="btnRebirth" class="rebirth-btn" onclick="doRebirth()">転生する</button>
+          </div>
+        </div>
+
+        <div class="upg-row">
+          <div class="row-between">
+            <div>
+              <strong>👑 王冠の権威</strong>（Lv.<span id="lvCrown">0</span> / 永続倍率 +<span id="valCrownBonus">0.00</span>x）<br>
+              <small>必要: <span id="costCrown">4</span> 🏅王冠メダル</small>
+            </div>
+            <button id="btnCrown" class="medal-btn" onclick="buyCrownAuthority()">授与</button>
+          </div>
+        </div>
+
+        <div class="bonus-box">
+          <div class="row-between">
+            <strong>👑 ボス討伐ボーナス</strong>
+            <span>討伐数: <strong id="bossKillsCount">0</strong> 体</span>
+          </div>
+          <small style="color:#fecaca;">5ステージごとのBOSS撃破で、報酬PTに加えて2倍のボーナスPT＋🏅王冠メダルを獲得！</small>
+        </div>
+
+        <div id="extraLog" class="log-box">💎魔導石でお供を強化し、🏅王冠メダルで装備を鍛錬しよう！</div>
+      </div>
+
+      <div class="card block-3 ach">
+        <h2>🏆 実績一覧（達成で永続倍率UP）</h2>
+        <div id="achievementList"></div>
+      </div>
     </div>
 
   </div>
@@ -425,6 +995,36 @@ if (sessionStorage.getItem("nanei_login") !== "ok") {
 <script>
 const PREFIX = "nanzanHardcoreUser_";
 const LAST_KEY = "nanzanHardcoreLastUser";
+const PRODUCER_GROWTH = 1.28;
+
+const PRODUCER_DEFS = [
+  { key: "cursor", baseCost: 10, pps: 1, label: "カーソル" },
+  { key: "glico", baseCost: 100, pps: 15, label: "グリコ" },
+  { key: "lemur", baseCost: 100000000, pps: 2500000, label: "ワオキツネザル" },
+  { key: "nanzan", baseCost: 100000000000, pps: 5000000000, label: "南山" }
+];
+
+const RARITY_TIERS = [
+  { name: "コモン", css: "rar-common", minLv: 1, mult: 1.0 },
+  { name: "レア", css: "rar-rare", minLv: 5, mult: 1.8 },
+  { name: "エピック", css: "rar-epic", minLv: 10, mult: 3.2 },
+  { name: "伝説", css: "rar-legendary", minLv: 20, mult: 6.0 },
+  { name: "神話", css: "rar-mythic", minLv: 35, mult: 11.5 }
+];
+
+const GEAR_NAMES = {
+  weapon: ["木の剣", "鉄の刃", "王家の剣", "魔導太刀", "南山神剣"],
+  armor: ["布の鎧", "鎖帷子", "王宮の甲冑", "黒曜の鎧", "不滅の聖衣"],
+  ring: ["銅の指輪", "銀の指輪", "ルビーの印輪", "星辰の宝輪", "皇帝の魂輪"]
+};
+
+const ACHIEVEMENTS = [
+  { id: "stage2", title: "初陣の剣", desc: "ステージ2に到達する", bonus: 0.10 },
+  { id: "boss1", title: "魔王撃破者", desc: "BOSSを1体討伐する", bonus: 0.20 },
+  { id: "prod10", title: "生産王", desc: "自動生産の合計所持数10個", bonus: 0.15 },
+  { id: "crit5", title: "会心の極み", desc: "クリティカル攻撃Lv.5到達", bonus: 0.25 },
+  { id: "rebirth1", title: "王政の継承者", desc: "王政転生を1回行う", bonus: 0.30 }
+];
 
 let currentUser = null;
 let data = null;
@@ -434,8 +1034,12 @@ let activeShields = 0;
 let activeShieldHp = 0;
 let skillCooldown = 0;
 let stageKills = 0;
+let comboCount = 0;
+let feverGauge = 0;
+let feverRemainingSec = 0;
 let tickInterval = null;
 let popupTimeout = null;
+let floatPtTimeout = null;
 
 function formatNum(n) {
   if (n >= 1e12) return (n / 1e12).toFixed(2) + "T";
@@ -445,13 +1049,49 @@ function formatNum(n) {
   return Math.floor(n).toLocaleString();
 }
 
+function getProducerCostAt(baseCost, ownedIndex) {
+  return Math.floor(baseCost * Math.pow(PRODUCER_GROWTH, ownedIndex));
+}
+
+function calcBulkCost(baseCost, ownedCount, qty) {
+  let total = 0;
+  for (let i = 0; i < qty; i++) {
+    total += getProducerCostAt(baseCost, ownedCount + i);
+  }
+  return total;
+}
+
+function calcMaxAffordable(baseCost, ownedCount, pt) {
+  let count = 0;
+  let spent = 0;
+  while (count < 500) {
+    const nextCost = getProducerCostAt(baseCost, ownedCount + count);
+    if (spent + nextCost > pt) break;
+    spent += nextCost;
+    count += 1;
+  }
+  return { count, spent };
+}
+
 function createDefaultUser(passcode) {
   return {
     passcode,
     pt: 0,
+    mana: 0,
+    medal: 0,
     stage: 1,
     rebirthCount: 0,
     rebirthMult: 1.0,
+    lvCrown: 0,
+    costCrown: 4,
+    companions: { slime: 0, fox: 0, drone: 0 },
+    gear: {
+      weapon: { lv: 1, cost: 2 },
+      armor: { lv: 1, cost: 2 },
+      ring: { lv: 1, cost: 3 }
+    },
+    bossKills: 0,
+    achievements: {},
     producers: { cursor: 0, glico: 0, lemur: 0, nanzan: 0 },
     lvAtk: 1, costAtk: 40,
     lvHp: 1, costHp: 40,
@@ -463,12 +1103,83 @@ function createDefaultUser(passcode) {
   };
 }
 
+function getGearRarityIndex(lv) {
+  let idx = 0;
+  for (let i = 0; i < RARITY_TIERS.length; i++) {
+    if (lv >= RARITY_TIERS[i].minLv) idx = i;
+  }
+  return idx;
+}
+
+function getGearPower(slot) {
+  const g = data?.gear?.[slot] || { lv: 1 };
+  const rarIdx = getGearRarityIndex(g.lv);
+  const rarMult = RARITY_TIERS[rarIdx].mult;
+  if (slot === "weapon") return Math.round((3 + (g.lv - 1) * 4) * rarMult);
+  if (slot === "armor") return Math.round((20 + (g.lv - 1) * 25) * rarMult);
+  if (slot === "ring") return Number(((0.05 + (g.lv - 1) * 0.04) * Math.sqrt(rarMult)).toFixed(2));
+  return 0;
+}
+
+function getAchievementBonusMult() {
+  if (!data || !data.achievements) return 0;
+  return ACHIEVEMENTS.reduce((sum, a) => sum + (data.achievements[a.id] ? a.bonus : 0), 0);
+}
+
+function getCrownBonusMult() {
+  if (!data) return 0;
+  return Number(((data.lvCrown || 0) * 0.10).toFixed(2));
+}
+
+function getFeverMult() {
+  return feverRemainingSec > 0 ? 2.5 : 1.0;
+}
+
+function getTotalMult() {
+  if (!data) return 1.0;
+  return Number(((data.rebirthMult + getAchievementBonusMult() + getCrownBonusMult()) * getFeverMult()).toFixed(2));
+}
+
+function checkAchievements() {
+  if (!data) return;
+  if (!data.achievements) data.achievements = {};
+  const totalProducers =
+    data.producers.cursor + data.producers.glico + data.producers.lemur + data.producers.nanzan;
+
+  const conditions = {
+    stage2: data.stage >= 2,
+    boss1: (data.bossKills || 0) >= 1,
+    prod10: totalProducers >= 10,
+    crit5: data.lvCritDmg >= 5,
+    rebirth1: data.rebirthCount >= 1
+  };
+
+  ACHIEVEMENTS.forEach((a) => {
+    if (!data.achievements[a.id] && conditions[a.id]) {
+      data.achievements[a.id] = true;
+      data.medal = (data.medal || 0) + 2;
+      document.getElementById("extraLog").textContent =
+        `🏆 実績「${a.title}」達成！永続倍率 +${a.bonus.toFixed(2)}x ＆ +2 🏅メダル！`;
+    }
+  });
+}
+
 function getMaxHp() {
-  return Math.round((100 + (data.lvHp - 1) * 35) * data.rebirthMult);
+  const armorBonus = getGearPower("armor");
+  return Math.round((100 + (data.lvHp - 1) * 35 + armorBonus) * (data.rebirthMult + getAchievementBonusMult() + getCrownBonusMult()));
 }
 
 function getAtk() {
-  return Math.round((8 + (data.lvAtk - 1) * 6) * data.rebirthMult);
+  const weaponBonus = getGearPower("weapon");
+  return Math.round((8 + (data.lvAtk - 1) * 6 + weaponBonus) * getTotalMult());
+}
+
+function getCompanionDps() {
+  if (!data || !data.companions) return 0;
+  const s = (data.companions.slime || 0) * 6;
+  const f = (data.companions.fox || 0) * 24;
+  const d = (data.companions.drone || 0) * 90;
+  return (s + f + d) * getTotalMult();
 }
 
 function getAttacksPerSec() {
@@ -482,7 +1193,8 @@ function getShieldHpPerUnit() {
 }
 
 function getCritMultiplier() {
-  return Number((1.5 + (data.lvCritDmg - 1) * 0.35).toFixed(2));
+  const ringBonus = getGearPower("ring");
+  return Number((1.5 + (data.lvCritDmg - 1) * 0.35 + ringBonus).toFixed(2));
 }
 
 function getCritRatePercent() {
@@ -497,7 +1209,7 @@ function getProductionPerSec() {
     data.producers.glico * 15 +
     data.producers.lemur * 2500000 +
     data.producers.nanzan * 5000000000;
-  return raw * data.rebirthMult;
+  return raw * getTotalMult();
 }
 
 function makeEnemy(stage) {
@@ -513,9 +1225,12 @@ function makeEnemy(stage) {
     : mobTemplates[(stage - 1) % mobTemplates.length];
 
   const bossMult = isBoss ? 1.8 : 1.0;
+  const baseMult = data ? (data.rebirthMult + getAchievementBonusMult() + getCrownBonusMult()) : 1.0;
   const maxHp = Math.round(120 * Math.pow(1.55, stage - 1) * bossMult);
   const atk = Math.round(14 * Math.pow(1.38, stage - 1) * (isBoss ? 1.35 : 1.0));
-  const reward = Math.round(25 * Math.pow(1.45, stage - 1) * data.rebirthMult * bossMult);
+  const reward = Math.round(25 * Math.pow(1.45, stage - 1) * baseMult * bossMult);
+  const manaDrop = isBoss ? 5 + Math.floor(stage / 5) * 2 : 1 + Math.floor(stage / 3);
+  const medalDrop = isBoss ? 3 + Math.floor(stage / 5) : 0;
 
   return {
     name: tpl.name,
@@ -524,8 +1239,47 @@ function makeEnemy(stage) {
     hp: maxHp,
     maxHp,
     atk,
-    reward
+    reward,
+    manaDrop,
+    medalDrop
   };
+}
+
+function handleEnemyDefeated() {
+  const bossBonus = enemy.isBoss ? enemy.reward * 2 : 0;
+  data.pt += enemy.reward + bossBonus;
+  data.mana = (data.mana || 0) + (enemy.manaDrop || 1);
+  if (enemy.medalDrop > 0) {
+    data.medal = (data.medal || 0) + enemy.medalDrop;
+  }
+  stageKills += 1;
+
+  let msg = `${enemy.name}撃破！ +${formatNum(enemy.reward)} PT / +${enemy.manaDrop} 💎魔導石`;
+  if (enemy.isBoss) {
+    data.bossKills = (data.bossKills || 0) + 1;
+    msg += `（👑BOSSボーナス +${formatNum(bossBonus)} PT ＆ +${enemy.medalDrop} 🏅メダル！）`;
+  }
+
+  if (stageKills >= 3) {
+    stageKills = 0;
+    data.stage += 1;
+    msg += ` → STAGE ${data.stage} 突入！`;
+  }
+  document.getElementById("battleLog").textContent = msg;
+  enemy = makeEnemy(data.stage);
+}
+
+function advanceFeverFromAction(amount) {
+  if (feverRemainingSec > 0) return;
+  comboCount += 1;
+  feverGauge = Math.min(100, feverGauge + amount);
+  if (feverGauge >= 100) {
+    feverGauge = 0;
+    feverRemainingSec = 10;
+    data.mana = (data.mana || 0) + 2;
+    document.getElementById("extraLog").textContent =
+      "🔥 狂気フィーバー突入！10秒間2.5倍＆ +2 💎魔導石！";
+  }
 }
 
 function triggerAttackAnim(dmg, isCrit) {
@@ -553,6 +1307,16 @@ function triggerAttackAnim(dmg, isCrit) {
   }, 380);
 }
 
+function triggerCompanionHop() {
+  const ids = ["compSlimeIcon", "compFoxIcon", "compDroneIcon"];
+  ids.forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el || el.classList.contains("hidden")) return;
+    el.classList.add("hop");
+    setTimeout(() => el.classList.remove("hop"), 140);
+  });
+}
+
 function triggerEnemyLungeAnim() {
   const eEl = document.getElementById("enemyFighter");
   const pEl = document.getElementById("playerFighter");
@@ -567,8 +1331,22 @@ function triggerEnemyLungeAnim() {
   }, 150);
 }
 
+function triggerFloatPt(gain) {
+  const el = document.getElementById("floatPt");
+  if (!el) return;
+  el.textContent = "+" + formatNum(gain) + " PT";
+  el.classList.remove("show");
+  void el.offsetWidth;
+  el.classList.add("show");
+  clearTimeout(floatPtTimeout);
+  floatPtTimeout = setTimeout(() => {
+    el.classList.remove("show");
+  }, 360);
+}
+
 function saveData() {
   if (!currentUser || !data) return;
+  checkAchievements();
   localStorage.setItem(PREFIX + currentUser, JSON.stringify(data));
   render();
 }
@@ -604,11 +1382,15 @@ function loginPlayer() {
     document.getElementById("authLog").textContent = "合言葉が違います。";
     return;
   }
+  const def = createDefaultUser(p);
   currentUser = u;
   data = {
-    ...createDefaultUser(p),
+    ...def,
     ...parsed,
-    producers: { ...createDefaultUser(p).producers, ...(parsed.producers || {}) }
+    companions: { ...def.companions, ...(parsed.companions || {}) },
+    gear: { ...def.gear, ...(parsed.gear || {}) },
+    achievements: { ...(parsed.achievements || {}) },
+    producers: { ...def.producers, ...(parsed.producers || {}) }
   };
   localStorage.setItem(LAST_KEY, u);
   startGame();
@@ -616,9 +1398,7 @@ function loginPlayer() {
 
 function startGame() {
   document.getElementById("authCard").classList.add("hidden");
-  const area = document.getElementById("gameArea");
-  area.classList.remove("hidden");
-  area.style.display = "flex";
+  document.getElementById("gameArea").classList.remove("hidden");
 
   document.getElementById("dispUser").textContent = currentUser;
   enemy = makeEnemy(data.stage);
@@ -627,6 +1407,9 @@ function startGame() {
   activeShieldHp = activeShields > 0 ? getShieldHpPerUnit() : 0;
   skillCooldown = 0;
   stageKills = 0;
+  comboCount = 0;
+  feverGauge = 0;
+  feverRemainingSec = 0;
 
   clearInterval(tickInterval);
   let atkAccumulator = 0;
@@ -634,6 +1417,22 @@ function startGame() {
     if (!data) return;
 
     data.pt += getProductionPerSec() * 0.25;
+
+    const compDmg = getCompanionDps() * 0.25;
+    if (compDmg > 0 && enemy && enemy.hp > 0) {
+      enemy.hp -= compDmg;
+      triggerCompanionHop();
+      if (enemy.hp <= 0) {
+        handleEnemyDefeated();
+      }
+    }
+
+    if (feverRemainingSec > 0) {
+      feverRemainingSec = Math.max(0, Number((feverRemainingSec - 0.25).toFixed(2)));
+    } else if (feverGauge > 0) {
+      feverGauge = Math.max(0, feverGauge - 1.2);
+      if (feverGauge === 0) comboCount = 0;
+    }
 
     if (skillCooldown > 0) {
       skillCooldown = Math.max(0, Number((skillCooldown - 0.25).toFixed(2)));
@@ -659,7 +1458,8 @@ function logoutPlayer() {
   clearInterval(tickInterval);
   currentUser = null;
   data = null;
-  document.getElementById("gameArea").style.display = "none";
+  document.body.classList.remove("fever-mode");
+  document.getElementById("gameArea").classList.add("hidden");
   document.getElementById("authCard").classList.remove("hidden");
   document.getElementById("passcodeInput").value = "";
   document.getElementById("authLog").textContent = "ログアウトしました。";
@@ -679,17 +1479,7 @@ function performPlayerAttack(isManual) {
   }
 
   if (enemy.hp <= 0) {
-    data.pt += enemy.reward;
-    stageKills += 1;
-    let msg = `${enemy.name}撃破！ +${formatNum(enemy.reward)} PT`;
-
-    if (stageKills >= 3) {
-      stageKills = 0;
-      data.stage += 1;
-      msg += ` → STAGE ${data.stage} 突入！`;
-    }
-    document.getElementById("battleLog").textContent = msg;
-    enemy = makeEnemy(data.stage);
+    handleEnemyDefeated();
   }
 }
 
@@ -725,19 +1515,76 @@ function performEnemyAttack() {
 
 function handleManualClick() {
   if (!data) return;
-  const gain = Math.max(1, (1 + data.producers.cursor * 1) * data.rebirthMult);
+  advanceFeverFromAction(8);
+  const gain = Math.max(1, (1 + data.producers.cursor * 1) * getTotalMult());
   data.pt += gain;
+  triggerFloatPt(gain);
   performPlayerAttack(true);
-  document.getElementById("clickLog").textContent = `+${formatNum(gain)} PT 獲得！`;
+  document.getElementById("clickLog").textContent = `+${formatNum(gain)} PT 獲得！（コンボ ${comboCount}）`;
   saveData();
 }
 
-function buyProducer(key, baseCost) {
+function buyProducerBulk(key, baseCost, qtyMode) {
+  if (!data) return;
   const owned = data.producers[key];
-  const cost = Math.floor(baseCost * Math.pow(1.28, owned));
-  if (data.pt < cost) return;
+  let buyQty = 0;
+  let cost = 0;
+
+  if (qtyMode === "max") {
+    const res = calcMaxAffordable(baseCost, owned, data.pt);
+    buyQty = res.count;
+    cost = res.spent;
+  } else {
+    buyQty = qtyMode;
+    cost = calcBulkCost(baseCost, owned, qtyMode);
+  }
+
+  if (buyQty <= 0 || data.pt < cost) return;
   data.pt -= cost;
-  data.producers[key] += 1;
+  data.producers[key] += buyQty;
+  document.getElementById("clickLog").textContent =
+    `${PRODUCER_DEFS.find((d) => d.key === key)?.label || key} を ${buyQty}個 購入（-${formatNum(cost)} PT）！`;
+  saveData();
+}
+
+function getCompanionCost(type) {
+  const lv = data.companions[type] || 0;
+  const baseMap = { slime: 3, fox: 8, drone: 18 };
+  return Math.max(1, Math.floor((baseMap[type] || 3) * Math.pow(1.45, lv)));
+}
+
+function summonCompanion(type) {
+  if (!data) return;
+  const cost = getCompanionCost(type);
+  if ((data.mana || 0) < cost) return;
+  data.mana -= cost;
+  data.companions[type] = (data.companions[type] || 0) + 1;
+  const nameMap = { slime: "子スライム", fox: "火炎キツネ", drone: "雷電ドローン" };
+  document.getElementById("extraLog").textContent =
+    `💎魔導石を消費し、お供「${nameMap[type]}」Lv.${data.companions[type]} 参戦！`;
+  saveData();
+}
+
+function upgradeGear(slot) {
+  if (!data || !data.gear?.[slot]) return;
+  const g = data.gear[slot];
+  if ((data.medal || 0) < g.cost) return;
+
+  const prevRar = getGearRarityIndex(g.lv);
+  data.medal -= g.cost;
+  g.lv += 1;
+  g.cost = Math.max(1, Math.floor(g.cost * 1.35 + 1));
+
+  const nextRar = getGearRarityIndex(g.lv);
+  const newName = GEAR_NAMES[slot][nextRar];
+  if (nextRar > prevRar) {
+    document.getElementById("extraLog").textContent =
+      `✨ 装備進化！「${newName}（${RARITY_TIERS[nextRar].name}）」にランクアップ！`;
+  } else {
+    document.getElementById("extraLog").textContent =
+      `🏅メダルで ${newName} を Lv.${g.lv} に鍛錬！`;
+  }
+  if (slot === "armor") myHp = Math.min(getMaxHp(), myHp + 25);
   saveData();
 }
 
@@ -778,8 +1625,19 @@ function upgradeStat(type) {
   saveData();
 }
 
+function buyCrownAuthority() {
+  if (!data || (data.medal || 0) < data.costCrown) return;
+  data.medal -= data.costCrown;
+  data.lvCrown = (data.lvCrown || 0) + 1;
+  data.costCrown = Math.max(1, Math.floor(data.costCrown * 1.5 + 2));
+  document.getElementById("extraLog").textContent =
+    `👑 王冠の権威 Lv.${data.lvCrown} 授与！永続倍率 +0.10x`;
+  saveData();
+}
+
 function useAwakenSkill() {
   if (skillCooldown > 0 || !enemy) return;
+  advanceFeverFromAction(25);
   const bigDmg = getAtk() * 5;
   enemy.hp -= bigDmg;
   myHp = getMaxHp();
@@ -787,34 +1645,140 @@ function useAwakenSkill() {
   triggerAttackAnim(bigDmg, true);
   document.getElementById("extraLog").textContent = `南山一閃！${formatNum(bigDmg)} ダメージ＆HP全回復！`;
   if (enemy.hp <= 0) {
-    data.pt += enemy.reward;
-    stageKills += 1;
-    if (stageKills >= 3) {
-      stageKills = 0;
-      data.stage += 1;
-    }
-    enemy = makeEnemy(data.stage);
+    handleEnemyDefeated();
   }
   saveData();
+}
+
+function getRebirthMedalGain(stage) {
+  return Math.max(5, (Math.max(5, stage) - 4) * 5);
 }
 
 function doRebirth() {
   if (data.stage < 5) return;
   const gain = Number(((data.stage - 4) * 0.25).toFixed(2));
+  const medalReward = getRebirthMedalGain(data.stage);
   const pass = data.passcode;
   const nextMult = Number((data.rebirthMult + gain).toFixed(2));
   const nextCount = data.rebirthCount + 1;
+  const nextMedal = (data.medal || 0) + medalReward;
+  const keptMana = data.mana || 0;
+  const keptBossKills = data.bossKills || 0;
+  const keptAchievements = { ...(data.achievements || {}) };
+  const keptCrownLv = data.lvCrown || 0;
+  const keptCrownCost = data.costCrown || 4;
+  const keptCompanions = { ...(data.companions || { slime: 0, fox: 0, drone: 0 }) };
+  const keptGear = JSON.parse(JSON.stringify(data.gear || createDefaultUser(pass).gear));
 
   data = createDefaultUser(pass);
   data.rebirthMult = nextMult;
   data.rebirthCount = nextCount;
+  data.medal = nextMedal;
+  data.mana = keptMana;
+  data.bossKills = keptBossKills;
+  data.achievements = keptAchievements;
+  data.lvCrown = keptCrownLv;
+  data.costCrown = keptCrownCost;
+  data.companions = keptCompanions;
+  data.gear = keptGear;
   enemy = makeEnemy(1);
   myHp = getMaxHp();
   activeShields = 0;
   activeShieldHp = 0;
   stageKills = 0;
-  document.getElementById("extraLog").textContent = `王政転生完了！永続倍率 ${data.rebirthMult.toFixed(2)}x`;
+  feverRemainingSec = 0;
+  feverGauge = 0;
+  comboCount = 0;
+  document.getElementById("extraLog").textContent =
+    `王政転生完了！総合倍率 ${getTotalMult().toFixed(2)}x ＆ +${medalReward} 🏅メダル獲得！`;
   saveData();
+}
+
+function renderAchievements() {
+  const wrap = document.getElementById("achievementList");
+  if (!wrap || !data) return;
+  wrap.innerHTML = ACHIEVEMENTS.map((a) => {
+    const unlocked = Boolean(data.achievements?.[a.id]);
+    return `
+      <div class="ach-item ${unlocked ? "unlocked" : ""}">
+        <div>
+          <strong>${a.title}</strong>（+${a.bonus.toFixed(2)}x / +2🏅）<br>
+          <small style="color:#94a3b8;">${a.desc}</small>
+        </div>
+        <span class="ach-badge">${unlocked ? "達成済" : "未達成"}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderProducers() {
+  const capMap = { cursor: "Cursor", glico: "Glico", lemur: "Lemur", nanzan: "Nanzan" };
+  PRODUCER_DEFS.forEach((def) => {
+    const cap = capMap[def.key];
+    const owned = data.producers[def.key] || 0;
+    const cost1 = getProducerCostAt(def.baseCost, owned);
+    const cost10 = calcBulkCost(def.baseCost, owned, 10);
+    const maxInfo = calcMaxAffordable(def.baseCost, owned, data.pt);
+
+    document.getElementById(`cnt${cap}`).textContent = owned;
+    document.getElementById(`cost${cap}1`).textContent = formatNum(cost1);
+    document.getElementById(`lbl${cap}1`).textContent = formatNum(cost1);
+    document.getElementById(`lbl${cap}10`).textContent = formatNum(cost10);
+    document.getElementById(`lbl${cap}MaxCnt`).textContent = maxInfo.count;
+
+    document.getElementById(`btn${cap}1`).disabled = data.pt < cost1;
+    document.getElementById(`btn${cap}10`).disabled = data.pt < cost10;
+    document.getElementById(`btn${cap}Max`).disabled = maxInfo.count <= 0;
+  });
+}
+
+function renderCompanionsAndGear() {
+  const sLv = data.companions?.slime || 0;
+  const fLv = data.companions?.fox || 0;
+  const dLv = data.companions?.drone || 0;
+  const mana = data.mana || 0;
+  const medal = data.medal || 0;
+
+  document.getElementById("compSlimeIcon").classList.toggle("hidden", sLv <= 0);
+  document.getElementById("compFoxIcon").classList.toggle("hidden", fLv <= 0);
+  document.getElementById("compDroneIcon").classList.toggle("hidden", dLv <= 0);
+
+  document.getElementById("lvCompSlime").textContent = sLv;
+  document.getElementById("lvCompFox").textContent = fLv;
+  document.getElementById("lvCompDrone").textContent = dLv;
+
+  const cSlime = getCompanionCost("slime");
+  const cFox = getCompanionCost("fox");
+  const cDrone = getCompanionCost("drone");
+
+  document.getElementById("costCompSlime").textContent = formatNum(cSlime);
+  document.getElementById("costCompFox").textContent = formatNum(cFox);
+  document.getElementById("costCompDrone").textContent = formatNum(cDrone);
+
+  document.getElementById("btnCompSlime").disabled = mana < cSlime;
+  document.getElementById("btnCompFox").disabled = mana < cFox;
+  document.getElementById("btnCompDrone").disabled = mana < cDrone;
+
+  const slots = [
+    { key: "weapon", cap: "Weapon" },
+    { key: "armor", cap: "Armor" },
+    { key: "ring", cap: "Ring" }
+  ];
+  slots.forEach((s) => {
+    const g = data.gear?.[s.key] || { lv: 1, cost: 2 };
+    const rarIdx = getGearRarityIndex(g.lv);
+    const rar = RARITY_TIERS[rarIdx];
+    const power = getGearPower(s.key);
+
+    document.getElementById(`gearSlot${s.cap}`).className = `gear-row ${rar.css}`;
+    document.getElementById(`gearName${s.cap}`).textContent = GEAR_NAMES[s.key][rarIdx];
+    document.getElementById(`gearLv${s.cap}`).textContent = g.lv;
+    document.getElementById(`gearRar${s.cap}`).textContent = rar.name;
+    document.getElementById(`gearPower${s.cap}`).textContent =
+      s.key === "ring" ? Number(power).toFixed(2) : formatNum(power);
+    document.getElementById(`gearCost${s.cap}`).textContent = formatNum(g.cost);
+    document.getElementById(`btnGear${s.cap}`).disabled = medal < g.cost;
+  });
 }
 
 function render() {
@@ -822,27 +1786,29 @@ function render() {
   const maxHp = getMaxHp();
   myHp = Math.min(myHp, maxHp);
 
-  document.getElementById("dispPt").textContent = formatNum(data.pt);
-  document.getElementById("dispRebirthMult").textContent = data.rebirthMult.toFixed(2);
-  document.getElementById("dispRebirthCount").textContent = data.rebirthCount;
+  document.body.classList.toggle("fever-mode", feverRemainingSec > 0);
+  document.getElementById("feverBadge").classList.toggle("hidden", feverRemainingSec <= 0);
+  document.getElementById("feverSec").textContent = Math.ceil(feverRemainingSec);
 
-  const manualGain = Math.max(1, (1 + data.producers.cursor * 1) * data.rebirthMult);
+  document.getElementById("dispPt").textContent = formatNum(data.pt);
+  document.getElementById("dispMana").textContent = formatNum(data.mana || 0);
+  document.getElementById("dispMedal").textContent = formatNum(data.medal || 0);
+  document.getElementById("dispRebirthMult").textContent = getTotalMult().toFixed(2);
+  document.getElementById("dispPps").textContent = formatNum(getProductionPerSec());
+  document.getElementById("dispRebirthCount").textContent = data.rebirthCount;
+  document.getElementById("bossKillsCount").textContent = data.bossKills || 0;
+
+  document.getElementById("dispCombo").textContent = comboCount;
+  const gaugePct = feverRemainingSec > 0 ? Math.min(100, (feverRemainingSec / 10) * 100) : feverGauge;
+  document.getElementById("feverGaugeLabel").textContent =
+    feverRemainingSec > 0 ? `FEVER ${Math.ceil(feverRemainingSec)}s` : `${Math.floor(feverGauge)}%`;
+  document.getElementById("feverGaugeBar").style.width = `${gaugePct}%`;
+
+  const manualGain = Math.max(1, (1 + data.producers.cursor * 1) * getTotalMult());
   document.getElementById("dispClickGain").textContent = formatNum(manualGain);
 
-  const cCost = Math.floor(10 * Math.pow(1.28, data.producers.cursor));
-  const gCost = Math.floor(100 * Math.pow(1.28, data.producers.glico));
-  const lCost = Math.floor(100000000 * Math.pow(1.28, data.producers.lemur));
-  const nCost = Math.floor(100000000000 * Math.pow(1.28, data.producers.nanzan));
-
-  document.getElementById("cntCursor").textContent = data.producers.cursor;
-  document.getElementById("cntGlico").textContent = data.producers.glico;
-  document.getElementById("cntLemur").textContent = data.producers.lemur;
-  document.getElementById("cntNanzan").textContent = data.producers.nanzan;
-
-  document.getElementById("btnCursor").disabled = data.pt < cCost;
-  document.getElementById("btnGlico").disabled = data.pt < gCost;
-  document.getElementById("btnLemur").disabled = data.pt < lCost;
-  document.getElementById("btnNanzan").disabled = data.pt < nCost;
+  renderProducers();
+  renderCompanionsAndGear();
 
   const arenaEl = document.getElementById("slimeArena");
   arenaEl.classList.toggle("boss-stage", Boolean(enemy.isBoss));
@@ -913,7 +1879,15 @@ function render() {
 
   const rebirthGain = Number(((Math.max(5, data.stage) - 4) * 0.25).toFixed(2));
   document.getElementById("nextRebirthGain").textContent = rebirthGain.toFixed(2);
+  document.getElementById("nextRebirthMedal").textContent = getRebirthMedalGain(data.stage);
   document.getElementById("btnRebirth").disabled = data.stage < 5;
+
+  document.getElementById("lvCrown").textContent = data.lvCrown || 0;
+  document.getElementById("valCrownBonus").textContent = getCrownBonusMult().toFixed(2);
+  document.getElementById("costCrown").textContent = formatNum(data.costCrown || 4);
+  document.getElementById("btnCrown").disabled = (data.medal || 0) < (data.costCrown || 4);
+
+  renderAchievements();
 }
 
 const lastUser = localStorage.getItem(LAST_KEY);
