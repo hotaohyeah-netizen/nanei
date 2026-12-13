@@ -30,7 +30,7 @@ html, body {
   right: 0;
   height: 54px;
   z-index: 40;
-  background: rgba(10, 18, 30, 0.95);
+  background: rgba(10, 18, 30, 0.96);
   border-bottom: 1px solid #334155;
   display: flex;
   align-items: center;
@@ -213,20 +213,27 @@ button.primary {
   left: 12px;
   bottom: 12px;
   z-index: 25;
-  max-width: 780px;
-  background: rgba(10, 18, 30, 0.92);
+  max-width: 820px;
+  background: rgba(10, 18, 30, 0.94);
   border: 1px solid #334155;
   border-radius: 10px;
   padding: 8px 12px;
   font-size: 12px;
   backdrop-filter: blur(4px);
 }
+.map-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
 .map-legend {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 5px;
+  margin-top: 6px;
   font-size: 11px;
 }
 .legend-item {
@@ -249,10 +256,10 @@ button.primary {
   width: min(860px, calc(100vw - 36px));
   max-height: calc(100vh - 92px);
   z-index: 35;
-  background: rgba(12, 20, 35, 0.96);
+  background: rgba(12, 20, 35, 0.97);
   border: 1px solid #475569;
   border-radius: 12px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
   display: none;
   flex-direction: column;
   overflow: hidden;
@@ -336,10 +343,10 @@ button.primary {
   background: #3b82f6;
 }
 .log-feed {
-  max-height: 240px;
+  max-height: 260px;
   overflow-y: auto;
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 </style>
 </head>
@@ -353,8 +360,8 @@ button.primary {
     <span class="top-stat">総師団 <strong id="dispDivisions">6</strong></span>
     <span class="top-stat navy-stat">海軍 <strong id="dispNavy">8隻 / 海戦力85</strong></span>
     <span class="top-stat">研究枠 <strong id="dispResSlots">0/3</strong></span>
-    <span class="top-stat">PP <strong id="dispPP">50</strong></span>
-    <span class="top-stat">工場/造船 <strong id="dispFactories">12/3</strong></span>
+    <span class="top-stat">PP <strong id="dispPP">60</strong></span>
+    <span class="top-stat">工場/造船 <strong id="dispFactories">24/11</strong></span>
     <span class="top-stat">人的 <strong id="dispManpower">15,000</strong></span>
     <span class="top-stat">陸戦力 <strong id="dispArmyPower">130</strong></span>
   </div>
@@ -370,8 +377,8 @@ button.primary {
     <button class="primary" onclick="toggleWindow('winFocus')">国家方針(100)</button>
     <button onclick="toggleWindow('winBuild')">建築・生産ライン</button>
     <button onclick="toggleWindow('winLog')">ログ</button>
-    <button onclick="advanceTurn()">次ターン</button>
-    <button onclick="saveGame()">保存</button>
+    <button id="btnNextTurn" onclick="advanceTurn()">次ターン</button>
+    <button onclick="saveGame(true)">保存</button>
     <a href="game_menu.html"><button>戻る</button></a>
   </div>
 </div>
@@ -388,7 +395,14 @@ button.primary {
 
 <!-- 左下HUD -->
 <div class="map-hud-bottom">
-  <div id="mapInfoBox">地図上の「⚔ 師団カウンター」をクリックして移動元を選び、別の地域や敵領をクリックすると移動・進軍できます。</div>
+  <div id="mapInfoBox">自軍師団をクリックして移動元を選び、別の地域をクリックすると移動・進軍できます。</div>
+  <div class="map-action-row">
+    <label style="font-size:11px;">派遣師団数:
+      <input type="number" id="marchCountInput" min="1" max="50" value="2" style="width:54px;padding:3px 6px;">
+    </label>
+    <button id="btnMarchSelected" onclick="marchToSelected()">選択地域へ進軍/移動</button>
+    <button id="btnNavalStrike" onclick="runNavalSupport()">艦隊砲撃支援（1ターン1回）</button>
+  </div>
   <div class="map-legend">
     <span class="legend-item"><span class="legend-dot" style="background:#16a34a;"></span>自軍師団</span>
     <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span>敵師団</span>
@@ -471,7 +485,7 @@ button.primary {
 </div>
 
 <script>
-const SAVE_KEY = "nanzanHoiProvBuildLines_v1";
+const SAVE_KEY = "nanzanHoiProvBuildLines_v2_fixed";
 const CANVAS_W = 1400;
 const CANVAS_H = 616;
 
@@ -648,6 +662,7 @@ function defaultState() {
     ships: 8,
     navyPower: 85,
     armyPower: 130,
+    navalSupportUsedThisTurn: false,
     builtFactoriesThisTurn: 0,
     builtDocksThisTurn: 0,
     completedTechs: ["inf1", "sup1", "trans", "cas1_3"],
@@ -680,811 +695,837 @@ function defaultState() {
       { id: "uk_home", name: "英本土", xPct: 48.2, yPct: 22.8, owner: "uk", divisions: 3, enemyPower: 200, factories: 5, docks: 3, infra: 3, maxSlots: 12 },
       { id: "other", name: "アフリカ諸地域", xPct: 53.0, yPct: 46.5, owner: "other", divisions: 2, enemyPower: 140, factories: 2, docks: 0, infra: 1, maxSlots: 6 }
     ],
-    logs: ["ターン1開始。プロヴィンス別建築（HoI4スロット上限）と生産ラインを自由に設定できます。"]
+    logs: ["ターン1開始。連打バグ対策と戦闘計算を適用しました。"]
   };
 }
 
 let state = loadState();
-
-function getTotalFactories() {
-  return state.provinces
-    .filter(p => p.owner === "madagascar")
-    .reduce((sum, p) => sum + Math.max(0, Number(p.factories || 0)), 0);
-}
-
-function getTotalDocks() {
-  return state.provinces
-    .filter(p => p.owner === "madagascar")
-    .reduce((sum, p) => sum + Math.max(0, Number(p.docks || 0)), 0);
-}
-
-function getUsedSlots(prov) {
-  return (prov.factories || 0) + (prov.docks || 0) + Math.max(0, (prov.infra || 1) - 1);
-}
-
-function getMaxResearchSlots() {
-  return FACTION_META[state.faction].slots + (state.bonusSlots || 0);
-}
-
-function getTotalPlayerDivisions() {
-  return state.provinces
-    .filter(p => p.owner === "madagascar")
-    .reduce((sum, p) => sum + Math.max(0, Number(p.divisions || 0)), 0);
-}
-
-function clampProdLines() {
-  const fac = getTotalFactories();
-  const docks = getTotalDocks();
-  const lines = state.prodLines;
-  let landUsed = (lines.infantry || 0) + (lines.armor || 0) + (lines.air || 0);
-  while (landUsed > fac) {
-    if (lines.air > 0) lines.air -= 1;
-    else if (lines.armor > 0) lines.armor -= 1;
-    else if (lines.infantry > 0) lines.infantry -= 1;
-    else break;
-    landUsed = (lines.infantry || 0) + (lines.armor || 0) + (lines.air || 0);
-  }
-  if ((lines.navy || 0) > docks) {
-    lines.navy = docks;
-  }
-}
-
-const mapView = {
-  scale: 1,
-  tx: 0,
-  ty: 0,
-  isPanning: false,
-  didPan: false,
-  startX: 0,
-  startY: 0,
-  startTx: 0,
-  startTy: 0
-};
-
-function applyTransform() {
-  const canvas = document.getElementById("mapCanvas");
-  if (!canvas) return;
-  canvas.style.transform = `translate(${mapView.tx.toFixed(1)}px, ${mapView.ty.toFixed(1)}px) scale(${mapView.scale.toFixed(3)})`;
-}
-
-function initMapPanZoom() {
-  const viewport = document.getElementById("mapViewport");
-  if (!viewport) return;
-
-  viewport.addEventListener("mousedown", (e) => {
-    if (e.button !== 0) return;
-    mapView.isPanning = true;
-    mapView.didPan = false;
-    mapView.startX = e.clientX;
-    mapView.startY = e.clientY;
-    mapView.startTx = mapView.tx;
-    mapView.startTy = mapView.ty;
-    viewport.classList.add("dragging");
-  });
-
-  window.addEventListener("mousemove", (e) => {
-    if (!mapView.isPanning) return;
-    const dx = e.clientX - mapView.startX;
-    const dy = e.clientY - mapView.startY;
-    if (Math.hypot(dx, dy) > 5) mapView.didPan = true;
-    mapView.tx = mapView.startTx + dx;
-    mapView.ty = mapView.startTy + dy;
-    applyTransform();
-  });
-
-  window.addEventListener("mouseup", () => {
-    if (!mapView.isPanning) return;
-    mapView.isPanning = false;
-    viewport.classList.remove("dragging");
-    setTimeout(() => { mapView.didPan = false; }, 0);
-  });
-
-  viewport.addEventListener("wheel", (e) => {
-    e.preventDefault();
-    const rect = viewport.getBoundingClientRect();
-    const px = e.clientX - rect.left;
-    const py = e.clientY - rect.top;
-    const factor = e.deltaY < 0 ? 1.18 : 0.85;
-    const nextScale = Math.max(0.7, Math.min(8.0, mapView.scale * factor));
-    const ratio = nextScale / mapView.scale;
-    mapView.tx = px - (px - mapView.tx) * ratio;
-    mapView.ty = py - (py - mapView.ty) * ratio;
-    mapView.scale = nextScale;
-    applyTransform();
-  }, { passive: false });
-}
-
-function zoomAtCenter(factor) {
-  const viewport = document.getElementById("mapViewport");
-  if (!viewport) return;
-  const rect = viewport.getBoundingClientRect();
-  const px = rect.width * 0.5;
-  const py = rect.height * 0.5;
-  const nextScale = Math.max(0.7, Math.min(8.0, mapView.scale * factor));
-  const ratio = nextScale / mapView.scale;
-  mapView.tx = px - (px - mapView.tx) * ratio;
-  mapView.ty = py - (py - mapView.ty) * ratio;
-  mapView.scale = nextScale;
-  applyTransform();
-}
-
-function setMapView(mode) {
-  const viewport = document.getElementById("mapViewport");
-  const vw = viewport ? viewport.clientWidth : window.innerWidth;
-  const vh = viewport ? viewport.clientHeight : (window.innerHeight - 54);
-  if (mode === "indian_ocean") {
-    mapView.scale = 3.2;
-    mapView.tx = vw * 0.45 - CANVAS_W * 0.62 * mapView.scale;
-    mapView.ty = vh * 0.52 - CANVAS_H * 0.62 * mapView.scale;
-  } else if (mode === "europe") {
-    mapView.scale = 4.5;
-    mapView.tx = vw * 0.48 - CANVAS_W * 0.50 * mapView.scale;
-    mapView.ty = vh * 0.48 - CANVAS_H * 0.25 * mapView.scale;
-  } else {
-    mapView.scale = Math.max(0.7, Math.min(vw / CANVAS_W, vh / CANVAS_H));
-    mapView.tx = (vw - CANVAS_W * mapView.scale) * 0.5;
-    mapView.ty = (vh - CANVAS_H * mapView.scale) * 0.5;
-  }
-  applyTransform();
-}
+let isProcessingAction = false;
 
 function loadState() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return defaultState();
-    return { ...defaultState(), ...JSON.parse(raw) };
-  } catch (e) {
+    const parsed = JSON.parse(raw);
+    const base = defaultState();
+    return {
+      ...base,
+      ...parsed,
+      modules: {
+        navy: { ...base.modules.navy, ...(parsed.modules?.navy || {}) },
+        air: { ...base.modules.air, ...(parsed.modules?.air || {}) }
+      },
+      prodLines: { ...base.prodLines, ...(parsed.prodLines || {}) },
+      provinces: Array.isArray(parsed.provinces) && parsed.provinces.length ? parsed.provinces : base.provinces,
+      fleets: Array.isArray(parsed.fleets) && parsed.fleets.length ? parsed.fleets : base.fleets,
+      logs: Array.isArray(parsed.logs) && parsed.logs.length ? parsed.logs : base.logs
+    };
+  } catch (_) {
     return defaultState();
   }
 }
 
-function saveGame() {
-  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-  log("セーブしました。");
-  render();
+function saveGame(showAlert = false) {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    if (showAlert) alert("セーブデータを保存しました。");
+  } catch (_) {}
 }
 
 function resetGame() {
-  state = defaultState();
+  if (!confirm("進行状況をリセットしてターン1から始めますか？")) return;
   localStorage.removeItem(SAVE_KEY);
-  render();
+  state = defaultState();
+  saveGame(false);
+  renderAll();
 }
 
-function log(msg) {
+function addLog(msg) {
   state.logs.unshift(`[T${state.turn}] ${msg}`);
-  if (state.logs.length > 90) state.logs.pop();
+  if (state.logs.length > 80) state.logs.pop();
 }
 
-function toggleWindow(id) {
-  const win = document.getElementById(id);
-  if (!win) return;
-  win.classList.toggle("open");
+function getTotalFactories() {
+  return state.provinces
+    .filter(p => p.owner === "madagascar")
+    .reduce((sum, p) => sum + (p.factories || 0), 0);
 }
 
-function startDrag(e, winId) {
-  const win = document.getElementById(winId);
-  if (!win || e.target.tagName === "BUTTON") return;
-  const rect = win.getBoundingClientRect();
-  const offsetX = e.clientX - rect.left;
-  const offsetY = e.clientY - rect.top;
-  win.style.left = rect.left + "px";
-  win.style.top = rect.top + "px";
-  win.style.right = "auto";
-
-  function onMove(ev) {
-    win.style.left = Math.max(8, Math.min(window.innerWidth - 160, ev.clientX - offsetX)) + "px";
-    win.style.top = Math.max(58, Math.min(window.innerHeight - 80, ev.clientY - offsetY)) + "px";
-  }
-  function onUp() {
-    window.removeEventListener("mousemove", onMove);
-    window.removeEventListener("mouseup", onUp);
-  }
-  window.addEventListener("mousemove", onMove);
-  window.addEventListener("mouseup", onUp);
+function getTotalDocks() {
+  return state.provinces
+    .filter(p => p.owner === "madagascar")
+    .reduce((sum, p) => sum + (p.docks || 0), 0);
 }
 
-function changeFaction(f) {
-  state.faction = f;
-  state.nfTab = f;
-  const meta = FACTION_META[f];
-  const home = state.provinces.find(p => p.owner === "madagascar");
-  if (home) {
-    if (f === "comintern") home.factories = Math.min(home.maxSlots, Math.max(home.factories, 7));
-    else if (f === "axis") home.factories = Math.min(home.maxSlots, Math.max(home.factories, 6));
-  }
-  const maxSlots = getMaxResearchSlots();
-  while (state.activeResearch.length > maxSlots) {
-    state.activeResearch.pop();
-  }
-  log(`陣営を「${meta.label}」（研究枠 ${maxSlots}）に変更。`);
-  render();
+function getTotalFriendlyDivisions() {
+  return state.provinces
+    .filter(p => p.owner === "madagascar")
+    .reduce((sum, p) => sum + (p.divisions || 0), 0);
 }
 
-function setTechTab(tab) {
-  state.activeTechTab = tab;
-  render();
+function getMaxResearchSlots() {
+  return (FACTION_META[state.faction]?.slots || 3) + (state.bonusSlots || 0);
 }
 
-function setNfTab(tab) {
-  state.nfTab = tab;
-  render();
-}
-
-function setBuildTab(tab) {
-  state.buildTab = tab;
-  render();
-}
-
-function selectBuildProv(id) {
-  state.selectedBuildProvId = id;
-  render();
-}
-
-function buildInProvince(provId, kind) {
-  const prov = state.provinces.find(p => p.id === provId);
-  if (!prov || prov.owner !== "madagascar") return;
-  const cap = FACTION_META[state.faction].buildCap;
-  const dockCap = FACTION_META[state.faction].dockCap;
-  const ownedCount = state.provinces.filter(p => p.owner === "madagascar").length;
-
-  if (kind === "factory") {
-    if (state.builtFactoriesThisTurn >= cap || state.pp < 15 || getUsedSlots(prov) >= prov.maxSlots) return;
-    state.pp -= 15;
-    prov.factories += 1;
-    state.builtFactoriesThisTurn += 1;
-    state.armyPower += 6;
-    log(`${prov.name}に軍需工場を建設（${getUsedSlots(prov)}/${prov.maxSlots}枠）。`);
-  } else if (kind === "dock") {
-    if (state.builtDocksThisTurn >= dockCap || state.pp < 20 || ownedCount < 2 || getUsedSlots(prov) >= prov.maxSlots) return;
-    state.pp -= 20;
-    prov.docks += 1;
-    state.builtDocksThisTurn += 1;
-    state.navyPower += 8;
-    log(`${prov.name}に造船所を建設（${getUsedSlots(prov)}/${prov.maxSlots}枠）。`);
-  } else if (kind === "infra") {
-    if (state.builtFactoriesThisTurn >= cap || state.pp < 12 || (prov.infra || 1) >= 5) return;
-    state.pp -= 12;
-    prov.infra = (prov.infra || 1) + 1;
-    prov.maxSlots += 2;
-    state.builtFactoriesThisTurn += 1;
-    state.armyPower += 5;
-    log(`${prov.name}のインフラをLv.${prov.infra}へ強化（上限${prov.maxSlots}枠に拡張）。`);
-  }
-  render();
-}
-
-function adjustProdLine(lineKey, delta) {
-  const lines = state.prodLines;
-  const fac = getTotalFactories();
-  const docks = getTotalDocks();
-  const landUsed = (lines.infantry || 0) + (lines.armor || 0) + (lines.air || 0);
-
-  if (lineKey === "navy") {
-    const next = (lines.navy || 0) + delta;
-    if (next < 0 || next > docks) return;
-    lines.navy = next;
-  } else {
-    const next = (lines[lineKey] || 0) + delta;
-    if (next < 0 || landUsed + delta > fac) return;
-    lines[lineKey] = next;
-  }
-  render();
-}
-
-function handleDivisionCounterClick(provId) {
-  if (mapView.didPan) return;
-  const prov = state.provinces.find(p => p.id === provId);
-  if (!prov) return;
-  if (prov.owner === "madagascar" && prov.divisions > 0) {
-    state.selectedSourceProvId = prov.id;
-    state.selectedBuildProvId = prov.id;
-    state.activeMarkerId = prov.id;
-    document.getElementById("mapInfoBox").textContent =
-      `${prov.name}の師団（${prov.divisions}個師団）を選択中。移動先または敵領をクリックして進軍！`;
-    render();
-  } else {
-    handleNodeClick(provId);
-  }
-}
-
-function handleNodeClick(provId) {
-  if (mapView.didPan) return;
-  state.activeMarkerId = provId;
-  const target = state.provinces.find(p => p.id === provId);
-  if (!target) return;
-
-  const src = state.provinces.find(p => p.id === state.selectedSourceProvId && p.owner === "madagascar");
-
-  if (target.owner === "madagascar") {
-    state.selectedBuildProvId = target.id;
-    if (src && src.id !== target.id && src.divisions > 1) {
-      const moving = Math.max(1, Math.floor(src.divisions / 2));
-      src.divisions -= moving;
-      target.divisions += moving;
-      state.selectedSourceProvId = target.id;
-      const msg = `${src.name}から${target.name}へ ${moving}個師団を移動しました。`;
-      document.getElementById("mapInfoBox").textContent = msg;
-      log(msg);
-      render();
-      return;
+function getTechCombatBonus() {
+  let dmg = 0;
+  let def = 0;
+  const all = [...TECH_ITEMS.army, ...TECH_ITEMS.navy, ...TECH_ITEMS.air];
+  state.completedTechs.forEach(id => {
+    const t = all.find(x => x.id === id);
+    if (t) {
+      dmg += t.dmg || 0;
+      def += t.def || 0;
     }
-    state.selectedSourceProvId = target.id;
-    document.getElementById("mapInfoBox").textContent =
-      `${target.name}：自軍支配下（${target.divisions}個師団 / 工場${target.factories} / 造船${target.docks} / 枠${getUsedSlots(target)}/${target.maxSlots}）。`;
-    render();
-    return;
+  });
+  return { dmg, def };
+}
+
+function getEffectiveAttackPower() {
+  const b = getTechCombatBonus();
+  const airBonus = state.modules.air.atk * 4;
+  return state.armyPower + b.dmg + airBonus;
+}
+
+function getEffectiveDefensePower() {
+  const b = getTechCombatBonus();
+  const airDef = state.modules.air.def * 3;
+  return Math.floor(state.armyPower * 0.65) + b.def + airDef;
+}
+
+function getEffectiveNavyPower() {
+  return state.navyPower + state.modules.navy.atk * 5 + state.modules.navy.def * 3;
+}
+
+function getUsedBuildingSlots(prov) {
+  return (prov.factories || 0) + (prov.docks || 0) + (prov.infra || 0);
+}
+
+function findTechById(id) {
+  const all = [...TECH_ITEMS.army, ...TECH_ITEMS.navy, ...TECH_ITEMS.air];
+  return all.find(t => t.id === id) || null;
+}
+
+function startResearch(techId) {
+  if (isProcessingAction) return;
+  isProcessingAction = true;
+  try {
+    const tech = findTechById(techId);
+    if (!tech) return;
+    if (state.completedTechs.includes(techId)) return;
+    if (state.activeResearch.some(r => r.id === techId)) return;
+    if (tech.req && !state.completedTechs.includes(tech.req)) return;
+    if (state.activeResearch.length >= getMaxResearchSlots()) return;
+
+    state.activeResearch.push({
+      id: tech.id,
+      name: tech.name,
+      rem: tech.turns,
+      total: tech.turns
+    });
+    addLog(`研究開始：${tech.name}（${tech.turns}ターン）`);
+    saveGame(false);
+    renderAll();
+  } finally {
+    isProcessingAction = false;
   }
-
-  attackProvince(target.id, src);
 }
 
-function handleFleetClick(fleetId) {
-  if (mapView.didPan) return;
-  const fl = state.fleets.find(f => f.id === fleetId);
-  if (!fl) return;
-  state.navyPower += 8;
-  document.getElementById("mapInfoBox").textContent = `${fl.name}（${fl.ships}隻）が海域哨戒・砲撃支援を展開！海戦力 ${state.navyPower}。`;
-  log(`${fl.name}が哨戒支援を実施（海戦力 ${state.navyPower}）。`);
-  render();
-}
+function adjustModule(domain, stat, delta) {
+  if (isProcessingAction) return;
+  isProcessingAction = true;
+  try {
+    const mod = state.modules[domain];
+    if (!mod) return;
+    const totalUsed =
+      state.modules.navy.atk + state.modules.navy.def +
+      state.modules.air.atk + state.modules.air.def;
 
-function recruitDivision() {
-  if (state.pp < 10 || state.manpower < 2000) return;
-  state.pp -= 10;
-  state.manpower -= 2000;
-  state.armyPower += 18;
-  const home = state.provinces.find(p => p.id === state.selectedSourceProvId && p.owner === "madagascar")
-    || state.provinces.find(p => p.owner === "madagascar");
-  if (home) {
-    home.divisions += 1;
-    state.selectedSourceProvId = home.id;
-    log(`${home.name}に陸軍師団を1個編成（合計 ${getTotalPlayerDivisions()}個師団）。`);
+    if (delta > 0) {
+      if (totalUsed >= 10) return;
+      mod[stat]++;
+    } else {
+      if (mod[stat] <= 0) return;
+      mod[stat]--;
+    }
+    saveGame(false);
+    renderAll();
+  } finally {
+    isProcessingAction = false;
   }
-  render();
 }
 
-function buildShip() {
-  if (state.pp < 15 || getTotalDocks() < 1) return;
-  state.pp -= 15;
-  state.ships += 1;
-  const m = state.modules.navy;
-  state.navyPower += 8 + m.atk * 2 + m.def;
-  if (state.fleets.length > 0) state.fleets[0].ships += 1;
-  log(`海軍艦艇を1隻建造（合計 ${state.ships}隻 / 海戦力 ${state.navyPower}）。`);
-  render();
-}
+function selectFocus(nfId) {
+  if (isProcessingAction) return;
+  isProcessingAction = true;
+  try {
+    if (state.currentNF) return;
+    const nf = NF_LIST.find(x => x.id === nfId);
+    if (!nf) return;
+    if (state.completedNFs.includes(nfId)) return;
+    if (nf.req && !state.completedNFs.includes(nf.req)) return;
 
-function getAllTechs() {
-  return [...TECH_ITEMS.army, ...TECH_ITEMS.navy, ...TECH_ITEMS.air];
-}
-
-function startTech(id) {
-  const slots = getMaxResearchSlots();
-  if (state.activeResearch.length >= slots) return;
-  if (state.completedTechs.includes(id) || state.activeResearch.some(r => r.id === id)) return;
-  const tech = getAllTechs().find(t => t.id === id);
-  if (!tech) return;
-  if (tech.req && !state.completedTechs.includes(tech.req)) return;
-  state.activeResearch.push({ id: tech.id, progress: 0 });
-  log(`研究開始：${tech.name}`);
-  render();
-}
-
-function adjustMod(group, stat, delta) {
-  const m = state.modules[group];
-  const nextVal = m[stat] + delta;
-  if (nextVal < 0 || nextVal > 7) return;
-  const sum = m.atk + m.def + m.cost + delta;
-  if (sum < 0 || sum > 10) return;
-  m[stat] = nextVal;
-  if (group === "navy") {
-    state.navyPower = Math.max(20, state.ships * 8 + m.atk * 5 + m.def * 3);
+    state.currentNF = nf.id;
+    state.nfProgress = 0;
+    addLog(`国家方針を選択：${nf.name}（${nf.turns}ターン）`);
+    saveGame(false);
+    renderAll();
+  } finally {
+    isProcessingAction = false;
   }
-  render();
 }
 
-function startNF(id) {
-  if (state.currentNF || state.completedNFs.includes(id)) return;
-  const nf = NF_LIST.find(n => n.id === id);
-  if (!nf) return;
-  if (nf.req && !state.completedNFs.includes(nf.req)) return;
-  state.currentNF = id;
-  state.nfProgress = 0;
-  log(`方針着手：${nf.name}`);
-  render();
-}
+function applyFocusReward(nf) {
+  const eff = nf.eff || {};
+  if (eff.pp) state.pp += eff.pp;
+  if (eff.mp) state.manpower += eff.mp;
+  if (eff.army) state.armyPower += eff.army;
+  if (eff.navy) state.navyPower += eff.navy;
+  if (eff.ships) state.ships += eff.ships;
+  if (eff.slot) state.bonusSlots += eff.slot;
 
-function applyNFEffect(nf) {
-  const e = nf.eff || {};
-  const home = state.provinces.find(p => p.id === state.selectedBuildProvId && p.owner === "madagascar")
-    || state.provinces.find(p => p.owner === "madagascar");
-  if (e.pp) state.pp += e.pp;
-  if (e.fac && home) home.factories = Math.min(home.maxSlots + 4, (home.factories || 0) + e.fac);
-  if (e.dock && home) home.docks = Math.min(home.maxSlots + 2, (home.docks || 0) + e.dock);
-  if (e.mp) state.manpower += e.mp;
-  if (e.army) state.armyPower += e.army;
-  if (e.navy) state.navyPower += e.navy;
-  if (e.ships) {
-    state.ships += e.ships;
-    if (state.fleets.length > 0) state.fleets[0].ships += e.ships;
+  if (eff.div) {
+    const home = state.provinces.find(p => p.owner === "madagascar") || state.provinces[0];
+    if (home) home.divisions += eff.div;
   }
-  if (e.slot) {
-    state.bonusSlots = Math.min(3, (state.bonusSlots || 0) + e.slot);
+  if (eff.fac) {
+    const home = state.provinces.find(p => p.owner === "madagascar") || state.provinces[0];
+    if (home) home.factories = Math.min(home.maxSlots, home.factories + eff.fac);
   }
-  if (e.div && home) {
-    home.divisions += e.div;
+  if (eff.dock) {
+    const home = state.provinces.find(p => p.owner === "madagascar") || state.provinces[0];
+    if (home) home.docks = Math.min(home.maxSlots, home.docks + eff.dock);
   }
-  if (e.route) {
-    state.madagascarRoute = e.route;
+  if (eff.route) {
+    state.madagascarRoute = eff.route;
   }
-  if (Array.isArray(e.annex)) {
-    e.annex.forEach(pid => {
-      const p = state.provinces.find(x => x.id === pid);
-      if (p) {
-        p.owner = "madagascar";
-        p.enemyPower = 0;
-        p.divisions = Math.max(2, p.divisions);
+  if (Array.isArray(eff.annex)) {
+    eff.annex.forEach(pid => {
+      const target = state.provinces.find(p => p.id === pid);
+      if (target && target.owner !== "madagascar") {
+        target.owner = "madagascar";
+        target.enemyPower = 0;
+        target.divisions = Math.max(2, target.divisions);
       }
     });
   }
-  log(`方針完了：${nf.name}`);
+  addLog(`国家方針達成：${nf.name}`);
 }
 
-function attackProvince(provId, srcProv) {
-  const p = state.provinces.find(x => x.id === provId);
-  if (!p || p.owner === "madagascar") return;
-  const attackerDivs = srcProv && srcProv.divisions > 1 ? Math.max(1, Math.floor(srcProv.divisions / 2)) : 1;
-  const effectivePower = state.armyPower + attackerDivs * 14 + Math.round(state.navyPower * 0.35);
+function buildInProvince(provId, kind) {
+  if (isProcessingAction) return;
+  isProcessingAction = true;
+  try {
+    const prov = state.provinces.find(p => p.id === provId);
+    if (!prov || prov.owner !== "madagascar") return;
+    if (getUsedBuildingSlots(prov) >= prov.maxSlots) return;
 
-  if (effectivePower >= p.enemyPower) {
-    if (srcProv && srcProv.divisions > 1) {
-      srcProv.divisions -= attackerDivs;
+    const meta = FACTION_META[state.faction] || FACTION_META.madagascar;
+    if (kind === "factory") {
+      if (state.pp < 12 || state.builtFactoriesThisTurn >= meta.buildCap) return;
+      state.pp -= 12;
+      state.builtFactoriesThisTurn++;
+      prov.factories++;
+      addLog(`${prov.name} に軍需工場を建設（PP-12）。`);
+    } else if (kind === "dock") {
+      if (state.pp < 15 || state.builtDocksThisTurn >= meta.dockCap) return;
+      state.pp -= 15;
+      state.builtDocksThisTurn++;
+      prov.docks++;
+      addLog(`${prov.name} に造船所を建設（PP-15）。`);
+    } else if (kind === "infra") {
+      if (state.pp < 10) return;
+      state.pp -= 10;
+      prov.infra++;
+      prov.maxSlots += 2;
+      addLog(`${prov.name} のインフラを強化（最大スロット+2、PP-10）。`);
     }
-    state.armyPower = Math.max(30, state.armyPower - Math.round(p.enemyPower * 0.15));
-    p.owner = "madagascar";
-    p.enemyPower = 0;
-    p.divisions = attackerDivs;
-    state.selectedSourceProvId = p.id;
-    state.selectedBuildProvId = p.id;
-    const msg = `${p.name}を制圧（${attackerDivs}個師団展開）！`;
-    log(msg);
-    document.getElementById("mapInfoBox").textContent = msg;
-  } else {
-    if (srcProv && srcProv.divisions > 1) {
-      srcProv.divisions -= 1;
-      p.divisions = Math.max(1, p.divisions - 1);
-    }
-    state.armyPower = Math.max(20, state.armyPower - Math.round(state.armyPower * 0.12));
-    p.enemyPower = Math.max(20, p.enemyPower - Math.round(effectivePower * 0.35));
-    const msg = `${p.name}と交戦中（敵残存 ${p.enemyPower} / 敵${p.divisions}師団）。`;
-    log(msg);
-    document.getElementById("mapInfoBox").textContent = msg;
+    saveGame(false);
+    renderAll();
+  } finally {
+    isProcessingAction = false;
   }
-  render();
 }
 
-function applyProductionLines() {
-  clampProdLines();
-  const lines = state.prodLines;
-  const home = state.provinces.find(p => p.id === state.selectedBuildProvId && p.owner === "madagascar")
-    || state.provinces.find(p => p.owner === "madagascar");
-
-  const infGain = (lines.infantry || 0) * 5;
-  const armGain = (lines.armor || 0) * 8;
-  const airGain = (lines.air || 0) * 6;
-  const navyGain = (lines.navy || 0) * (6 + (state.modules.navy.atk || 0));
-
-  state.armyPower += infGain + armGain + airGain;
-  state.navyPower += navyGain;
-
-  if (home && (lines.infantry || 0) >= 4 && state.manpower >= 1500) {
-    home.divisions += 1;
-    state.manpower -= 1500;
-    log(`生産ライン完了：${home.name}に歩兵師団+1、陸戦力+${infGain + armGain + airGain}`);
-  } else if ((infGain + armGain + airGain) > 0 || navyGain > 0) {
-    log(`生産ライン稼働：陸戦力+${infGain + armGain + airGain}、海戦力+${navyGain}`);
+function adjustProdLine(lineKey, delta) {
+  if (isProcessingAction) return;
+  isProcessingAction = true;
+  try {
+    const cur = state.prodLines[lineKey] || 0;
+    const next = Math.max(0, Math.min(12, cur + delta));
+    const otherTotal = Object.entries(state.prodLines)
+      .filter(([k]) => k !== lineKey)
+      .reduce((s, [, v]) => s + v, 0);
+    const cap = Math.max(4, getTotalFactories() + getTotalDocks());
+    if (next + otherTotal > cap) return;
+    state.prodLines[lineKey] = next;
+    saveGame(false);
+    renderAll();
+  } finally {
+    isProcessingAction = false;
   }
+}
 
-  if ((lines.navy || 0) >= 2) {
-    state.ships += 1;
-    if (state.fleets.length > 0) state.fleets[0].ships += 1;
+function recruitDivision() {
+  if (isProcessingAction) return;
+  isProcessingAction = true;
+  try {
+    if (state.manpower < 3000 || state.pp < 8) return;
+    const home = state.provinces.find(p => p.id === state.selectedBuildProvId && p.owner === "madagascar")
+      || state.provinces.find(p => p.owner === "madagascar");
+    if (!home) return;
+    state.manpower -= 3000;
+    state.pp -= 8;
+    home.divisions++;
+    state.armyPower += 15;
+    addLog(`${home.name} に新規師団を編成しました。`);
+    saveGame(false);
+    renderAll();
+  } finally {
+    isProcessingAction = false;
+  }
+}
+
+function commissionShip() {
+  if (isProcessingAction) return;
+  isProcessingAction = true;
+  try {
+    if (getTotalDocks() <= 0 || state.pp < 12) return;
+    state.pp -= 12;
+    state.ships++;
+    state.navyPower += 12;
+    if (state.fleets.length > 0) state.fleets[0].ships++;
+    addLog(`新規艦艇1隻を就役させました。`);
+    saveGame(false);
+    renderAll();
+  } finally {
+    isProcessingAction = false;
+  }
+}
+
+function onProvinceClick(provId) {
+  const prov = state.provinces.find(p => p.id === provId);
+  if (!prov) return;
+
+  state.activeMarkerId = provId;
+  state.selectedBuildProvId = prov.owner === "madagascar" ? provId : state.selectedBuildProvId;
+
+  if (prov.owner === "madagascar" && prov.divisions > 0) {
+    state.selectedSourceProvId = provId;
+  }
+  renderAll();
+}
+
+function marchToSelected() {
+  if (isProcessingAction) return;
+  isProcessingAction = true;
+  try {
+    const src = state.provinces.find(p => p.id === state.selectedSourceProvId);
+    const dst = state.provinces.find(p => p.id === state.activeMarkerId);
+    if (!src || !dst || src.id === dst.id) return;
+    if (src.owner !== "madagascar" || src.divisions <= 1) {
+      addLog(`${src.name} には移動可能な予備師団がありません（最低1師団は防衛に残ります）。`);
+      renderAll();
+      return;
+    }
+
+    const inputEl = document.getElementById("marchCountInput");
+    const requested = Math.max(1, Math.min(src.divisions - 1, parseInt(inputEl?.value || "1", 10) || 1));
+
+    if (dst.owner === "madagascar") {
+      src.divisions -= requested;
+      dst.divisions += requested;
+      addLog(`${src.name} から ${dst.name} へ ${requested} 師団を再配置しました。`);
+      saveGame(false);
+      renderAll();
+      return;
+    }
+
+    // 敵領への進軍：連打で勝てないよう師団数＋攻撃力＋海軍支援と敵防衛戦力で解決
+    const atkStrength = requested * (28 + Math.floor(getEffectiveAttackPower() * 0.35)) + (state.navalSupportUsedThisTurn ? 45 : 0);
+    const defStrength = (dst.divisions || 1) * 32 + (dst.enemyPower || 120);
+
+    src.divisions -= requested;
+
+    if (atkStrength >= defStrength * 1.05) {
+      const survivors = Math.max(1, Math.round(requested * 0.75));
+      dst.owner = "madagascar";
+      dst.divisions = survivors;
+      dst.enemyPower = 0;
+      state.pp += 10;
+      addLog(`勝利！${dst.name} を占領（生還 ${survivors} 師団 / 攻撃力 ${atkStrength} vs 防衛 ${defStrength}）。`);
+    } else if (atkStrength >= defStrength * 0.75) {
+      const lostDivs = Math.max(1, Math.floor(requested * 0.6));
+      const survived = Math.max(0, requested - lostDivs);
+      if (survived > 0) src.divisions += survived;
+      dst.enemyPower = Math.max(40, Math.floor((dst.enemyPower || 120) * 0.65));
+      dst.divisions = Math.max(1, (dst.divisions || 1) - 1);
+      addLog(`激戦の末に撃退：${dst.name} の防衛力を削りました（攻撃 ${atkStrength} vs 防衛 ${defStrength}）。`);
+    } else {
+      addLog(`進軍失敗：${dst.name} の防衛線に阻まれました（攻撃 ${atkStrength} vs 防衛 ${defStrength}）。`);
+    }
+
+    saveGame(false);
+    renderAll();
+  } finally {
+    isProcessingAction = false;
+  }
+}
+
+function runNavalSupport() {
+  if (isProcessingAction) return;
+  isProcessingAction = true;
+  try {
+    if (state.navalSupportUsedThisTurn || state.ships <= 0) return;
+    const dst = state.provinces.find(p => p.id === state.activeMarkerId);
+    if (!dst || dst.owner === "madagascar") return;
+
+    state.navalSupportUsedThisTurn = true;
+    const bombardment = Math.floor(getEffectiveNavyPower() * 0.45);
+    dst.enemyPower = Math.max(20, (dst.enemyPower || 120) - bombardment);
+    addLog(`艦隊砲撃支援を実施：${dst.name} の防衛戦力を -${bombardment} 低下させました。`);
+    saveGame(false);
+    renderAll();
+  } finally {
+    isProcessingAction = false;
   }
 }
 
 function advanceTurn() {
-  state.turn += 1;
-  state.pp = Number((state.pp + 8).toFixed(1));
-  state.manpower += 400 + getTotalFactories() * 25;
-  state.builtFactoriesThisTurn = 0;
-  state.builtDocksThisTurn = 0;
+  if (isProcessingAction) return;
+  isProcessingAction = true;
+  try {
+    state.turn++;
+    state.navalSupportUsedThisTurn = false;
+    state.builtFactoriesThisTurn = 0;
+    state.builtDocksThisTurn = 0;
 
-  applyProductionLines();
+    const facCount = getTotalFactories();
+    const dockCount = getTotalDocks();
+    const ownedCount = state.provinces.filter(p => p.owner === "madagascar").length;
 
-  const doneRes = [];
-  state.activeResearch.forEach(item => {
-    const tech = getAllTechs().find(t => t.id === item.id);
-    if (!tech) return;
-    item.progress += 1;
-    if (item.progress >= tech.turns) {
-      state.completedTechs.push(tech.id);
-      if (TECH_ITEMS.navy.some(n => n.id === tech.id)) {
-        state.navyPower += tech.dmg + tech.def;
+    state.pp += 12 + ownedCount * 2;
+    state.manpower += 1800 + ownedCount * 400;
+    state.armyPower += (state.prodLines.infantry || 0) * 4 + (state.prodLines.armor || 0) * 8 + (state.prodLines.air || 0) * 5;
+    state.navyPower += dockCount * 3 + (state.prodLines.navy || 0) * 6;
+
+    // 生産ラインによる自動師団/艦艇補充（上限管理）
+    const infLine = state.prodLines.infantry || 0;
+    const armLine = state.prodLines.armor || 0;
+    if ((infLine + armLine) >= 5 && state.manpower >= 2000) {
+      const home = state.provinces.find(p => p.owner === "madagascar");
+      if (home) {
+        state.manpower -= 2000;
+        home.divisions++;
+        addLog(`生産ライン稼働により ${home.name} に1師団が配備されました。`);
+      }
+    }
+
+    // 研究進行
+    const nextResearch = [];
+    state.activeResearch.forEach(r => {
+      r.rem--;
+      if (r.rem <= 0) {
+        if (!state.completedTechs.includes(r.id)) {
+          state.completedTechs.push(r.id);
+        }
+        addLog(`研究完了：${r.name}！`);
       } else {
-        state.armyPower += tech.dmg + tech.def;
+        nextResearch.push(r);
       }
-      doneRes.push(item.id);
-      log(`研究完了：${tech.name}`);
-    }
-  });
-  state.activeResearch = state.activeResearch.filter(x => !doneRes.includes(x.id));
+    });
+    state.activeResearch = nextResearch;
 
-  if (state.currentNF) {
-    const nf = NF_LIST.find(n => n.id === state.currentNF);
-    if (nf) {
-      state.nfProgress += 1;
-      if (state.nfProgress >= nf.turns) {
-        state.completedNFs.push(nf.id);
-        const doneNf = nf;
-        state.currentNF = null;
-        state.nfProgress = 0;
-        applyNFEffect(doneNf);
+    // 国家方針進行
+    if (state.currentNF) {
+      const nf = NF_LIST.find(x => x.id === state.currentNF);
+      if (nf) {
+        state.nfProgress++;
+        if (state.nfProgress >= nf.turns) {
+          if (!state.completedNFs.includes(nf.id)) {
+            state.completedNFs.push(nf.id);
+          }
+          applyFocusReward(nf);
+          state.currentNF = null;
+          state.nfProgress = 0;
+        }
       }
     }
-  }
 
-  state.provinces.forEach(p => {
-    if (p.owner !== "madagascar") p.enemyPower += 5;
+    // 敵プロヴィンスの防衛力自然増強（毎ターン少しずつ手強くなる）
+    state.provinces.forEach(p => {
+      if (p.owner !== "madagascar") {
+        p.enemyPower = Math.min(999, (p.enemyPower || 120) + 12 + state.turn * 2);
+      }
+    });
+
+    addLog(`ターン${state.turn}へ進行（工場:${facCount} / 造船:${dockCount}）。`);
+    saveGame(false);
+    renderAll();
+  } finally {
+    isProcessingAction = false;
+  }
+}
+
+function changeFaction(newFaction) {
+  if (!FACTION_META[newFaction]) return;
+  state.faction = newFaction;
+  addLog(`操作陣営を ${FACTION_META[newFaction].label} に切り替えました。`);
+  saveGame(false);
+  renderAll();
+}
+
+function toggleWindow(id) {
+  document.querySelectorAll(".float-win").forEach(win => {
+    if (win.id === id) win.classList.toggle("open");
+    else win.classList.remove("open");
   });
-
-  render();
+  renderAll();
 }
 
-function renderMapNodes() {
-  const layer = document.getElementById("mapNodesLayer");
-  if (layer) {
-    layer.innerHTML = state.provinces.map(p => {
-      const cls = `map-node owner-${p.owner} ${state.activeMarkerId === p.id ? "selected" : ""}`;
-      const sub = p.owner === "madagascar" ? `工${p.factories}/枠${getUsedSlots(p)}/${p.maxSlots}` : `防${p.enemyPower}`;
-      return `<div class="${cls}" style="left:${p.xPct}%; top:${p.yPct}%;" onclick="handleNodeClick('${p.id}')">${p.name} (${sub})</div>`;
-    }).join("");
-  }
-
-  const divLayer = document.getElementById("divisionCountersLayer");
-  if (divLayer) {
-    divLayer.innerHTML = state.provinces
-      .filter(p => p.divisions > 0)
-      .map(p => {
-        const isEnemy = p.owner !== "madagascar";
-        const isSelected = !isEnemy && state.selectedSourceProvId === p.id;
-        return `
-          <div class="division-counter ${isEnemy ? "enemy" : ""} ${isSelected ? "selected-source" : ""}"
-               style="left:${p.xPct}%; top:${p.yPct}%;"
-               onclick="handleDivisionCounterClick('${p.id}')">
-            <span class="div-icon-box">⚔</span>
-            <span class="div-count-box">${p.divisions}</span>
-          </div>
-        `;
-      }).join("");
-  }
-
-  const fleetLayer = document.getElementById("fleetPinsLayer");
-  if (fleetLayer) {
-    fleetLayer.innerHTML = state.fleets.map(fl => `
-      <div class="fleet-pin" style="left:${fl.xPct}%; top:${fl.yPct}%;" onclick="handleFleetClick('${fl.id}')">
-        ⚓ ${fl.name} (${fl.ships}隻)
-      </div>
-    `).join("");
-  }
+function setTechTab(tab) {
+  state.activeTechTab = tab;
+  renderResearch();
 }
 
-function renderBuildWindow() {
-  clampProdLines();
-  const container = document.getElementById("buildContent");
-  const meta = FACTION_META[state.faction];
-  const totalFac = getTotalFactories();
-  const totalDocks = getTotalDocks();
-  const totalDivs = getTotalPlayerDivisions();
-  const ownedCount = state.provinces.filter(p => p.owner === "madagascar").length;
-  const ownedProvs = state.provinces.filter(p => p.owner === "madagascar");
-  const targetProv = ownedProvs.find(p => p.id === state.selectedBuildProvId) || ownedProvs[0];
-
-  if (state.buildTab === "province") {
-    const used = targetProv ? getUsedSlots(targetProv) : 0;
-    const remFac = Math.max(0, meta.buildCap - state.builtFactoriesThisTurn);
-    const remDock = Math.max(0, meta.dockCap - state.builtDocksThisTurn);
-    container.innerHTML = `
-      <div style="margin-bottom:8px;">
-        対象プロヴィンス：
-        <select onchange="selectBuildProv(this.value)">
-          ${ownedProvs.map(p => `<option value="${p.id}" ${targetProv && p.id === targetProv.id ? "selected" : ""}>${p.name}（枠 ${getUsedSlots(p)}/${p.maxSlots}・工${p.factories}・船${p.docks}・インフラLv.${p.infra || 1}）</option>`).join("")}
-        </select>
-        <span style="margin-left:8px;">今ターン建設枠：工<strong>${remFac}</strong> / 船<strong>${remDock}</strong></span>
-      </div>
-      ${targetProv ? `
-        <div class="grid-3">
-          <div class="prov-item">
-            <strong>軍需工場（1枠 / PP 15）</strong><br>
-            現在: <strong>${targetProv.factories}</strong> ／ スロット: <strong>${used}/${targetProv.maxSlots}</strong><br>
-            <button style="margin-top:6px;" ${state.builtFactoriesThisTurn >= meta.buildCap || state.pp < 15 || used >= targetProv.maxSlots ? "disabled" : ""} onclick="buildInProvince('${targetProv.id}', 'factory')">+1 軍需工場を建設</button>
-          </div>
-          <div class="prov-item">
-            <strong>海軍造船所（1枠 / PP 20）</strong><br>
-            現在: <strong>${targetProv.docks}</strong> ／ 占領地2以上（現在${ownedCount}）<br>
-            <button style="margin-top:6px;" ${state.builtDocksThisTurn >= meta.dockCap || state.pp < 20 || ownedCount < 2 || used >= targetProv.maxSlots ? "disabled" : ""} onclick="buildInProvince('${targetProv.id}', 'dock')">+1 造船所を建設</button>
-          </div>
-          <div class="prov-item">
-            <strong>インフラ強化（上限+2枠 / PP 12）</strong><br>
-            現在: <strong>Lv.${targetProv.infra || 1}/5</strong> ／ 最大枠: <strong>${targetProv.maxSlots}</strong><br>
-            <button style="margin-top:6px;" ${state.builtFactoriesThisTurn >= meta.buildCap || state.pp < 12 || (targetProv.infra || 1) >= 5 ? "disabled" : ""} onclick="buildInProvince('${targetProv.id}', 'infra')">+1 インフラ強化</button>
-          </div>
-        </div>
-      ` : "<div>自軍支配プロヴィンスがありません。</div>"}
-    `;
-    return;
-  }
-
-  if (state.buildTab === "lines") {
-    const lines = state.prodLines;
-    const landUsed = (lines.infantry || 0) + (lines.armor || 0) + (lines.air || 0);
-    container.innerHTML = `
-      <div style="margin-bottom:8px;">
-        軍需工場割当：<strong>${landUsed} / ${totalFac}</strong> ／ 造船所割当：<strong>${lines.navy || 0} / ${totalDocks}</strong>
-      </div>
-      <div class="grid-2">
-        <div class="line-box">
-          <strong>① 歩兵装備・野砲ライン</strong>（割当: <strong>${lines.infantry || 0}</strong> 工場）<br>
-          <small>毎ターン陸戦力+${(lines.infantry || 0) * 5}（4以上割当で歩兵師団+1）</small><br>
-          <button style="margin-top:6px;" onclick="adjustProdLine('infantry', -1)">-</button>
-          <button style="margin-top:6px;" onclick="adjustProdLine('infantry', 1)">+</button>
-        </div>
-        <div class="line-box">
-          <strong>② 戦車・対空砲ライン</strong>（割当: <strong>${lines.armor || 0}</strong> 工場）<br>
-          <small>毎ターン陸戦力+${(lines.armor || 0) * 8}</small><br>
-          <button style="margin-top:6px;" onclick="adjustProdLine('armor', -1)">-</button>
-          <button style="margin-top:6px;" onclick="adjustProdLine('armor', 1)">+</button>
-        </div>
-        <div class="line-box">
-          <strong>③ 戦闘機・CAS航空ライン</strong>（割当: <strong>${lines.air || 0}</strong> 工場）<br>
-          <small>毎ターン陸戦力+${(lines.air || 0) * 6}</small><br>
-          <button style="margin-top:6px;" onclick="adjustProdLine('air', -1)">-</button>
-          <button style="margin-top:6px;" onclick="adjustProdLine('air', 1)">+</button>
-        </div>
-        <div class="line-box">
-          <strong>④ 艦艇・潜水艇ライン</strong>（割当: <strong>${lines.navy || 0}</strong> 造船所）<br>
-          <small>毎ターン海戦力+${(lines.navy || 0) * (6 + (state.modules.navy.atk || 0))}（2以上割当で艦艇+1）</small><br>
-          <button style="margin-top:6px;" onclick="adjustProdLine('navy', -1)">-</button>
-          <button style="margin-top:6px;" onclick="adjustProdLine('navy', 1)">+</button>
-        </div>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = `
-    <div class="grid-2">
-      <div class="prov-item">
-        <strong>陸軍師団を編成</strong>（現在: <strong>${totalDivs}</strong> 個師団 ／ 必要: PP 10 + 人的 2,000）<br>
-        <button style="margin-top:6px;" ${state.pp < 10 || state.manpower < 2000 ? "disabled" : ""} onclick="recruitDivision()">+1 師団を編成</button>
-      </div>
-      <div class="prov-item">
-        <strong>海軍艦艇を建造</strong>（現在: <strong>${state.ships}</strong> 隻 ／ 海戦力: <strong>${state.navyPower}</strong> ／ 必要: PP 15 + 造船所1以上）<br>
-        <button style="margin-top:6px;" ${state.pp < 15 || totalDocks < 1 ? "disabled" : ""} onclick="buildShip()">+1 艦艇を建造</button>
-      </div>
-    </div>
-  `;
+function setNfTab(tab) {
+  state.nfTab = tab;
+  renderFocus();
 }
 
-function renderTechArea() {
-  const container = document.getElementById("techContent");
-  const slots = getMaxResearchSlots();
-
-  if (state.activeTechTab === "modules") {
-    container.innerHTML = ["navy", "air"].map(group => {
-      const m = state.modules[group];
-      const used = m.atk + m.def + m.cost;
-      const title = group === "navy" ? "海軍・潜水艇モジュール（10pt・各最大7）" : "空軍モジュール（10pt・各最大7）";
-      return `
-        <div class="mod-box" style="margin-bottom:8px;">
-          <strong>${title}</strong>（使用: <strong>${used} / 10</strong>）<br>
-          <div style="margin-top:6px;">
-            攻撃: <strong>${m.atk}</strong>/7
-            <button onclick="adjustMod('${group}','atk',-1)">-</button>
-            <button onclick="adjustMod('${group}','atk',1)">+</button>
-            ／ 防御: <strong>${m.def}</strong>/7
-            <button onclick="adjustMod('${group}','def',-1)">-</button>
-            <button onclick="adjustMod('${group}','def',1)">+</button>
-            ／ コスト減少: <strong>${m.cost}</strong>/7
-            <button onclick="adjustMod('${group}','cost',-1)">-</button>
-            <button onclick="adjustMod('${group}','cost',1)">+</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-    return;
-  }
-
-  const list = TECH_ITEMS[state.activeTechTab] || [];
-  container.innerHTML = `
-    <div style="margin-bottom:8px;">研究枠：<strong>${state.activeResearch.length} / ${slots}</strong></div>
-    <div class="grid-3">
-      ${list.map(t => {
-        const done = state.completedTechs.includes(t.id);
-        const active = state.activeResearch.find(r => r.id === t.id);
-        const reqOk = !t.req || state.completedTechs.includes(t.req);
-        const label = state.faction === "madagascar"
-          ? t.name.replace("歩兵銃", "南山銃").replace("戦車", "バオバブ戦車")
-          : t.name;
-        return `
-          <div class="res-item ${done ? "done" : active ? "active" : ""}">
-            <strong>${label}</strong> (${t.turns}T)<br>
-            <small>攻+${t.dmg} / 防+${t.def}</small><br>
-            ${done ? '<span class="badge done">完了</span>' :
-              active ? `<span class="badge">進行中 ${active.progress}/${t.turns}</span>` :
-              `<button style="margin-top:5px;" ${(!reqOk || state.activeResearch.length >= slots) ? "disabled" : ""} onclick="startTech('${t.id}')">${reqOk ? "研究開始" : "前提必要"}</button>`}
-          </div>
-        `;
-      }).join("")}
-    </div>
-  `;
+function setBuildTab(tab) {
+  state.buildTab = tab;
+  renderBuild();
 }
 
-function renderNF() {
-  const box = document.getElementById("activeFocusBox");
-  if (state.currentNF) {
-    const cur = NF_LIST.find(n => n.id === state.currentNF);
-    const pct = Math.min(100, Math.round((state.nfProgress / cur.turns) * 100));
-    box.innerHTML = `進行中：<strong>${cur.name}</strong>（${state.nfProgress}/${cur.turns}T）<div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>`;
+/* 地図パン・ズーム */
+let mapScale = 1.0;
+let mapTx = 0;
+let mapTy = 0;
+let isDraggingMap = false;
+let dragStartX = 0;
+let dragStartY = 0;
+
+function applyMapTransform() {
+  const canvas = document.getElementById("mapCanvas");
+  canvas.style.transform = `translate(${mapTx}px, ${mapTy}px) scale(${mapScale})`;
+}
+
+function setMapView(preset) {
+  const vp = document.getElementById("mapViewport");
+  const vw = vp.clientWidth || 1000;
+  const vh = vp.clientHeight || 600;
+  if (preset === "indian_ocean") {
+    mapScale = 2.1;
+    mapTx = -(CANVAS_W * 0.62 * mapScale - vw * 0.5);
+    mapTy = -(CANVAS_H * 0.58 * mapScale - vh * 0.5);
+  } else if (preset === "europe") {
+    mapScale = 2.3;
+    mapTx = -(CANVAS_W * 0.50 * mapScale - vw * 0.5);
+    mapTy = -(CANVAS_H * 0.25 * mapScale - vh * 0.5);
   } else {
-    box.innerHTML = `進行中：<strong>なし</strong>（完了済み: ${state.completedNFs.length} / ${NF_LIST.length}個）`;
+    mapScale = Math.min(vw / CANVAS_W, vh / CANVAS_H);
+    mapTx = (vw - CANVAS_W * mapScale) * 0.5;
+    mapTy = (vh - CANVAS_H * mapScale) * 0.5;
+  }
+  applyMapTransform();
+}
+
+function zoomAtCenter(factor) {
+  const vp = document.getElementById("mapViewport");
+  const vw = vp.clientWidth || 1000;
+  const vh = vp.clientHeight || 600;
+  const nextScale = Math.max(0.55, Math.min(3.5, mapScale * factor));
+  const cx = vw * 0.5;
+  const cy = vh * 0.5;
+  mapTx = cx - ((cx - mapTx) / mapScale) * nextScale;
+  mapTy = cy - ((cy - mapTy) / mapScale) * nextScale;
+  mapScale = nextScale;
+  applyMapTransform();
+}
+
+(function bindMapEvents() {
+  const vp = document.getElementById("mapViewport");
+  vp.addEventListener("mousedown", e => {
+    if (e.target.closest(".map-node, .division-counter, .fleet-pin")) return;
+    isDraggingMap = true;
+    vp.classList.add("dragging");
+    dragStartX = e.clientX - mapTx;
+    dragStartY = e.clientY - mapTy;
+  });
+  window.addEventListener("mousemove", e => {
+    if (!isDraggingMap) return;
+    mapTx = e.clientX - dragStartX;
+    mapTy = e.clientY - dragStartY;
+    applyMapTransform();
+  });
+  window.addEventListener("mouseup", () => {
+    isDraggingMap = false;
+    vp.classList.remove("dragging");
+  });
+  vp.addEventListener("wheel", e => {
+    e.preventDefault();
+    zoomAtCenter(e.deltaY < 0 ? 1.12 : 0.89);
+  }, { passive: false });
+})();
+
+/* ウィンドウドラッグ */
+let dragWinEl = null;
+let winOffsetX = 0;
+let winOffsetY = 0;
+
+function startDrag(e, winId) {
+  if (e.target.tagName === "BUTTON") return;
+  dragWinEl = document.getElementById(winId);
+  const rect = dragWinEl.getBoundingClientRect();
+  winOffsetX = e.clientX - rect.left;
+  winOffsetY = e.clientY - rect.top;
+}
+window.addEventListener("mousemove", e => {
+  if (!dragWinEl) return;
+  dragWinEl.style.left = Math.max(8, e.clientX - winOffsetX) + "px";
+  dragWinEl.style.top = Math.max(58, e.clientY - winOffsetY) + "px";
+  dragWinEl.style.right = "auto";
+});
+window.addEventListener("mouseup", () => {
+  dragWinEl = null;
+});
+
+function renderTopBar() {
+  document.getElementById("factionSelect").value = state.faction;
+  document.getElementById("dispTurn").textContent = state.turn;
+  document.getElementById("dispFaction").textContent = FACTION_META[state.faction]?.label || state.faction;
+  document.getElementById("dispDivisions").textContent = getTotalFriendlyDivisions();
+  document.getElementById("dispNavy").textContent = `${state.ships}隻 / 海戦力${getEffectiveNavyPower()}`;
+  document.getElementById("dispResSlots").textContent = `${state.activeResearch.length}/${getMaxResearchSlots()}`;
+  document.getElementById("dispPP").textContent = state.pp;
+  document.getElementById("dispFactories").textContent = `${getTotalFactories()}/${getTotalDocks()}`;
+  document.getElementById("dispManpower").textContent = state.manpower.toLocaleString();
+  document.getElementById("dispArmyPower").textContent = getEffectiveAttackPower();
+}
+
+function renderMap() {
+  const nodesLayer = document.getElementById("mapNodesLayer");
+  const divsLayer = document.getElementById("divisionCountersLayer");
+  const fleetsLayer = document.getElementById("fleetPinsLayer");
+
+  nodesLayer.innerHTML = state.provinces.map(p => {
+    const cls = `map-node owner-${p.owner || "other"} ${state.activeMarkerId === p.id ? "selected" : ""}`;
+    return `<div class="${cls}" style="left:${p.xPct}%;top:${p.yPct}%;" onclick="onProvinceClick('${p.id}')">${p.name}</div>`;
+  }).join("");
+
+  divsLayer.innerHTML = state.provinces.map(p => {
+    const isEnemy = p.owner !== "madagascar";
+    const isSrc = !isEnemy && state.selectedSourceProvId === p.id;
+    const count = isEnemy ? (p.divisions || 1) : (p.divisions || 0);
+    return `
+      <div class="division-counter ${isEnemy ? "enemy" : ""} ${isSrc ? "selected-source" : ""}"
+           style="left:${p.xPct}%;top:${p.yPct}%;"
+           onclick="onProvinceClick('${p.id}')">
+        <div class="div-icon-box">⚔</div>
+        <div class="div-count-box">${count}</div>
+      </div>
+    `;
+  }).join("");
+
+  fleetsLayer.innerHTML = state.fleets.map(f => {
+    return `<div class="fleet-pin" style="left:${f.xPct}%;top:${f.yPct}%;">⚓ ${f.name} (${f.ships})</div>`;
+  }).join("");
+
+  const src = state.provinces.find(p => p.id === state.selectedSourceProvId);
+  const dst = state.provinces.find(p => p.id === state.activeMarkerId);
+  const infoBox = document.getElementById("mapInfoBox");
+
+  if (dst) {
+    const ownerText = dst.owner === "madagascar" ? "自軍領" : `敵領（防衛戦力:${dst.enemyPower || 120} / 師団:${dst.divisions || 1}）`;
+    const srcText = src ? `${src.name}（駐留:${src.divisions}師団）` : "未選択";
+    infoBox.innerHTML = `移動元: <strong>${srcText}</strong> → 対象: <strong>${dst.name}</strong> [${ownerText}] ｜ 自軍攻撃力: <strong>${getEffectiveAttackPower()}</strong> / 防衛力: <strong>${getEffectiveDefensePower()}</strong>`;
   }
 
-  const list = NF_LIST.filter(n => n.faction === state.nfTab);
-  document.getElementById("focusList").innerHTML = `<div class="grid-2">` + list.map(nf => {
-    const done = state.completedNFs.includes(nf.id);
-    const active = state.currentNF === nf.id;
-    const reqOk = !nf.req || state.completedNFs.includes(nf.req);
-    const reqName = nf.req ? (NF_LIST.find(x => x.id === nf.req)?.name || nf.req) : "なし";
+  document.getElementById("btnMarchSelected").disabled = !src || !dst || src.id === dst.id || src.owner !== "madagascar" || src.divisions <= 1;
+  document.getElementById("btnNavalStrike").disabled = state.navalSupportUsedThisTurn || !dst || dst.owner === "madagascar";
+}
+
+function renderResearch() {
+  const box = document.getElementById("techContent");
+  const tab = state.activeTechTab;
+
+  if (tab === "modules") {
+    const used = state.modules.navy.atk + state.modules.navy.def + state.modules.air.atk + state.modules.air.def;
+    const rem = Math.max(0, 10 - used);
+    box.innerHTML = `
+      <div style="margin-bottom:8px;">残り配分ポイント: <strong>${rem} / 10 pt</strong></div>
+      <div class="grid-2">
+        <div class="mod-box">
+          <strong>⚓ 海軍モジュール</strong>
+          <div style="margin-top:6px;">攻撃: <strong>${state.modules.navy.atk}</strong> <button onclick="adjustModule('navy','atk',1)">+</button> <button onclick="adjustModule('navy','atk',-1)">-</button></div>
+          <div style="margin-top:6px;">防御: <strong>${state.modules.navy.def}</strong> <button onclick="adjustModule('navy','def',1)">+</button> <button onclick="adjustModule('navy','def',-1)">-</button></div>
+        </div>
+        <div class="mod-box">
+          <strong>✈ 空軍モジュール</strong>
+          <div style="margin-top:6px;">攻撃: <strong>${state.modules.air.atk}</strong> <button onclick="adjustModule('air','atk',1)">+</button> <button onclick="adjustModule('air','atk',-1)">-</button></div>
+          <div style="margin-top:6px;">防御: <strong>${state.modules.air.def}</strong> <button onclick="adjustModule('air','def',1)">+</button> <button onclick="adjustModule('air','def',-1)">-</button></div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const list = TECH_ITEMS[tab] || [];
+  const slotsFull = state.activeResearch.length >= getMaxResearchSlots();
+
+  let activeHtml = "";
+  if (state.activeResearch.length > 0) {
+    activeHtml = `<div style="margin-bottom:10px;">` + state.activeResearch.map(r => {
+      const pct = Math.max(5, Math.min(100, Math.round(((r.total - r.rem) / r.total) * 100)));
+      return `<div class="res-item active"><strong>${r.name}</strong>（残り ${r.rem} ターン）<div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+    }).join("") + `</div>`;
+  }
+
+  box.innerHTML = activeHtml + `<div class="grid-3">` + list.map(t => {
+    const done = state.completedTechs.includes(t.id);
+    const running = state.activeResearch.some(r => r.id === t.id);
+    const reqMet = !t.req || state.completedTechs.includes(t.req);
+    const canStart = !done && !running && reqMet && !slotsFull;
+    const reqName = t.req ? (findTechById(t.req)?.name || t.req) : "なし";
     return `
-      <div class="focus-item ${done ? "done" : active ? "active" : ""}">
-        <strong>${nf.name}</strong> (${nf.turns}T)<br>
-        <small>${nf.desc}</small><br>
-        <small style="color:#94a3b8;">前提: ${reqName}</small><br>
-        ${done ? '<span class="badge done">完了</span>' :
-          active ? '<span class="badge">進行中</span>' :
-          `<button style="margin-top:5px;" ${(!reqOk || state.currentNF) ? "disabled" : ""} onclick="startNF('${nf.id}')">${reqOk ? "方針選択" : "前提必要"}</button>`}
+      <div class="res-item ${done ? "done" : running ? "active" : ""}">
+        <div><strong>${t.name}</strong></div>
+        <div style="color:#cbd5e1;margin-top:2px;">期間: ${t.turns}T / 攻+${t.dmg} 防+${t.def}</div>
+        <div style="color:#94a3b8;font-size:11px;">前提: ${reqName}</div>
+        <div style="margin-top:6px;">
+          ${done
+            ? `<span class="badge done">研究完了</span>`
+            : running
+              ? `<span class="badge">進行中</span>`
+              : `<button ${canStart ? "" : "disabled"} onclick="startResearch('${t.id}')">研究開始</button>`}
+        </div>
       </div>
     `;
   }).join("") + `</div>`;
 }
 
-function render() {
-  clampProdLines();
-  const meta = FACTION_META[state.faction];
-  const slots = getMaxResearchSlots();
-  const totalFac = getTotalFactories();
-  const totalDocks = getTotalDocks();
-  const totalDivs = getTotalPlayerDivisions();
-  document.getElementById("factionSelect").value = state.faction;
-  document.getElementById("dispTurn").textContent = state.turn;
-  document.getElementById("dispFaction").textContent = meta.label;
-  document.getElementById("dispDivisions").textContent = `${totalDivs}個`;
-  document.getElementById("dispNavy").textContent = `${state.ships}隻 / 海戦力${state.navyPower}`;
-  document.getElementById("dispResSlots").textContent = `${state.activeResearch.length}/${slots}`;
-  document.getElementById("dispPP").textContent = Math.floor(state.pp);
-  document.getElementById("dispFactories").textContent = `${totalFac}/${totalDocks}`;
-  document.getElementById("dispManpower").textContent = state.manpower.toLocaleString();
-  document.getElementById("dispArmyPower").textContent = state.armyPower;
+function renderFocus() {
+  const curNf = state.currentNF ? NF_LIST.find(x => x.id === state.currentNF) : null;
+  document.getElementById("activeFocusBox").innerHTML = curNf
+    ? `進行中：<strong>${curNf.name}</strong>（${state.nfProgress} / ${curNf.turns} ターン）`
+    : `進行中：<strong>なし</strong>（路線: ${state.madagascarRoute}）`;
 
-  renderMapNodes();
-  renderBuildWindow();
-  renderTechArea();
-  renderNF();
-  document.getElementById("eventLog").innerHTML = state.logs.map(l => `<div>${l}</div>`).join("");
+  const list = NF_LIST.filter(x => x.faction === state.nfTab);
+  document.getElementById("focusList").innerHTML = `<div class="grid-3">` + list.map(nf => {
+    const done = state.completedNFs.includes(nf.id);
+    const active = state.currentNF === nf.id;
+    const reqMet = !nf.req || state.completedNFs.includes(nf.req);
+    const canPick = !done && !active && !state.currentNF && reqMet;
+    const reqTitle = nf.req ? (NF_LIST.find(y => y.id === nf.req)?.name || nf.req) : "なし";
+    return `
+      <div class="focus-item ${done ? "done" : active ? "active" : ""}">
+        <div><strong>${nf.name}</strong></div>
+        <div style="color:#cbd5e1;margin-top:3px;">${nf.desc}</div>
+        <div style="color:#94a3b8;font-size:11px;margin-top:2px;">期間: ${nf.turns}T / 前提: ${reqTitle}</div>
+        <div style="margin-top:6px;">
+          ${done
+            ? `<span class="badge done">達成済み</span>`
+            : active
+              ? `<span class="badge">進行中</span>`
+              : `<button ${canPick ? "" : "disabled"} onclick="selectFocus('${nf.id}')">方針採用</button>`}
+        </div>
+      </div>
+    `;
+  }).join("") + `</div>`;
 }
 
-initMapPanZoom();
+function renderBuild() {
+  const box = document.getElementById("buildContent");
+  const meta = FACTION_META[state.faction] || FACTION_META.madagascar;
+
+  if (state.buildTab === "lines") {
+    const totalLines = Object.values(state.prodLines).reduce((s, v) => s + v, 0);
+    const cap = Math.max(4, getTotalFactories() + getTotalDocks());
+    const defs = [
+      { key: "infantry", label: "歩兵生産ライン" },
+      { key: "armor", label: "機甲・戦車ライン" },
+      { key: "air", label: "航空機ライン" },
+      { key: "navy", label: "艦艇建造ライン" }
+    ];
+    box.innerHTML = `
+      <div style="margin-bottom:8px;">稼働ライン合計: <strong>${totalLines} / ${cap}</strong>（工場＋造船所上限）</div>
+      <div class="grid-2">` + defs.map(d => {
+        const val = state.prodLines[d.key] || 0;
+        return `
+          <div class="line-box">
+            <strong>${d.label}</strong>
+            <div style="margin-top:6px;">割当: <strong>${val}</strong>
+              <button ${totalLines >= cap ? "disabled" : ""} onclick="adjustProdLine('${d.key}',1)">+</button>
+              <button ${val <= 0 ? "disabled" : ""} onclick="adjustProdLine('${d.key}',-1)">-</button>
+            </div>
+          </div>
+        `;
+      }).join("") + `</div>`;
+    return;
+  }
+
+  if (state.buildTab === "forces") {
+    const home = state.provinces.find(p => p.id === state.selectedBuildProvId && p.owner === "madagascar")
+      || state.provinces.find(p => p.owner === "madagascar");
+    box.innerHTML = `
+      <div class="grid-2">
+        <div class="prov-item">
+          <strong>⚔ 新規師団編成</strong>
+          <div style="margin-top:4px;color:#cbd5e1;">配備先: ${home ? home.name : "なし"} / コスト: 人的3,000・PP8</div>
+          <div style="margin-top:6px;">
+            <button ${!home || state.manpower < 3000 || state.pp < 8 ? "disabled" : ""} onclick="recruitDivision()">師団を編成(+1)</button>
+          </div>
+        </div>
+        <div class="prov-item">
+          <strong>⚓ 新規艦艇就役</strong>
+          <div style="margin-top:4px;color:#cbd5e1;">造船所: ${getTotalDocks()} / コスト: PP12</div>
+          <div style="margin-top:6px;">
+            <button ${getTotalDocks() <= 0 || state.pp < 12 ? "disabled" : ""} onclick="commissionShip()">艦艇を就役(+1)</button>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const ownedProvs = state.provinces.filter(p => p.owner === "madagascar");
+  box.innerHTML = `
+    <div style="margin-bottom:8px;color:#cbd5e1;">
+      今ターン建設数: 工場 <strong>${state.builtFactoriesThisTurn}/${meta.buildCap}</strong> ｜ 造船所 <strong>${state.builtDocksThisTurn}/${meta.dockCap}</strong>
+    </div>
+    <div class="grid-2">` + ownedProvs.map(p => {
+      const used = getUsedBuildingSlots(p);
+      const free = Math.max(0, p.maxSlots - used);
+      return `
+        <div class="prov-item">
+          <strong>${p.name}</strong>（スロット: ${used}/${p.maxSlots}・空き${free}）
+          <div style="color:#cbd5e1;margin-top:3px;">工場:${p.factories} / 造船所:${p.docks} / インフラ:${p.infra} / 師団:${p.divisions}</div>
+          <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;">
+            <button ${free <= 0 || state.pp < 12 || state.builtFactoriesThisTurn >= meta.buildCap ? "disabled" : ""} onclick="buildInProvince('${p.id}','factory')">工場(PP12)</button>
+            <button ${free <= 0 || state.pp < 15 || state.builtDocksThisTurn >= meta.dockCap ? "disabled" : ""} onclick="buildInProvince('${p.id}','dock')">造船(PP15)</button>
+            <button ${state.pp < 10 ? "disabled" : ""} onclick="buildInProvince('${p.id}','infra')">インフラ(PP10)</button>
+          </div>
+        </div>
+      `;
+    }).join("") + `</div>`;
+}
+
+function renderLog() {
+  document.getElementById("eventLog").innerHTML = state.logs.map(line => `<div>${line}</div>`).join("");
+}
+
+function renderAll() {
+  renderTopBar();
+  renderMap();
+  renderResearch();
+  renderFocus();
+  renderBuild();
+  renderLog();
+}
+
 setMapView("world");
-render();
+renderAll();
 </script>
 </body>
 </html>
