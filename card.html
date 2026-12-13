@@ -36,34 +36,34 @@
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-    padding: 24px;
+    padding: 20px;
     text-align: center;
   }
   .game-logo {
-    font-size: clamp(2.6rem, 6vw, 4.8rem);
+    font-size: clamp(2.4rem, 5.5vw, 4.4rem);
     font-weight: 900;
     letter-spacing: 0.14em;
     color: #fff;
     text-shadow: 0 0 24px rgba(212, 175, 55, 0.7), 0 4px 12px rgba(0,0,0,0.9);
     border-top: 3px solid var(--border-gold);
     border-bottom: 3px solid var(--border-gold);
-    padding: 16px 36px;
-    margin-bottom: 28px;
+    padding: 14px 32px;
+    margin-bottom: 22px;
     background: rgba(15, 22, 34, 0.75);
   }
   .setup-box {
     background: var(--bg-panel);
     border: 1px solid var(--border-gold);
     border-radius: 12px;
-    padding: 24px;
-    max-width: 840px;
+    padding: 22px;
+    max-width: 900px;
     width: 100%;
     box-shadow: 0 12px 32px rgba(0,0,0,0.6);
   }
   .setup-section-title {
-    font-size: 1rem;
+    font-size: 0.96rem;
     color: var(--border-gold);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     font-weight: bold;
     letter-spacing: 0.08em;
   }
@@ -72,7 +72,7 @@
     gap: 10px;
     justify-content: center;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
     flex-wrap: wrap;
   }
   .text-input {
@@ -82,32 +82,38 @@
     background: #101722;
     color: #fff;
     font-size: 0.92rem;
-    min-width: 220px;
+    min-width: 240px;
   }
   .faction-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-    gap: 12px;
-    margin-bottom: 22px;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
   }
-  .faction-btn {
+  .format-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .faction-btn, .format-btn {
     background: var(--bg-card);
     border: 2px solid var(--border-subtle);
     border-radius: 10px;
-    padding: 14px 12px;
+    padding: 12px 10px;
     color: var(--text-main);
     cursor: pointer;
     text-align: left;
     transition: all 0.18s;
   }
-  .faction-btn:hover { transform: translateY(-2px); border-color: #88a4c7; }
-  .faction-btn.selected {
+  .faction-btn:hover, .format-btn:hover { transform: translateY(-2px); border-color: #88a4c7; }
+  .faction-btn.selected, .format-btn.selected {
     border-color: var(--border-gold);
     background: #27374f;
     box-shadow: 0 0 15px rgba(212, 175, 55, 0.35);
   }
-  .faction-btn h3 { font-size: 1.05rem; margin-bottom: 6px; }
-  .faction-btn p { font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; }
+  .faction-btn h3, .format-btn h3 { font-size: 0.98rem; margin-bottom: 5px; }
+  .faction-btn p, .format-btn p { font-size: 0.75rem; color: var(--text-muted); line-height: 1.38; }
 
   .mode-buttons {
     display: flex;
@@ -120,7 +126,7 @@
     border-radius: 8px;
     border: none;
     font-weight: bold;
-    font-size: 0.96rem;
+    font-size: 0.95rem;
     cursor: pointer;
     transition: 0.15s;
   }
@@ -128,25 +134,25 @@
     background: linear-gradient(135deg, #e5c158, #b88a1e);
     color: #111;
   }
-  .btn-gold:hover { filter: brightness(1.1); }
+  .btn-gold:hover:not(:disabled) { filter: brightness(1.1); }
   .btn-primary {
     background: #2b6cb0;
     color: #fff;
     border: 1px solid #4299e1;
   }
-  .btn-primary:hover { background: #3182ce; }
+  .btn-primary:hover:not(:disabled) { background: #3182ce; }
   .btn-secondary {
     background: #2d3748;
     color: #e2e8f0;
     border: 1px solid #4a5568;
   }
-  .btn-secondary:hover { background: #4a5568; }
+  .btn-secondary:hover:not(:disabled) { background: #4a5568; }
   .btn-danger {
     background: #9b2c2c;
     color: #fff;
     border: 1px solid #f56565;
   }
-  .btn-danger:hover { background: #c53030; }
+  .btn-danger:hover:not(:disabled) { background: #c53030; }
   button:disabled {
     opacity: 0.45;
     cursor: not-allowed;
@@ -177,7 +183,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     flex-wrap: wrap;
   }
   .order-pill {
@@ -199,7 +205,7 @@
   .resource-bar {
     display: flex;
     gap: 10px;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     font-weight: bold;
     flex-wrap: wrap;
     align-items: center;
@@ -211,14 +217,11 @@
     border: 1px solid #2c3b52;
   }
 
-  /* 他陣営エリア（上段・3枠） */
+  /* 他陣営エリア（上段・参加人数に応じて自動分割） */
   .opponents-row {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 8px;
-  }
-  @media (max-width: 900px) {
-    .opponents-row { grid-template-columns: 1fr; }
   }
   .opp-board {
     background: rgba(23, 32, 46, 0.9);
@@ -226,6 +229,14 @@
     border-radius: 8px;
     padding: 8px;
     position: relative;
+  }
+  .opp-board.ally-board {
+    border-color: #48bb78;
+    background: rgba(20, 42, 36, 0.9);
+  }
+  .opp-board.boss-board {
+    border-color: #f56565;
+    box-shadow: 0 0 12px rgba(245, 101, 101, 0.25);
   }
   .opp-board.eliminated {
     opacity: 0.45;
@@ -235,11 +246,18 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     margin-bottom: 6px;
     border-bottom: 1px solid #2b3a50;
     padding-bottom: 4px;
     gap: 6px;
+    flex-wrap: wrap;
+  }
+  .team-badge {
+    font-size: 0.68rem;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: bold;
   }
   .opp-cards-mini {
     display: flex;
@@ -285,7 +303,6 @@
     align-items: flex-start;
   }
 
-  /* 建造物バフ一覧チップ */
   .building-buffs-strip {
     margin-top: 8px;
     background: rgba(19, 32, 51, 0.9);
@@ -299,7 +316,7 @@
 
   /* ポケカ風カードデザイン */
   .tcg-card {
-    width: 122px;
+    width: 126px;
     background: linear-gradient(145deg, #273549, #182230);
     border: 2px solid #526a8a;
     border-radius: 8px;
@@ -317,7 +334,10 @@
   }
   .tcg-card.king-card { border-color: #f1c40f; box-shadow: 0 0 10px rgba(241,196,15,0.3); }
   .tcg-card.building-card { border-color: #63b3ed; }
-  .tcg-card.acted { opacity: 0.72; }
+  .tcg-card.queued-atk {
+    border-color: #fc8181;
+    box-shadow: 0 0 12px rgba(252, 129, 129, 0.55);
+  }
   .card-top {
     display: flex;
     justify-content: space-between;
@@ -330,7 +350,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 80px;
+    max-width: 82px;
   }
   .card-hp { color: #fc8181; }
   .card-art {
@@ -360,6 +380,11 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .card-tag.queued-tag {
+    background: #742a2a;
+    color: #fed7d7;
+    font-weight: bold;
   }
 
   /* ミニカード（他陣営用） */
@@ -402,6 +427,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    align-items: center;
   }
   .dock-btn {
     padding: 8px 12px;
@@ -409,7 +435,7 @@
     border: 1px solid #4a6282;
     background: #233145;
     color: #fff;
-    font-size: 0.84rem;
+    font-size: 0.83rem;
     font-weight: bold;
     cursor: pointer;
   }
@@ -599,10 +625,10 @@
     border-color: #f6e05e;
   }
   .cine-card.lunge-right {
-    animation: lungeRight 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    animation: lungeRight 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2);
   }
   .cine-card.hit-shake {
-    animation: hitShake 0.45s ease-in-out;
+    animation: hitShake 0.42s ease-in-out;
     border-color: #fc8181;
     box-shadow: 0 0 24px rgba(252, 129, 129, 0.85);
   }
@@ -631,7 +657,7 @@
   .cine-hp-fill {
     height: 100%;
     background: linear-gradient(90deg, #e53e3e, #48bb78);
-    transition: width 0.45s ease-out;
+    transition: width 0.4s ease-out;
   }
   .damage-popup {
     position: absolute;
@@ -646,7 +672,7 @@
     pointer-events: none;
   }
   .damage-popup.show {
-    animation: dmgPop 0.8s ease-out forwards;
+    animation: dmgPop 0.75s ease-out forwards;
   }
   .cine-caption {
     font-size: 0.95rem;
@@ -709,9 +735,33 @@
       </button>
     </div>
 
-    <div class="setup-section-title">3. 対戦モードを選択</div>
+    <div class="setup-section-title">3. 対戦フォーマットを選択</div>
+    <div class="format-grid" id="format-select-grid">
+      <button class="format-btn selected" data-format="ffa4" onclick="selectFormat('ffa4')">
+        <h3>⚔ 4人乱戦（個人戦）</h3>
+        <p>4陣営による三つ巴＋1の個人バトルロイヤル。</p>
+      </button>
+      <button class="format-btn" data-format="ffa3" onclick="selectFormat('ffa3')">
+        <h3>🔱 3人乱戦（個人戦）</h3>
+        <p>自陣営＋ランダム2陣営による3人バトルロイヤル。</p>
+      </button>
+      <button class="format-btn" data-format="2v2" onclick="selectFormat('2v2')">
+        <h3>🤝 2対2 チーム戦</h3>
+        <p>自陣営＋味方1陣営 vs 敵2陣営。味方は攻撃不可・勝利共有。</p>
+      </button>
+      <button class="format-btn" data-format="1v3_solo" onclick="selectFormat('1v3_solo')">
+        <h3>👑 1対3（自分が単独ボス）</h3>
+        <p>自分が1人 vs 敵3陣営！初期資源2倍・第2時代開始・全軍超強化ハンデ。</p>
+      </button>
+      <button class="format-btn" data-format="1v3_coop" onclick="selectFormat('1v3_coop')">
+        <h3>🛡 1対3（3人でボス討伐）</h3>
+        <p>自陣営＋味方2陣営で、超強化ハンデを持つ巨大ボス1陣営を討伐！</p>
+      </button>
+    </div>
+
+    <div class="setup-section-title">4. 対戦モードを開始</div>
     <div class="mode-buttons">
-      <button class="btn-gold" onclick="startGame('ai')">AI対戦を開始（4人乱戦）</button>
+      <button class="btn-gold" onclick="startGame('ai')">AI対戦を開始</button>
       <button class="btn-primary" onclick="openLobbyModal()">Cloudflare KV オンラインロビー</button>
     </div>
   </div>
@@ -723,6 +773,7 @@
   <div class="top-bar">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <strong style="color:var(--border-gold);letter-spacing:0.08em;">AGE OF NANZAN</strong>
+      <span id="format-display" class="order-pill" style="border-color:#d4af37;color:#ffe885;">4人乱戦</span>
       <span id="round-display" class="order-pill">ラウンド 1</span>
       <span id="era-display" class="order-pill" style="border-color:#63b3ed;">第1時代（ウラン未解禁）</span>
       <span id="sync-badge" class="order-pill" style="border-color:#68d391;color:#9ae6b4;">ローカルAI</span>
@@ -733,7 +784,7 @@
     <div class="resource-bar" id="player-resource-bar"></div>
   </div>
 
-  <!-- 他3陣営ボード -->
+  <!-- 他陣営ボード（味方・敵を表示） -->
   <div class="opponents-row" id="opponents-row"></div>
 
   <!-- ポケカ風・自陣営バトル場 -->
@@ -752,7 +803,7 @@
     <div style="display:flex;flex-direction:column;gap:8px;">
       <div class="zone-box">
         <div class="zone-label">
-          <span>バトル場（前衛 → 敵前衛のみ攻撃可）</span>
+          <span>バトル場（前衛：最大3体 / クリックで攻撃予約）</span>
           <span id="aura-indicator" style="color:#68d391;"></span>
         </div>
         <div class="card-row" id="player-active-zone"></div>
@@ -760,7 +811,7 @@
 
       <div class="zone-box">
         <div class="zone-label">
-          <span>ベンチ（後衛 → 敵前衛・後衛を攻撃可 / 前衛後衛全滅後に建造物可）</span>
+          <span>ベンチ（後衛：最大4体 / クリックで攻撃予約）</span>
           <span>最大4体</span>
         </div>
         <div class="card-row" id="player-bench-zone"></div>
@@ -771,8 +822,9 @@
   <!-- 下段：アクションドック＆バトルログ＆チャット -->
   <div class="bottom-deck">
     <div class="action-dock">
-      <div style="font-size:0.8rem;color:var(--border-gold);font-weight:bold;">
-        ルール：前衛は前衛のみ / 後衛は前衛・後衛のみ / 前衛・後衛全滅で建造物攻撃可（歴史的建造物は建設中ずっと効果発動！）
+      <div style="font-size:0.8rem;color:var(--border-gold);font-weight:bold;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <span>各ユニットをクリックして攻撃先を予約 → ターン終了時に一括攻撃！（前衛＞後衛＞建造物の順に着弾）</span>
+        <span id="queued-summary" style="color:#fc8181;">攻撃予約: 0体</span>
       </div>
       <div class="dock-buttons">
         <button class="dock-btn" id="btn-deploy" onclick="openDeployWindow()">＋ ユニット召喚・配置</button>
@@ -781,7 +833,7 @@
         <button class="dock-btn" id="btn-refine" onclick="openRefineWindow()">☢ ウラン精錬</button>
         <button class="dock-btn" id="btn-shop" onclick="openShopWindow()">🎒 ショップ・装備</button>
         <button class="dock-btn nuke-btn" id="btn-nuke" onclick="openNukeWindow()">☢ 第4時代・核攻撃</button>
-        <button class="btn-gold" style="margin-left:auto;padding:8px 18px;font-size:0.9rem;" id="btn-end-turn" onclick="endPlayerTurn()">ターン終了 ▶</button>
+        <button class="btn-gold" style="margin-left:auto;padding:8px 18px;font-size:0.9rem;" id="btn-end-turn" onclick="endPlayerTurn()">ターン終了（攻撃一括実行） ▶</button>
       </div>
     </div>
 
@@ -804,7 +856,7 @@
 <!-- ==================== バトル演出カットインオーバーレイ ==================== -->
 <div id="battle-cinematic">
   <div class="cinematic-stage">
-    <div class="cinematic-banner" id="cine-banner">⚔ 戦闘開始！</div>
+    <div class="cinematic-banner" id="cine-banner">⚔ 一斉攻撃フェイズ！</div>
     <div class="cinematic-duel">
       <div class="cine-card attacker" id="cine-left-card">
         <div style="font-size:0.74rem;color:#f6e05e;font-weight:bold;" id="cine-left-faction">攻撃側</div>
@@ -853,6 +905,14 @@ const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
   </svg>`
 );
 
+const FORMAT_LABELS = {
+  ffa4: "4人乱戦（個人戦）",
+  ffa3: "3人乱戦（個人戦）",
+  "2v2": "2対2 チーム戦",
+  "1v3_solo": "1対3 レイド戦（単独ボス）",
+  "1v3_coop": "1対3 レイド戦（3人討伐側）"
+};
+
 const FACTIONS = {
   nanzan: {
     id: "nanzan",
@@ -862,15 +922,15 @@ const FACTIONS = {
     king: {
       name: "ナンザンヒイラギ王",
       img: "黄金の瞳のレムリア王者.png",
-      hp: 120, maxHp: 120, atk: 35, range: "melee", isKing: true, equipSlots: 3
+      hp: 120, maxHp: 120, atk: 35, range: "melee", isKing: true, equipSlots: 3, evoStep: 0
     },
     units: {
-      melee0: { id: "melee0", name: "知性なしワオキツネザル", role: "近接・基本", range: "melee", era: 1, cost: { gold: 3, wood: 2, magic: 1, uranium: 0 }, hp: 45, atk: 18, img: "バオバブの大地を駆けるワオキツネザル.png", nextEvo: "melee1" },
-      melee1: { id: "melee1", name: "ワオキツネザル（1進化）", role: "近接・1進化", range: "melee", era: 2, cost: { gold: 4, wood: 3, magic: 3, uranium: 1 }, hp: 80, atk: 32, img: "サバンナの凶戦士レムール.png", nextEvo: "melee2" },
-      melee2: { id: "melee2", name: "ワオキツネザル（2進化）", role: "近接・2進化", range: "melee", era: 3, cost: { gold: 6, wood: 4, magic: 5, uranium: 2 }, hp: 125, atk: 50, img: "黄金の瞳のレムリア王者.png", nextEvo: null },
-      ranged0: { id: "ranged0", name: "樹冠の弓斥候・魔導射手", role: "遠距離・基本", range: "ranged", era: 1, cost: { gold: 4, wood: 3, magic: 2, uranium: 0 }, hp: 42, atk: 22, img: "炎の戦場を射抜く森の射手.png", nextEvo: "ranged1" },
-      ranged1: { id: "ranged1", name: "森影の魔導弓兵（1進化）", role: "遠距離・1進化", range: "ranged", era: 2, cost: { gold: 5, wood: 4, magic: 4, uranium: 1 }, hp: 72, atk: 36, img: "魔法の矢を放つレムールの英雄.png", nextEvo: "ranged2" },
-      ranged2: { id: "ranged2", name: "聖樹の精霊射手（2進化）", role: "遠距離・2進化", range: "ranged", era: 3, cost: { gold: 7, wood: 5, magic: 6, uranium: 2 }, hp: 105, atk: 54, img: "Gemini_Generated_Image_ex43gkex43gkex43.jpeg", nextEvo: null }
+      melee0: { id: "melee0", name: "知性なしワオキツネザル", role: "近接・基本", range: "melee", era: 1, evoStep: 0, cost: { gold: 3, wood: 2, magic: 1, uranium: 0 }, hp: 45, atk: 18, img: "バオバブの大地を駆けるワオキツネザル.png", nextEvo: "melee1" },
+      melee1: { id: "melee1", name: "ワオキツネザル（1進化）", role: "近接・1進化", range: "melee", era: 2, evoStep: 1, cost: { gold: 4, wood: 3, magic: 3, uranium: 1 }, hp: 80, atk: 32, img: "サバンナの凶戦士レムール.png", nextEvo: "melee2" },
+      melee2: { id: "melee2", name: "ワオキツネザル（2進化）", role: "近接・2進化", range: "melee", era: 3, evoStep: 2, cost: { gold: 6, wood: 4, magic: 5, uranium: 2 }, hp: 125, atk: 50, img: "黄金の瞳のレムリア王者.png", nextEvo: null },
+      ranged0: { id: "ranged0", name: "樹冠の弓斥候・魔導射手", role: "遠距離・基本", range: "ranged", era: 1, evoStep: 0, cost: { gold: 4, wood: 3, magic: 2, uranium: 0 }, hp: 42, atk: 22, img: "炎の戦場を射抜く森の射手.png", nextEvo: "ranged1" },
+      ranged1: { id: "ranged1", name: "森影の魔導弓兵（1進化）", role: "遠距離・1進化", range: "ranged", era: 2, evoStep: 1, cost: { gold: 5, wood: 4, magic: 4, uranium: 1 }, hp: 72, atk: 36, img: "魔法の矢を放つレムールの英雄.png", nextEvo: "ranged2" },
+      ranged2: { id: "ranged2", name: "聖樹の精霊射手（2進化）", role: "遠距離・2進化", range: "ranged", era: 3, evoStep: 2, cost: { gold: 7, wood: 5, magic: 6, uranium: 2 }, hp: 105, atk: 54, img: "Gemini_Generated_Image_ex43gkex43gkex43.jpeg", nextEvo: null }
     },
     buildings: [
       { era: 1, name: "王立キツネザル闘技場", route: "攻め", hp: 90, img: "バオバブの闘技場と獣戦士たち.png", shortBuff: "前衛攻+6 / 毎T金+1", effect: { meleeAtk: 6, gold: 1 }, desc: "【常時効果】前衛ユニットの攻撃力+6、毎ターン開始時に金+1" },
@@ -962,9 +1022,10 @@ const NUKE_CARD = {
 };
 
 /* =========================================================
- * 2. 状態・ユーザー名・Cloudflare KV 同期管理
+ * 2. 状態・フォーマット選択・Cloudflare KV 同期管理
  * ========================================================= */
 let selectedPlayerFaction = "nanzan";
+let selectedFormat = "ffa4"; // ffa4 | ffa3 | 2v2 | 1v3_solo | 1v3_coop
 let playerUsername = "ヒイラギ司令官";
 let playerId = "p_" + Math.random().toString(36).slice(2, 10);
 let gameMode = "ai";
@@ -981,6 +1042,7 @@ let uidCounter = 1;
 let selectedTwoResources = [];
 let forcedModalLock = false;
 let isCinematicPlaying = false;
+let actionBusy = false;
 
 function nextUid() { return "u_" + (uidCounter++); }
 
@@ -998,10 +1060,18 @@ function selectFaction(fid) {
   });
 }
 
+function selectFormat(fmt) {
+  selectedFormat = fmt;
+  document.querySelectorAll(".format-btn").forEach(btn => {
+    btn.classList.toggle("selected", btn.dataset.format === fmt);
+  });
+}
+
 function getDefaultLocalRoom(roomId) {
   return {
     roomId,
     started: false,
+    format: selectedFormat,
     turnOrder: ["nanzan", "axis", "allies", "soviet"],
     players: {},
     messages: [],
@@ -1065,6 +1135,7 @@ async function kvRequest(method, payload = null) {
       });
     } else if (payload.type === "start") {
       room.started = true;
+      room.format = payload.format || selectedFormat;
       if (Array.isArray(payload.turnOrder)) room.turnOrder = payload.turnOrder;
     }
     if (bc) bc.postMessage({ roomId: onlineRoomId, room });
@@ -1085,7 +1156,7 @@ async function openLobbyModal() {
   getUsername();
   const html = `
     <p style="font-size:0.84rem;color:#cbd5e0;margin-bottom:10px;">
-      Cloudflare KV（<code>/api/lobby</code>）と同期してロビー参加者・チャット・対戦操作を共有します。
+      Cloudflare KV（<code>/api/lobby</code>）と同期して参加者・チャット・フォーマット（${FORMAT_LABELS[selectedFormat]}）を共有します。
     </p>
     <div style="background:#0f1722;padding:12px;border-radius:8px;border:1px solid #33445e;margin-bottom:12px;">
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -1093,7 +1164,7 @@ async function openLobbyModal() {
         <input id="lobby-room-id" class="text-input" style="min-width:160px;flex:1;" type="text" maxlength="64" value="${escapeAttr(onlineRoomId)}" placeholder="ルームID" />
         <button class="btn-primary" onclick="joinKvLobby()">入室・同期</button>
       </div>
-      <div id="lobby-status" style="font-size:0.78rem;color:#68d391;">陣営: ${FACTIONS[selectedPlayerFaction].name}</div>
+      <div id="lobby-status" style="font-size:0.78rem;color:#68d391;">陣営: ${FACTIONS[selectedPlayerFaction].name} / 形式: ${FORMAT_LABELS[selectedFormat]}</div>
     </div>
     <div id="lobby-players-list" style="background:#101722;padding:10px;border-radius:8px;border:1px solid #2c3b52;margin-bottom:12px;font-size:0.82rem;">
       「入室・同期」を押すとルーム参加者一覧が表示されます。
@@ -1133,7 +1204,7 @@ async function joinKvLobby() {
   if (statusEl) {
     statusEl.textContent = kvAvailable
       ? `Cloudflare KV 同期中（ルーム: ${onlineRoomId}）`
-      : `ローカル同期モード（ルーム: ${onlineRoomId} ※KV未接続時は別タブ/ローカルで動作）`;
+      : `ローカル同期モード（ルーム: ${onlineRoomId}）`;
   }
   renderLobbyPlayers(room);
   startPolling();
@@ -1153,9 +1224,11 @@ function renderLobbyPlayers(room) {
 
 async function startOnlineMatch() {
   await joinKvLobby();
-  const order = shuffleArray(["nanzan", "axis", "allies", "soviet"]);
+  const baseOrder = buildParticipantList(selectedPlayerFaction, selectedFormat);
+  const order = shuffleArray([...baseOrder]);
   await kvRequest("POST", {
     type: "start",
+    format: selectedFormat,
     turnOrder: order
   });
   closeModal();
@@ -1223,33 +1296,50 @@ function applyRemoteAction(item) {
     addLog(`🌐 [${item.username}] 資源を2つ選択`);
   } else if (act.type === "deploy") {
     const tpl = FACTIONS[actor.id]?.units?.[act.unitKey];
-    if (tpl) {
+    if (tpl && canAfford(actor.resources, tpl.cost)) {
       payCost(actor.resources, tpl.cost);
-      const u = {
-        ...tpl,
-        uid: nextUid(),
-        hp: tpl.hp + actor.classUpgradeLevel * 12,
-        maxHp: tpl.hp + actor.classUpgradeLevel * 12,
-        atk: tpl.atk + actor.classUpgradeLevel * 6,
-        equips: [],
-        acted: false
-      };
+      const u = createUnitFromTemplate(actor, tpl);
       if (actor.active.filter(x => x.hp > 0).length < 3) actor.active.push(u);
-      else actor.bench.push(u);
+      else if (actor.bench.filter(x => x.hp > 0).length < 4) actor.bench.push(u);
       addLog(`🌐 [${item.username}] 「${u.name}」を召喚`);
     }
-  } else if (act.type === "attack") {
-    const opp = state.players[act.targetPlayerId];
-    if (opp) {
-      if (act.targetType === "unit") {
-        const t = [...opp.active, ...opp.bench].find(u => u.uid === act.targetUid);
-        if (t) t.hp = Math.max(0, t.hp - act.dmg);
-      } else {
-        const b = opp.buildings.find(x => x.uid === act.targetUid);
-        if (b) b.hp = Math.max(0, b.hp - act.dmg);
+  } else if (act.type === "evolve") {
+    const target = [...actor.active, ...actor.bench].find(u => u.uid === act.uid && u.hp > 0 && u.nextEvo);
+    if (target) {
+      const nextTemplate = FACTIONS.nanzan.units[target.nextEvo];
+      const evoCost = getLemurEvoCost(nextTemplate);
+      if (nextTemplate && actor.era >= nextTemplate.era && canAfford(actor.resources, evoCost)) {
+        payCost(actor.resources, evoCost);
+        applyEvolutionStats(actor, target, nextTemplate);
+        addLog(`🌐 [${item.username}] 「${target.name}」へ進化`);
       }
-      addLog(`🌐 [${item.username}] ${opp.name} へ ${act.dmg} ダメージ`);
     }
+  } else if (act.type === "upgrade_all") {
+    const lv = actor.classUpgradeLevel;
+    const cost = getClassUpgradeCost(lv);
+    if (canAfford(actor.resources, cost)) {
+      payCost(actor.resources, cost);
+      actor.classUpgradeLevel++;
+      [...actor.active, ...actor.bench].forEach(u => {
+        u.maxHp += 12;
+        u.hp += 12;
+        u.atk += 6;
+      });
+      addLog(`🌐 [${item.username}] 兵科一括強化 Lv.${actor.classUpgradeLevel}`);
+    }
+  } else if (act.type === "batch_attack") {
+    (act.strikes || []).forEach(st => {
+      const opp = state.players[st.targetPlayerId];
+      if (!opp || isFriendly(actor, opp)) return;
+      if (st.targetType === "unit") {
+        const t = [...opp.active, ...opp.bench].find(u => u.uid === st.targetUid);
+        if (t) t.hp = Math.max(0, t.hp - st.dmg);
+      } else {
+        const b = opp.buildings.find(x => x.uid === st.targetUid);
+        if (b) b.hp = Math.max(0, b.hp - st.dmg);
+      }
+    });
+    addLog(`🌐 [${item.username}] 一斉攻撃を実行！`);
   } else if (act.type === "end_turn") {
     advanceTurnIndex();
   }
@@ -1303,8 +1393,55 @@ function renderChatMessages(messages) {
 }
 
 /* =========================================================
- * 3. 歴史的建造物のパッシブ効果集計ヘルパー
+ * 3. チーム判定・ハンデ設定・建造物パッシブ集計
  * ========================================================= */
+function buildParticipantList(playerFaction, fmt) {
+  const all = ["nanzan", "axis", "allies", "soviet"];
+  const others = shuffleArray(all.filter(f => f !== playerFaction));
+  if (fmt === "ffa3") {
+    return [playerFaction, others[0], others[1]];
+  }
+  return [playerFaction, ...others];
+}
+
+function isFriendly(p1, p2) {
+  if (!p1 || !p2) return false;
+  if (p1.id === p2.id) return true;
+  if (p1.team && p2.team && p1.team === p2.team) return true;
+  return false;
+}
+
+function createUnitFromTemplate(player, tpl) {
+  const handicapHpMult = player.isRaidBoss ? 1.4 : 1.0;
+  const handicapAtkBonus = player.isRaidBoss ? 15 : 0;
+  const bonusHp = player.classUpgradeLevel * 12;
+  const bonusAtk = player.classUpgradeLevel * 6 + handicapAtkBonus;
+  const finalHp = Math.round((tpl.hp + bonusHp) * handicapHpMult);
+  return {
+    ...tpl,
+    uid: nextUid(),
+    hp: finalHp,
+    maxHp: finalHp,
+    atk: tpl.atk + bonusAtk,
+    equips: [],
+    queuedTargetId: null
+  };
+}
+
+function applyEvolutionStats(player, unit, nextTemplate) {
+  const handicapHpMult = player.isRaidBoss ? 1.4 : 1.0;
+  const handicapAtkBonus = player.isRaidBoss ? 15 : 0;
+  const finalHp = Math.round(nextTemplate.hp * handicapHpMult);
+  unit.id = nextTemplate.id;
+  unit.name = nextTemplate.name;
+  unit.img = nextTemplate.img;
+  unit.maxHp = finalHp;
+  unit.hp = finalHp;
+  unit.atk = nextTemplate.atk + handicapAtkBonus;
+  unit.evoStep = nextTemplate.evoStep;
+  unit.nextEvo = nextTemplate.nextEvo;
+}
+
 function getBuildingBonuses(player) {
   const sum = {
     gold: 0,
@@ -1337,17 +1474,48 @@ function getBuildingBonuses(player) {
     sum.descriptions.push(`🏛 <strong>${b.name}</strong>：${b.shortBuff}`);
   });
 
+  if (player.isRaidBoss) {
+    sum.gold += 3;
+    sum.wood += 3;
+    sum.magic += 2;
+    sum.uranium += 2;
+    sum.regen += 8;
+    sum.descriptions.unshift(`👑 <strong>1対3単独ボスハンデ</strong>：毎T全資源+3(ウラン+2)・毎T回復+8・全軍超強化`);
+  }
+
   return sum;
 }
 
+function getLemurEvoCost(nextTemplate) {
+  return {
+    gold: 3,
+    wood: 2,
+    magic: 3,
+    uranium: nextTemplate.era >= 2 ? (nextTemplate.era >= 3 ? 2 : 1) : 0
+  };
+}
+
+function getClassUpgradeCost(lv) {
+  return {
+    gold: 5 + lv * 2,
+    wood: 4 + lv * 2,
+    magic: 2 + lv,
+    uranium: 1 + lv
+  };
+}
+
 /* =========================================================
- * 4. ゲーム初期化・ターン進行・建造物パッシブ適用
+ * 4. ゲーム初期化・ターン進行・ターン終了時一括攻撃
  * ========================================================= */
 function startGame(mode, customOrder = null) {
   gameMode = mode;
+  actionBusy = false;
+  isCinematicPlaying = false;
   getUsername();
   document.getElementById("title-screen").style.display = "none";
   document.getElementById("game-screen").style.display = "flex";
+
+  document.getElementById("format-display").textContent = FORMAT_LABELS[selectedFormat] || selectedFormat;
 
   const badge = document.getElementById("sync-badge");
   const roomLbl = document.getElementById("chat-room-label");
@@ -1360,64 +1528,117 @@ function startGame(mode, customOrder = null) {
     roomLbl.textContent = "ソロ";
   }
 
-  const order = ["nanzan", "axis", "allies", "soviet"];
+  const participants = Array.isArray(customOrder) && customOrder.length >= 3
+    ? [...customOrder]
+    : buildParticipantList(selectedPlayerFaction, selectedFormat);
+
+  const others = participants.filter(id => id !== selectedPlayerFaction);
+  const teamMap = {};
+  let raidBossId = null;
+
+  if (selectedFormat === "2v2") {
+    teamMap[selectedPlayerFaction] = "TEAM_A";
+    teamMap[others[0]] = "TEAM_A";
+    teamMap[others[1]] = "TEAM_B";
+    teamMap[others[2]] = "TEAM_B";
+  } else if (selectedFormat === "1v3_solo") {
+    raidBossId = selectedPlayerFaction;
+    teamMap[selectedPlayerFaction] = "SOLO_BOSS";
+    others.forEach(id => { teamMap[id] = "HUNTERS"; });
+  } else if (selectedFormat === "1v3_coop") {
+    raidBossId = others[0];
+    teamMap[raidBossId] = "SOLO_BOSS";
+    teamMap[selectedPlayerFaction] = "HUNTERS";
+    teamMap[others[1]] = "HUNTERS";
+    teamMap[others[2]] = "HUNTERS";
+  } else {
+    // 個人戦（ffa4 / ffa3）
+    participants.forEach(id => { teamMap[id] = "SOLO_" + id; });
+  }
+
   const players = {};
 
-  order.forEach(fid => {
+  participants.forEach(fid => {
     const fData = FACTIONS[fid];
-    const startBuilding = { ...fData.buildings[0], uid: nextUid(), maxHp: fData.buildings[0].hp };
+    const isBoss = fid === raidBossId;
+    const bHpMult = isBoss ? 1.5 : 1.0;
+
+    const startBuilding = {
+      ...fData.buildings[0],
+      uid: nextUid(),
+      hp: Math.round(fData.buildings[0].hp * bHpMult),
+      maxHp: Math.round(fData.buildings[0].hp * bHpMult)
+    };
+
+    const buildings = [startBuilding];
+    if (isBoss) {
+      // 1対3単独側は第2時代開始＋第2時代建造物1棟を初期保有
+      const era2B = fData.buildings.find(b => b.era === 2);
+      if (era2B) {
+        buildings.push({
+          ...era2B,
+          uid: nextUid(),
+          hp: Math.round(era2B.hp * bHpMult),
+          maxHp: Math.round(era2B.hp * bHpMult)
+        });
+      }
+    }
+
     const pObj = {
       id: fid,
       name: fData.name,
       displayName: fid === selectedPlayerFaction ? `${playerUsername}（${fData.name}）` : fData.name,
       isHuman: fid === selectedPlayerFaction,
+      team: teamMap[fid],
+      isRaidBoss: isBoss,
       eliminated: false,
-      era: 1,
+      era: isBoss ? 2 : 1,
       classUpgradeLevel: 0,
       globalAtkBonus: 0,
       hasLeadShield: false,
-      resources: { gold: 8, wood: 8, magic: 4, uranium: 0 },
-      buildings: [startBuilding],
+      resources: isBoss
+        ? { gold: 16, wood: 16, magic: 8, uranium: 4 }
+        : { gold: 8, wood: 8, magic: 4, uranium: 0 },
+      buildings,
       active: [],
       bench: []
     };
 
     if (fid === "nanzan") {
+      const kHp = Math.round(fData.king.hp * (isBoss ? 1.4 : 1.0));
       pObj.active.push({
         ...fData.king,
         uid: nextUid(),
+        hp: kHp,
+        maxHp: kHp,
+        atk: fData.king.atk + (isBoss ? 15 : 0),
         equips: [],
-        acted: false
+        queuedTargetId: null
       });
-      pObj.bench.push({
-        ...fData.units.melee0,
-        uid: nextUid(),
-        maxHp: fData.units.melee0.hp,
-        equips: [],
-        acted: false
-      });
+      pObj.bench.push(createUnitFromTemplate(pObj, fData.units.melee0));
     } else {
       const firstUnitKey = Object.keys(fData.units)[0];
-      const uTemplate = fData.units[firstUnitKey];
-      pObj.active.push({
-        ...uTemplate,
-        uid: nextUid(),
-        maxHp: uTemplate.hp,
-        equips: [],
-        acted: false
-      });
+      pObj.active.push(createUnitFromTemplate(pObj, fData.units[firstUnitKey]));
+      if (isBoss) {
+        const secondKey = Object.keys(fData.units)[1];
+        if (secondKey) pObj.bench.push(createUnitFromTemplate(pObj, fData.units[secondKey]));
+      }
     }
     players[fid] = pObj;
   });
 
   state = {
+    format: selectedFormat,
     round: 1,
-    turnOrder: Array.isArray(customOrder) && customOrder.length === 4 ? [...customOrder] : shuffleArray([...order]),
+    turnOrder: Array.isArray(customOrder) && customOrder.length >= 3 ? [...customOrder] : shuffleArray([...participants]),
     turnIndex: 0,
     players
   };
 
-  addLog(`=== AGE OF NANZAN 開戦！（参加者: ${playerUsername}） ===`);
+  addLog(`=== AGE OF NANZAN 開戦！【${FORMAT_LABELS[selectedFormat]}】 ===`);
+  if (raidBossId) {
+    addLog(`👑 1対3レイドハンデ発動：${FACTIONS[raidBossId].name} が超強化状態で参戦！`);
+  }
   addLog(`第1ラウンド行動順: ${state.turnOrder.map(id => FACTIONS[id].name).join(" → ")}`);
   beginTurn();
 }
@@ -1443,23 +1664,40 @@ function getCurrentActorId() {
   return state.turnOrder[state.turnIndex];
 }
 
+function checkVictoryConditions() {
+  const alivePlayers = Object.values(state.players).filter(p => !p.eliminated);
+  if (alivePlayers.length === 0) return "引き分け";
+
+  const aliveTeams = new Set(alivePlayers.map(p => p.team));
+  if (aliveTeams.size <= 1) {
+    const winTeam = [...aliveTeams][0];
+    const winners = alivePlayers.map(p => p.displayName || p.name).join(" ＆ ");
+    if (state.format === "2v2") {
+      return `${winTeam === "TEAM_A" ? "味方チーム" : "敵チーム"}（${winners}）`;
+    }
+    if (state.format === "1v3_solo" || state.format === "1v3_coop") {
+      return `${winTeam === "SOLO_BOSS" ? "単独ボス陣営" : "3陣営連合"}（${winners}）`;
+    }
+    return winners;
+  }
+  return null;
+}
+
 function beginTurn() {
   checkEliminations();
-  const aliveIds = Object.keys(state.players).filter(id => !state.players[id].eliminated);
-  if (aliveIds.length <= 1) {
-    const winner = aliveIds[0] ? FACTIONS[aliveIds[0]].name : "引き分け";
-    openModal("決着！", `<h3 style="color:var(--border-gold);margin-bottom:10px;">勝者：${winner}</h3><button class="btn-gold" onclick="location.reload()">タイトルへ戻る</button>`, false);
+  const winnerText = checkVictoryConditions();
+  if (winnerText) {
+    openModal("🏆 決着！", `<h3 style="color:var(--border-gold);margin-bottom:12px;">勝者：${winnerText}</h3><button class="btn-gold" onclick="location.reload()">タイトルへ戻る</button>`, false);
     return;
   }
 
   const actorId = getCurrentActorId();
   const actor = state.players[actorId];
-  if (actor.eliminated) {
+  if (!actor || actor.eliminated) {
     advanceTurnIndex();
     return;
   }
 
-  // 基本収入 ＋ 歴史的建造物のパッシブ収入
   const inc = FACTIONS[actorId].income;
   const bBonus = getBuildingBonuses(actor);
   actor.resources.gold += inc.gold + bBonus.gold;
@@ -1471,12 +1709,11 @@ function beginTurn() {
     actor.resources.uranium = 0;
   }
 
-  // 行動フラグと王のオーラ回復 ＋ 建造物の毎ターン回復効果
   const allUnits = [...actor.active, ...actor.bench];
   const hasKing = actorId === "nanzan" && allUnits.some(u => u.isKing && u.hp > 0);
   const totalRegen = (hasKing ? 10 : 0) + bBonus.regen;
   allUnits.forEach(u => {
-    u.acted = false;
+    u.queuedTargetId = null;
     if (totalRegen > 0) {
       u.hp = Math.min(u.maxHp, u.hp + totalRegen);
     }
@@ -1493,9 +1730,9 @@ function beginTurn() {
       if (pick === "magic") actor.resources.magic += 3;
       if (pick === "uranium") actor.resources.uranium += 2;
     }
-    setTimeout(() => runAiTurn(actor), 600);
+    setTimeout(() => runAiTurn(actor), 550);
   } else {
-    addLog(`【${playerUsername}のターン】建造物ボーナス反映済。資源を2つ選択してください。`);
+    addLog(`【${playerUsername}のターン】内政完了。資源を2つ選択し、攻撃予約をセットしてください。`);
     openForcedResourceModal();
   }
 }
@@ -1563,10 +1800,164 @@ function confirmTwoResourcePick() {
   renderAll();
 }
 
-function endPlayerTurn() {
-  if (getCurrentActorId() !== selectedPlayerFaction || isCinematicPlaying) return;
-  publishAction({ type: "end_turn" });
-  advanceTurnIndex();
+/* =========================================================
+ * 5. ターン終了時の一括攻撃処理（全ユニット共通・前衛優先）
+ * ========================================================= */
+async function endPlayerTurn() {
+  if (getCurrentActorId() !== selectedPlayerFaction || isCinematicPlaying || actionBusy) return;
+  actionBusy = true;
+  try {
+    const me = state.players[selectedPlayerFaction];
+    await resolveBatchAttacks(me);
+    publishAction({ type: "end_turn" });
+    advanceTurnIndex();
+  } finally {
+    actionBusy = false;
+  }
+}
+
+async function resolveBatchAttacks(attackerPlayer) {
+  const allUnits = [
+    ...attackerPlayer.active.filter(u => u.hp > 0 && u.queuedTargetId).map(u => ({ u, zoneLabel: "前衛" })),
+    ...attackerPlayer.bench.filter(u => u.hp > 0 && u.queuedTargetId).map(u => ({ u, zoneLabel: "後衛" }))
+  ];
+
+  if (allUnits.length === 0) return;
+
+  addLog(`⚔ 【一斉攻撃フェイズ】${attackerPlayer.displayName || attackerPlayer.name} の予約ユニット ${allUnits.length}体 が攻撃開始！`);
+  const recordedStrikes = [];
+
+  for (const { u: atkUnit, zoneLabel } of allUnits) {
+    if (atkUnit.hp <= 0) continue;
+
+    let opp = state.players[atkUnit.queuedTargetId];
+    if (!opp || opp.eliminated || isFriendly(attackerPlayer, opp)) {
+      const validEnemies = Object.values(state.players).filter(p => !p.eliminated && !isFriendly(attackerPlayer, p));
+      opp = validEnemies[0] || null;
+    }
+    atkUnit.queuedTargetId = null;
+    if (!opp) continue;
+
+    const dmg = getEffectiveAtk(attackerPlayer, atkUnit);
+    const leftHpBefore = atkUnit.hp;
+    let leftHpAfter = atkUnit.hp;
+    let counterDmg = 0;
+
+    // 全ユニット共通ルール：前衛がいれば前衛のみ → 前衛全滅で後衛 → 後衛も全滅で建造物
+    const oppFront = opp.active.filter(u => u.hp > 0);
+    const oppBack = opp.bench.filter(u => u.hp > 0);
+
+    if (oppFront.length > 0) {
+      const target = oppFront[0];
+      const rightHpBefore = target.hp;
+      target.hp = Math.max(0, target.hp - dmg);
+      const rightHpAfter = target.hp;
+
+      if (target.hp > 0) {
+        counterDmg = Math.floor(getEffectiveAtk(opp, target) * 0.4);
+        atkUnit.hp = Math.max(0, atkUnit.hp - counterDmg);
+        leftHpAfter = atkUnit.hp;
+      }
+
+      if (attackerPlayer.isHuman || opp.isHuman) {
+        await playBattleCinematic({
+          bannerText: `⚔ 一斉攻撃（${zoneLabel}突撃）！`,
+          leftFaction: attackerPlayer.name,
+          leftName: atkUnit.name,
+          leftImg: atkUnit.img,
+          leftHpBefore,
+          leftHpAfter,
+          leftMaxHp: atkUnit.maxHp,
+          leftDmgTaken: counterDmg,
+          rightFaction: opp.name,
+          rightName: target.name,
+          rightImg: target.img,
+          rightHpBefore,
+          rightHpAfter,
+          rightMaxHp: target.maxHp,
+          rightDmgTaken: dmg,
+          captionStart: `${atkUnit.name} が ${opp.name} の前衛 ${target.name} へ攻撃！`,
+          captionImpact: `💥 ${target.name} に ${dmg} ダメージ！`,
+          captionCounter: counterDmg > 0 ? `↩ ${target.name} の反撃！ ${atkUnit.name} に ${counterDmg} ダメージ！` : ""
+        });
+      }
+
+      addLog(`⚔ ${attackerPlayer.name} の${zoneLabel} ${atkUnit.name} → ${opp.name} の前衛 ${target.name} に ${dmg} ダメージ！（残HP:${target.hp}）`);
+      if (counterDmg > 0) addLog(`↩ ${target.name} の反撃！ ${atkUnit.name} に ${counterDmg} ダメージ`);
+      recordedStrikes.push({ targetPlayerId: opp.id, targetType: "unit", targetUid: target.uid, dmg });
+    } else if (oppBack.length > 0) {
+      const target = oppBack[0];
+      const rightHpBefore = target.hp;
+      target.hp = Math.max(0, target.hp - dmg);
+      const rightHpAfter = target.hp;
+
+      if (attackerPlayer.isHuman || opp.isHuman) {
+        await playBattleCinematic({
+          bannerText: `🏹 一斉攻撃（後衛突破）！`,
+          leftFaction: attackerPlayer.name,
+          leftName: atkUnit.name,
+          leftImg: atkUnit.img,
+          leftHpBefore,
+          leftHpAfter,
+          leftMaxHp: atkUnit.maxHp,
+          leftDmgTaken: 0,
+          rightFaction: opp.name,
+          rightName: target.name,
+          rightImg: target.img,
+          rightHpBefore,
+          rightHpAfter,
+          rightMaxHp: target.maxHp,
+          rightDmgTaken: dmg,
+          captionStart: `前衛全滅中の ${opp.name} の後衛 ${target.name} へ攻撃！`,
+          captionImpact: `💥 ${target.name} に ${dmg} ダメージ！`,
+          captionCounter: ""
+        });
+      }
+
+      addLog(`🏹 ${attackerPlayer.name} の${zoneLabel} ${atkUnit.name} → ${opp.name} の後衛 ${target.name} に ${dmg} ダメージ！（残HP:${target.hp}）`);
+      recordedStrikes.push({ targetPlayerId: opp.id, targetType: "unit", targetUid: target.uid, dmg });
+    } else {
+      const targetB = opp.buildings.find(b => b.hp > 0);
+      if (targetB) {
+        const rightHpBefore = targetB.hp;
+        targetB.hp = Math.max(0, targetB.hp - dmg);
+        const rightHpAfter = targetB.hp;
+
+        if (attackerPlayer.isHuman || opp.isHuman) {
+          await playBattleCinematic({
+            bannerText: `🔥 一斉攻撃（建造物破壊）！`,
+            leftFaction: attackerPlayer.name,
+            leftName: atkUnit.name,
+            leftImg: atkUnit.img,
+            leftHpBefore,
+            leftHpAfter,
+            leftMaxHp: atkUnit.maxHp,
+            leftDmgTaken: 0,
+            rightFaction: opp.name,
+            rightName: targetB.name,
+            rightImg: targetB.img,
+            rightHpBefore,
+            rightHpAfter,
+            rightMaxHp: targetB.maxHp,
+            rightDmgTaken: dmg,
+            captionStart: `護衛全滅中の ${opp.name} の「${targetB.name}」へ総攻撃！`,
+            captionImpact: `💥 建造物「${targetB.name}」に ${dmg} ダメージ！`,
+            captionCounter: ""
+          });
+        }
+
+        addLog(`🔥 ${attackerPlayer.name} の${zoneLabel} ${atkUnit.name} → ${opp.name} の「${targetB.name}」に ${dmg} ダメージ！（残HP:${targetB.hp}）`);
+        recordedStrikes.push({ targetPlayerId: opp.id, targetType: "building", targetUid: targetB.uid, dmg });
+      }
+    }
+
+    checkEliminations();
+    renderAll();
+  }
+
+  if (attackerPlayer.isHuman && recordedStrikes.length > 0) {
+    publishAction({ type: "batch_attack", strikes: recordedStrikes });
+  }
 }
 
 function advanceTurnIndex() {
@@ -1581,7 +1972,7 @@ function advanceTurnIndex() {
 }
 
 /* =========================================================
- * 5. 勝利・敗北判定
+ * 6. 勝利・敗北判定
  * ========================================================= */
 function checkEliminations() {
   Object.values(state.players).forEach(p => {
@@ -1603,13 +1994,12 @@ function checkEliminations() {
 }
 
 /* =========================================================
- * 6. 攻撃力計算（建造物パッシブ込み）＆描画処理
+ * 7. 攻撃力計算＆描画処理
  * ========================================================= */
 function getEffectiveAtk(player, unit) {
   const bBonus = getBuildingBonuses(player);
   let atk = unit.atk + player.globalAtkBonus + bBonus.allAtk;
 
-  // 前衛（active）にいるか、近接兵科なら meleeAtk ボーナス、後衛（bench）または遠距離なら rangedAtk ボーナス
   const isFront = player.active.some(u => u.uid === unit.uid);
   if (isFront || unit.range === "melee") {
     atk += bBonus.meleeAtk;
@@ -1664,7 +2054,8 @@ function renderAll() {
     const cls = ["order-pill"];
     if (idx === state.turnIndex) cls.push("active");
     if (p.eliminated) cls.push("dead");
-    return `<span class="${cls.join(" ")}">${p.displayName || FACTIONS[id].name}</span>`;
+    const tag = p.id === me.id ? "" : (isFriendly(me, p) ? "[味方]" : "[敵]");
+    return `<span class="${cls.join(" ")}">${tag}${p.displayName || FACTIONS[id].name}</span>`;
   }).join(" › ");
 
   document.getElementById("player-resource-bar").innerHTML = `
@@ -1678,9 +2069,11 @@ function renderAll() {
   oppRow.innerHTML = Object.values(state.players)
     .filter(p => p.id !== selectedPlayerFaction)
     .map(opp => {
+      const friendly = isFriendly(me, opp);
       const bCount = opp.buildings.filter(b => b.hp > 0).length;
       const fCount = opp.active.filter(u => u.hp > 0).length;
       const rCount = opp.bench.filter(u => u.hp > 0).length;
+
       const cardsHtml = [
         ...opp.active.filter(u => u.hp > 0).map(u => `
           <div class="mini-card" style="border-color:#68d391;${u.isKing ? 'box-shadow:0 0 6px #f1c40f;' : ''}">
@@ -1705,10 +2098,19 @@ function renderAll() {
         `)
       ].join("");
 
+      const badgeHtml = friendly
+        ? `<span class="team-badge" style="background:#276749;color:#9ae6b4;">🤝 味方</span>`
+        : opp.isRaidBoss
+          ? `<span class="team-badge" style="background:#9b2c2c;color:#fed7d7;">👑 レイドボス</span>`
+          : `<span class="team-badge" style="background:#742a2a;color:#feb2b2;">⚔ 敵対</span>`;
+
       return `
-        <div class="opp-board ${opp.eliminated ? 'eliminated' : ''}">
+        <div class="opp-board ${friendly ? 'ally-board' : ''} ${opp.isRaidBoss ? 'boss-board' : ''} ${opp.eliminated ? 'eliminated' : ''}">
           <div class="opp-header">
-            <strong style="color:${FACTIONS[opp.id].color}">${opp.name} ${opp.eliminated ? '【敗北】' : ''}</strong>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${badgeHtml}
+              <strong style="color:${FACTIONS[opp.id].color}">${opp.name} ${opp.eliminated ? '【敗北】' : ''}</strong>
+            </div>
             <span style="font-size:0.74rem;color:#cbd5e0;">第${opp.era}時代 / 前${fCount} 後${rCount} 建${bCount}</span>
           </div>
           <div class="opp-cards-mini">${cardsHtml || '<span style="font-size:0.75rem;color:#718096;">場にカードなし</span>'}</div>
@@ -1742,6 +2144,9 @@ function renderAll() {
   document.getElementById("player-active-zone").innerHTML = me.active.filter(u => u.hp > 0).map(u => renderUnitCard(me, u, "active")).join("");
   document.getElementById("player-bench-zone").innerHTML = me.bench.filter(u => u.hp > 0).map(u => renderUnitCard(me, u, "bench")).join("");
 
+  const queuedCount = [...me.active, ...me.bench].filter(u => u.hp > 0 && u.queuedTargetId).length;
+  document.getElementById("queued-summary").textContent = `攻撃予約: ${queuedCount}体（ターン終了で一斉攻撃）`;
+
   ["btn-deploy", "btn-evolve", "btn-era", "btn-refine", "btn-shop", "btn-end-turn"].forEach(id => {
     document.getElementById(id).disabled = !isMyTurn;
   });
@@ -1751,8 +2156,11 @@ function renderAll() {
 function renderUnitCard(player, u, zone) {
   const atk = getEffectiveAtk(player, u);
   const eqCount = u.equips ? u.equips.length : 0;
+  const targetOpp = u.queuedTargetId ? state.players[u.queuedTargetId] : null;
+  const shortTargetName = targetOpp ? targetOpp.name.replace("陣営", "") : "";
+
   return `
-    <div class="tcg-card ${u.isKing ? 'king-card' : ''} ${u.acted ? 'acted' : ''}" onclick="openUnitActionWindow('${u.uid}', '${zone}')">
+    <div class="tcg-card ${u.isKing ? 'king-card' : ''} ${targetOpp ? 'queued-atk' : ''}" onclick="openUnitActionWindow('${u.uid}', '${zone}')">
       <div class="card-top">
         <span class="card-name">${u.isKing ? '👑' : ''}${u.name}</span>
         <span class="card-hp">HP${u.hp}</span>
@@ -1762,13 +2170,15 @@ function renderUnitCard(player, u, zone) {
         <span>攻:${atk}</span>
         <span>${zone === 'active' ? '前衛' : '後衛'}</span>
       </div>
-      <div class="card-tag">${u.acted ? '行動済' : '行動可能'}${eqCount > 0 ? ` / 装${eqCount}` : ''}</div>
+      <div class="card-tag ${targetOpp ? 'queued-tag' : ''}">
+        ${targetOpp ? `🎯 狙い:${shortTargetName}` : `未予約${eqCount > 0 ? ` / 装${eqCount}` : ''}`}
+      </div>
     </div>
   `;
 }
 
 /* =========================================================
- * 7. バトルカットイン演出エンジン（待機→攻撃→着弾・HP減少→反撃）
+ * 8. バトル演出カットインエンジン
  * ========================================================= */
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -1791,7 +2201,6 @@ async function playBattleCinematic({
   const rightDmgEl = document.getElementById("cine-right-dmg");
   const captionEl = document.getElementById("cine-caption");
 
-  // 初期化
   leftCard.classList.remove("lunge-right", "hit-shake");
   rightCard.classList.remove("lunge-right", "hit-shake");
   leftDmgEl.classList.remove("show");
@@ -1815,12 +2224,10 @@ async function playBattleCinematic({
   captionEl.textContent = captionStart;
   overlay.style.display = "flex";
 
-  // 1. 構え・タメ時間
-  await sleep(450);
+  await sleep(360);
 
-  // 2. 突撃＆着弾インパクト
   leftCard.classList.add("lunge-right");
-  await sleep(180);
+  await sleep(160);
   rightCard.classList.add("hit-shake");
   rightDmgEl.textContent = `-${rightDmgTaken}`;
   rightDmgEl.classList.add("show");
@@ -1828,9 +2235,8 @@ async function playBattleCinematic({
   document.getElementById("cine-right-hp-fill").style.width = `${Math.max(0, Math.min(100, (rightHpAfter / rightMaxHp) * 100))}%`;
   captionEl.textContent = captionImpact;
 
-  await sleep(750);
+  await sleep(620);
 
-  // 3. 反撃がある場合は反撃演出
   if (leftDmgTaken > 0) {
     leftCard.classList.remove("lunge-right");
     leftCard.classList.add("hit-shake");
@@ -1839,7 +2245,7 @@ async function playBattleCinematic({
     document.getElementById("cine-left-hp-text").textContent = `HP ${leftHpAfter} / ${leftMaxHp}`;
     document.getElementById("cine-left-hp-fill").style.width = `${Math.max(0, Math.min(100, (leftHpAfter / leftMaxHp) * 100))}%`;
     captionEl.textContent = captionCounter;
-    await sleep(750);
+    await sleep(620);
   }
 
   overlay.style.display = "none";
@@ -1848,7 +2254,7 @@ async function playBattleCinematic({
 }
 
 /* =========================================================
- * 8. アクションウィンドウ群
+ * 9. アクションウィンドウ群（攻撃予約セット）
  * ========================================================= */
 function openModal(title, html, lock = false) {
   forcedModalLock = lock;
@@ -1916,13 +2322,16 @@ function openUnitActionWindow(uid, zone) {
   if (!unit) return;
 
   const atk = getEffectiveAtk(me, unit);
+  const currentTarget = unit.queuedTargetId ? state.players[unit.queuedTargetId] : null;
+
   let html = `
     <div style="display:flex;gap:12px;margin-bottom:14px;align-items:center;background:#101722;padding:10px;border-radius:8px;">
       <img src="${unit.img}" onerror="this.src='${FALLBACK_SVG}'" style="width:90px;height:72px;object-fit:cover;border-radius:6px;" />
       <div>
         <h3 style="margin-bottom:4px;">${unit.name}</h3>
         <p style="font-size:0.82rem;color:#cbd5e0;">HP: ${unit.hp}/${unit.maxHp} ｜ 攻撃力: ${atk} ｜ 配置: ${zone === 'active' ? '前衛（バトル場）' : '後衛（ベンチ）'}</p>
-        ${unit.equips && unit.equips.length ? `<p style="font-size:0.76rem;color:#f6e05e;">装備中: ${unit.equips.map(e => e.name).join("、")}</p>` : ''}
+        <p style="font-size:0.8rem;color:#f6e05e;margin-top:3px;">現在の攻撃予約: ${currentTarget ? `🎯 ${currentTarget.name}（ターン終了時に一斉攻撃）` : '未予約（待機）'}</p>
+        ${unit.equips && unit.equips.length ? `<p style="font-size:0.76rem;color:#90cdf4;">装備中: ${unit.equips.map(e => e.name).join("、")}</p>` : ''}
       </div>
     </div>
   `;
@@ -1933,82 +2342,73 @@ function openUnitActionWindow(uid, zone) {
     return;
   }
 
+  html += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">`;
   if (zone === "bench" && me.active.filter(u => u.hp > 0).length < 3) {
-    html += `<button class="btn-secondary" style="margin-bottom:12px;margin-right:8px;" onclick="moveUnit('${uid}','bench','active')">▲ 前衛（バトル場）へ出す</button>`;
+    html += `<button class="btn-secondary" onclick="moveUnit('${uid}','bench','active')">▲ 前衛（バトル場）へ出す</button>`;
   } else if (zone === "active" && me.bench.filter(u => u.hp > 0).length < 4) {
-    html += `<button class="btn-secondary" style="margin-bottom:12px;margin-right:8px;" onclick="moveUnit('${uid}','active','bench')">▼ 後衛（ベンチ）へ下げる</button>`;
+    html += `<button class="btn-secondary" onclick="moveUnit('${uid}','active','bench')">▼ 後衛（ベンチ）へ下げる</button>`;
   }
+  if (unit.queuedTargetId) {
+    html += `<button class="btn-secondary" onclick="setAttackQueue('${uid}','${zone}',null)">✕ 攻撃予約を解除（待機にする）</button>`;
+  }
+  html += `</div>`;
 
-  if (!unit.acted) {
-    html += `<h4 style="color:var(--border-gold);margin-bottom:8px;">攻撃ターゲットを選択（ダメージ: ${atk}）</h4><div class="modal-list">`;
-    let anyTarget = false;
+  html += `<h4 style="color:var(--border-gold);margin-bottom:8px;">攻撃先陣営を予約（ターン終了時に一斉攻撃・前衛＞後衛＞建造物の順）</h4><div class="modal-list">`;
 
-    Object.values(state.players).filter(p => p.id !== me.id && !p.eliminated).forEach(opp => {
-      const oppFront = opp.active.filter(u => u.hp > 0);
-      const oppBack = opp.bench.filter(u => u.hp > 0);
+  const enemies = Object.values(state.players).filter(p => !p.eliminated && !isFriendly(me, p));
+  enemies.forEach(opp => {
+    const oppFront = opp.active.filter(u => u.hp > 0);
+    const oppBack = opp.bench.filter(u => u.hp > 0);
+    const oppBuild = opp.buildings.filter(b => b.hp > 0);
 
-      if (zone === "active") {
-        oppFront.forEach(targetU => {
-          anyTarget = true;
-          html += `
-            <div class="modal-item">
-              <img src="${targetU.img}" onerror="this.src='${FALLBACK_SVG}'" />
-              <div class="modal-item-info">
-                <h4>[前衛] ${targetU.isKing ? '👑 ' : ''}${targetU.name}</h4>
-                <p>${opp.name} / HP ${targetU.hp}</p>
-                <button class="btn-danger" style="padding:4px 10px;font-size:0.78rem;" onclick="executeAttack('${uid}','${zone}','${opp.id}','unit','${targetU.uid}')">前衛を攻撃</button>
-              </div>
-            </div>
-          `;
-        });
-      } else {
-        [...oppFront.map(u => ({ u, label: "前衛" })), ...oppBack.map(u => ({ u, label: "後衛" }))].forEach(({ u: targetU, label }) => {
-          anyTarget = true;
-          html += `
-            <div class="modal-item">
-              <img src="${targetU.img}" onerror="this.src='${FALLBACK_SVG}'" />
-              <div class="modal-item-info">
-                <h4>[${label}] ${targetU.isKing ? '👑 ' : ''}${targetU.name}</h4>
-                <p>${opp.name} / HP ${targetU.hp}</p>
-                <button class="btn-danger" style="padding:4px 10px;font-size:0.78rem;" onclick="executeAttack('${uid}','${zone}','${opp.id}','unit','${targetU.uid}')">${label}を攻撃</button>
-              </div>
-            </div>
-          `;
-        });
-      }
-
-      if (oppFront.length === 0 && oppBack.length === 0) {
-        opp.buildings.filter(b => b.hp > 0).forEach(targetB => {
-          anyTarget = true;
-          html += `
-            <div class="modal-item">
-              <img src="${targetB.img}" onerror="this.src='${FALLBACK_SVG}'" />
-              <div class="modal-item-info">
-                <h4>🏛 ${targetB.name}</h4>
-                <p>${opp.name} / HP ${targetB.hp}</p>
-                <button class="btn-danger" style="padding:4px 10px;font-size:0.78rem;" onclick="executeAttack('${uid}','${zone}','${opp.id}','building','${targetB.uid}')">建造物を攻撃</button>
-              </div>
-            </div>
-          `;
-        });
-      }
-    });
-
-    if (!anyTarget) {
-      html += `<p style="color:#a0aec0;font-size:0.82rem;">現在このユニットから攻撃できる有効ターゲットがいません。</p>`;
+    let priorityPreview = "対象なし";
+    let previewImg = FALLBACK_SVG;
+    if (oppFront.length > 0) {
+      priorityPreview = `[前衛優先] ${oppFront[0].name}（HP:${oppFront[0].hp}）`;
+      previewImg = oppFront[0].img;
+    } else if (oppBack.length > 0) {
+      priorityPreview = `[後衛突破] ${oppBack[0].name}（HP:${oppBack[0].hp}）`;
+      previewImg = oppBack[0].img;
+    } else if (oppBuild.length > 0) {
+      priorityPreview = `[建造物攻撃] ${oppBuild[0].name}（HP:${oppBuild[0].hp}）`;
+      previewImg = oppBuild[0].img;
     }
-    html += `</div>`;
-  } else {
-    html += `<p style="color:#a0aec0;font-size:0.84rem;">このユニットは今ターンすでに行動済みです。</p>`;
-  }
 
-  openModal("ユニットアクション", html, false);
+    const isSelected = unit.queuedTargetId === opp.id;
+    html += `
+      <div class="modal-item" style="${isSelected ? 'border-color:#f6e05e;background:#2d2a18;' : ''}">
+        <img src="${previewImg}" onerror="this.src='${FALLBACK_SVG}'" />
+        <div class="modal-item-info">
+          <h4>${opp.name}</h4>
+          <p>${priorityPreview}</p>
+          <button class="${isSelected ? 'btn-gold' : 'btn-danger'}" style="padding:4px 10px;font-size:0.78rem;" onclick="setAttackQueue('${uid}','${zone}','${opp.id}')">
+            ${isSelected ? '✔ 予約中' : '🎯 この陣営に攻撃予約'}
+          </button>
+        </div>
+      </div>
+    `;
+  });
+
+  html += `</div>`;
+  openModal("ユニットアクション・攻撃予約", html, false);
+}
+
+function setAttackQueue(uid, zone, targetOppId) {
+  const me = state.players[selectedPlayerFaction];
+  const unit = (zone === "active" ? me.active : me.bench).find(u => u.uid === uid);
+  if (!unit) return;
+  unit.queuedTargetId = targetOppId;
+  closeModal();
+  renderAll();
 }
 
 function moveUnit(uid, fromZone, toZone) {
   const me = state.players[selectedPlayerFaction];
   const fromArr = fromZone === "active" ? me.active : me.bench;
   const toArr = toZone === "active" ? me.active : me.bench;
+  const maxTo = toZone === "active" ? 3 : 4;
+  if (toArr.filter(u => u.hp > 0).length >= maxTo) return;
+
   const idx = fromArr.findIndex(u => u.uid === uid);
   if (idx === -1) return;
   const [unit] = fromArr.splice(idx, 1);
@@ -2018,118 +2418,24 @@ function moveUnit(uid, fromZone, toZone) {
   renderAll();
 }
 
-async function executeAttack(attackerUid, zone, targetPlayerId, targetType, targetUid) {
-  const me = state.players[selectedPlayerFaction];
-  const attacker = (zone === "active" ? me.active : me.bench).find(u => u.uid === attackerUid);
-  const opp = state.players[targetPlayerId];
-  if (!attacker || !opp) return;
-
-  closeModal();
-
-  const dmg = getEffectiveAtk(me, attacker);
-  attacker.acted = true;
-
-  const leftHpBefore = attacker.hp;
-  let leftHpAfter = attacker.hp;
-  let counterDmg = 0;
-
-  if (targetType === "unit") {
-    const target = [...opp.active, ...opp.bench].find(u => u.uid === targetUid);
-    if (!target) return;
-    const rightHpBefore = target.hp;
-    target.hp = Math.max(0, target.hp - dmg);
-    const rightHpAfter = target.hp;
-
-    if (target.hp > 0 && opp.active.some(u => u.uid === targetUid)) {
-      counterDmg = Math.floor(getEffectiveAtk(opp, target) * 0.4);
-      attacker.hp = Math.max(0, attacker.hp - counterDmg);
-      leftHpAfter = attacker.hp;
-    }
-
-    const banner = zone === "active" ? `⚔ 前衛突撃・交戦開始！` : `🏹 後衛支援砲撃・ロックオン！`;
-    await playBattleCinematic({
-      bannerText: banner,
-      leftFaction: me.name,
-      leftName: attacker.name,
-      leftImg: attacker.img,
-      leftHpBefore,
-      leftHpAfter,
-      leftMaxHp: attacker.maxHp,
-      leftDmgTaken: counterDmg,
-      rightFaction: opp.name,
-      rightName: target.name,
-      rightImg: target.img,
-      rightHpBefore,
-      rightHpAfter,
-      rightMaxHp: target.maxHp,
-      rightDmgTaken: dmg,
-      captionStart: `${attacker.name} が ${target.name} に照準を合わせた！`,
-      captionImpact: `💥 直撃！ ${target.name} に ${dmg} ダメージ！`,
-      captionCounter: `↩ ${target.name} の反撃！ ${attacker.name} に ${counterDmg} ダメージ！`
-    });
-
-    addLog(`⚔ [${playerUsername}] ${attacker.name} が ${opp.name} の ${target.name} に ${dmg} ダメージ！（残HP:${target.hp}）`);
-    if (counterDmg > 0) {
-      addLog(`↩ ${target.name} の反撃！ ${attacker.name} に ${counterDmg} ダメージ`);
-    }
-  } else {
-    const targetB = opp.buildings.find(b => b.uid === targetUid);
-    if (!targetB) return;
-    const rightHpBefore = targetB.hp;
-    targetB.hp = Math.max(0, targetB.hp - dmg);
-    const rightHpAfter = targetB.hp;
-
-    await playBattleCinematic({
-      bannerText: `🔥 歴史的建造物への総攻撃！`,
-      leftFaction: me.name,
-      leftName: attacker.name,
-      leftImg: attacker.img,
-      leftHpBefore,
-      leftHpAfter,
-      leftMaxHp: attacker.maxHp,
-      leftDmgTaken: 0,
-      rightFaction: opp.name,
-      rightName: targetB.name,
-      rightImg: targetB.img,
-      rightHpBefore,
-      rightHpAfter,
-      rightMaxHp: targetB.maxHp,
-      rightDmgTaken: dmg,
-      captionStart: `護衛部隊が全滅した ${opp.name} の拠点へ突入！`,
-      captionImpact: `💥 建造物「${targetB.name}」に ${dmg} ダメージ！`,
-      captionCounter: ""
-    });
-
-    addLog(`🔥 [${playerUsername}] ${attacker.name} が ${opp.name} の「${targetB.name}」に ${dmg} ダメージ！（残HP:${targetB.hp}）`);
-  }
-
-  publishAction({
-    type: "attack",
-    targetPlayerId,
-    targetType,
-    targetUid,
-    dmg
-  });
-
-  checkEliminations();
-  renderAll();
-}
-
 function openDeployWindow() {
   const me = state.players[selectedPlayerFaction];
   const fUnits = FACTIONS[me.id].units;
+  const handicapHpMult = me.isRaidBoss ? 1.4 : 1.0;
+  const handicapAtkBonus = me.isRaidBoss ? 15 : 0;
+
   const html = `<div class="modal-list">` + Object.values(fUnits).map(u => {
     const unlocked = me.era >= u.era;
     const affordable = unlocked && canAfford(me.resources, u.cost);
     const spaceOk = (me.active.filter(x => x.hp > 0).length < 3) || (me.bench.filter(x => x.hp > 0).length < 4);
-    const bonusHp = me.classUpgradeLevel * 12;
-    const bonusAtk = me.classUpgradeLevel * 6;
+    const dispHp = Math.round((u.hp + me.classUpgradeLevel * 12) * handicapHpMult);
+    const dispAtk = u.atk + me.classUpgradeLevel * 6 + handicapAtkBonus;
     return `
       <div class="modal-item">
         <img src="${u.img}" onerror="this.src='${FALLBACK_SVG}'" />
         <div class="modal-item-info">
           <h4>${u.name}</h4>
-          <p>${u.role} / 第${u.era}時代〜<br>HP:${u.hp + bonusHp} 攻:${u.atk + bonusAtk}<br>コスト: ${formatCost(u.cost)}</p>
+          <p>${u.role} / 第${u.era}時代〜<br>HP:${dispHp} 攻:${dispAtk}<br>コスト: ${formatCost(u.cost)}</p>
           <button class="btn-gold" style="padding:4px 10px;font-size:0.78rem;" ${affordable && spaceOk ? '' : 'disabled'} onclick="deployUnit('${u.id}')">
             ${!unlocked ? `第${u.era}時代で解禁` : !spaceOk ? '場が満員' : '召喚する'}
           </button>
@@ -2141,45 +2447,45 @@ function openDeployWindow() {
 }
 
 function deployUnit(unitKey) {
-  const me = state.players[selectedPlayerFaction];
-  const template = FACTIONS[me.id].units[unitKey];
-  if (!template || !canAfford(me.resources, template.cost)) return;
+  if (actionBusy) return;
+  actionBusy = true;
+  try {
+    const me = state.players[selectedPlayerFaction];
+    const template = FACTIONS[me.id].units[unitKey];
+    if (!template || me.era < template.era || !canAfford(me.resources, template.cost)) return;
 
-  payCost(me.resources, template.cost);
-  const bonusHp = me.classUpgradeLevel * 12;
-  const bonusAtk = me.classUpgradeLevel * 6;
-  const newUnit = {
-    ...template,
-    uid: nextUid(),
-    hp: template.hp + bonusHp,
-    maxHp: template.hp + bonusHp,
-    atk: template.atk + bonusAtk,
-    equips: [],
-    acted: false
-  };
+    const frontCount = me.active.filter(u => u.hp > 0).length;
+    const backCount = me.bench.filter(u => u.hp > 0).length;
+    if (frontCount >= 3 && backCount >= 4) return;
 
-  if (me.active.filter(u => u.hp > 0).length < 3) {
-    me.active.push(newUnit);
-  } else {
-    me.bench.push(newUnit);
+    payCost(me.resources, template.cost);
+    const newUnit = createUnitFromTemplate(me, template);
+
+    if (frontCount < 3) {
+      me.active.push(newUnit);
+    } else {
+      me.bench.push(newUnit);
+    }
+    addLog(`📯 [${playerUsername}] 「${newUnit.name}」を戦場に召喚した！`);
+    publishAction({ type: "deploy", unitKey });
+    closeModal();
+    renderAll();
+  } finally {
+    actionBusy = false;
   }
-  addLog(`📯 [${playerUsername}] 「${newUnit.name}」を戦場に召喚した！`);
-  publishAction({ type: "deploy", unitKey });
-  closeModal();
-  renderAll();
 }
 
 function openUpgradeWindow() {
   const me = state.players[selectedPlayerFaction];
   if (me.id === "nanzan") {
     const candidates = [...me.active, ...me.bench].filter(u => u.hp > 0 && u.nextEvo);
-    let html = `<p style="font-size:0.84rem;color:#cbd5e0;margin-bottom:10px;">ナンザンヒイラギ陣営は個々のワオキツネザルを1進化・2進化へ育成できます。</p><div class="modal-list">`;
+    let html = `<p style="font-size:0.84rem;color:#cbd5e0;margin-bottom:10px;">ナンザンヒイラギ陣営は対象ユニットを1段階ずつ（1進化→2進化）育成します。</p><div class="modal-list">`;
     if (candidates.length === 0) {
       html += `<p style="color:#a0aec0;">現在進化可能なワオキツネザルが場にいません。</p>`;
     } else {
       candidates.forEach(u => {
         const nextTemplate = FACTIONS.nanzan.units[u.nextEvo];
-        const evoCost = { gold: 3, wood: 2, magic: 3, uranium: nextTemplate.era >= 2 ? (nextTemplate.era >= 3 ? 2 : 1) : 0 };
+        const evoCost = getLemurEvoCost(nextTemplate);
         const unlocked = me.era >= nextTemplate.era;
         const ok = unlocked && canAfford(me.resources, evoCost);
         html += `
@@ -2200,7 +2506,7 @@ function openUpgradeWindow() {
     openModal("▲ ワオキツネザル個別進化", html, false);
   } else {
     const lv = me.classUpgradeLevel;
-    const cost = { gold: 5 + lv * 2, wood: 4 + lv * 2, magic: 2 + lv, uranium: 1 + lv };
+    const cost = getClassUpgradeCost(lv);
     const ok = canAfford(me.resources, cost);
     const html = `
       <div style="background:#101722;padding:14px;border-radius:8px;">
@@ -2217,42 +2523,51 @@ function openUpgradeWindow() {
 }
 
 function evolveLemur(uid) {
-  const me = state.players[selectedPlayerFaction];
-  const unit = [...me.active, ...me.bench].find(u => u.uid === uid);
-  if (!unit || !unit.nextEvo) return;
-  const nextTemplate = FACTIONS.nanzan.units[unit.nextEvo];
-  const evoCost = { gold: 3, wood: 2, magic: 3, uranium: nextTemplate.era >= 2 ? (nextTemplate.era >= 3 ? 2 : 1) : 0 };
-  if (!canAfford(me.resources, evoCost)) return;
+  if (actionBusy) return;
+  actionBusy = true;
+  try {
+    const me = state.players[selectedPlayerFaction];
+    const unit = [...me.active, ...me.bench].find(u => u.uid === uid && u.hp > 0);
+    if (!unit || !unit.nextEvo) return;
+    const nextTemplate = FACTIONS.nanzan.units[unit.nextEvo];
+    if (!nextTemplate || me.era < nextTemplate.era) return;
+    const evoCost = getLemurEvoCost(nextTemplate);
+    if (!canAfford(me.resources, evoCost)) return;
 
-  payCost(me.resources, evoCost);
-  const oldName = unit.name;
-  unit.id = nextTemplate.id;
-  unit.name = nextTemplate.name;
-  unit.img = nextTemplate.img;
-  unit.maxHp = nextTemplate.hp;
-  unit.hp = nextTemplate.hp;
-  unit.atk = nextTemplate.atk;
-  unit.nextEvo = nextTemplate.nextEvo;
-  addLog(`✨ ${oldName} が「${unit.name}」へ進化した！`);
-  closeModal();
-  renderAll();
+    payCost(me.resources, evoCost);
+    const oldName = unit.name;
+    applyEvolutionStats(me, unit, nextTemplate);
+    addLog(`✨ ${oldName} が「${unit.name}」へ進化した！`);
+    publishAction({ type: "evolve", uid });
+    closeModal();
+    renderAll();
+  } finally {
+    actionBusy = false;
+  }
 }
 
 function upgradeAllClasses() {
-  const me = state.players[selectedPlayerFaction];
-  const lv = me.classUpgradeLevel;
-  const cost = { gold: 5 + lv * 2, wood: 4 + lv * 2, magic: 2 + lv, uranium: 1 + lv };
-  if (!canAfford(me.resources, cost)) return;
-  payCost(me.resources, cost);
-  me.classUpgradeLevel++;
-  [...me.active, ...me.bench].forEach(u => {
-    u.maxHp += 12;
-    u.hp += 12;
-    u.atk += 6;
-  });
-  addLog(`⚙ ${me.name} が兵科一括強化（Lv.${me.classUpgradeLevel}）を実施！全ユニット強化！`);
-  closeModal();
-  renderAll();
+  if (actionBusy) return;
+  actionBusy = true;
+  try {
+    const me = state.players[selectedPlayerFaction];
+    const lv = me.classUpgradeLevel;
+    const cost = getClassUpgradeCost(lv);
+    if (!canAfford(me.resources, cost)) return;
+    payCost(me.resources, cost);
+    me.classUpgradeLevel++;
+    [...me.active, ...me.bench].forEach(u => {
+      u.maxHp += 12;
+      u.hp += 12;
+      u.atk += 6;
+    });
+    addLog(`⚙ ${me.name} が兵科一括強化（Lv.${me.classUpgradeLevel}）を実施！全ユニット強化！`);
+    publishAction({ type: "upgrade_all" });
+    closeModal();
+    renderAll();
+  } finally {
+    actionBusy = false;
+  }
 }
 
 function openEraWindow() {
@@ -2283,7 +2598,7 @@ function openEraWindow() {
           <div class="modal-item-info">
             <h4>${b.name}（${b.route}）</h4>
             <p style="color:#ffe885;font-weight:bold;">${b.shortBuff}</p>
-            <p>耐久HP: ${b.hp}<br>${b.desc}</p>
+            <p>耐久HP: ${Math.round(b.hp * (me.isRaidBoss ? 1.5 : 1.0))}<br>${b.desc}</p>
             <button class="btn-gold" style="padding:4px 10px;font-size:0.78rem;" ${ok ? '' : 'disabled'} onclick="advanceEraWithBuilding(${nextEra}, ${i})">建設して第${nextEra}時代へ</button>
           </div>
         </div>
@@ -2295,6 +2610,7 @@ function openEraWindow() {
 
 function advanceEraWithBuilding(nextEra, idx) {
   const me = state.players[selectedPlayerFaction];
+  if (me.era >= 4 || nextEra !== me.era + 1) return;
   const candidates = FACTIONS[me.id].buildings.filter(b => b.era === nextEra);
   const chosen = candidates[idx];
   const eraCost = {
@@ -2307,7 +2623,8 @@ function advanceEraWithBuilding(nextEra, idx) {
 
   payCost(me.resources, eraCost);
   me.era = nextEra;
-  me.buildings.push({ ...chosen, uid: nextUid(), maxHp: chosen.hp });
+  const bHp = Math.round(chosen.hp * (me.isRaidBoss ? 1.5 : 1.0));
+  me.buildings.push({ ...chosen, uid: nextUid(), hp: bHp, maxHp: bHp });
   addLog(`🏛 ${me.name} が「${chosen.name}」（${chosen.shortBuff}）を建設し、第${nextEra}時代へ進化した！`);
   closeModal();
   renderAll();
@@ -2380,7 +2697,7 @@ function openNukeWindow() {
   const bBonus = getBuildingBonuses(me);
   const totalNukeDmg = NUKE_CARD.damage + bBonus.nukeBonus;
   const ok = me.era >= 4 && canAfford(me.resources, NUKE_CARD.cost);
-  const targets = Object.values(state.players).filter(p => p.id !== me.id && !p.eliminated);
+  const targets = Object.values(state.players).filter(p => !p.eliminated && !isFriendly(me, p));
 
   const html = `
     <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px;">
@@ -2401,61 +2718,67 @@ function openNukeWindow() {
 }
 
 async function launchNuke(targetId) {
-  const me = state.players[selectedPlayerFaction];
-  const opp = state.players[targetId];
-  if (!opp || !canAfford(me.resources, NUKE_CARD.cost)) return;
+  if (actionBusy || isCinematicPlaying) return;
+  actionBusy = true;
+  try {
+    const me = state.players[selectedPlayerFaction];
+    const opp = state.players[targetId];
+    if (!opp || isFriendly(me, opp) || me.era < 4 || !canAfford(me.resources, NUKE_CARD.cost)) return;
 
-  closeModal();
-  payCost(me.resources, NUKE_CARD.cost);
+    closeModal();
+    payCost(me.resources, NUKE_CARD.cost);
 
-  const myBonus = getBuildingBonuses(me);
-  const oppBonus = getBuildingBonuses(opp);
-  let dmg = NUKE_CARD.damage + myBonus.nukeBonus;
+    const myBonus = getBuildingBonuses(me);
+    const oppBonus = getBuildingBonuses(opp);
+    let dmg = NUKE_CARD.damage + myBonus.nukeBonus;
 
-  if (oppBonus.nukeResist < 1.0) {
-    dmg = Math.floor(dmg * oppBonus.nukeResist);
-    addLog(`🏛 ${opp.name} の防空建造物が核威力を軽減！`);
+    if (oppBonus.nukeResist < 1.0) {
+      dmg = Math.floor(dmg * oppBonus.nukeResist);
+      addLog(`🏛 ${opp.name} の防空建造物が核威力を軽減！`);
+    }
+    if (opp.hasLeadShield) {
+      dmg = Math.floor(dmg * 0.3);
+      opp.hasLeadShield = false;
+      addLog(`🛡 ${opp.name} の鉛遮蔽シールドが核ダメージを70%軽減した！`);
+    }
+
+    const targetBuilding = opp.buildings.find(b => b.hp > 0) || { name: opp.name + "中枢", img: NUKE_CARD.img, hp: 100, maxHp: 100 };
+    const bHpBefore = targetBuilding.hp;
+
+    opp.buildings.forEach(b => { if (b.hp > 0) b.hp = Math.max(0, b.hp - dmg); });
+    [...opp.active, ...opp.bench].forEach(u => { if (u.hp > 0) u.hp = Math.max(0, u.hp - dmg); });
+
+    await playBattleCinematic({
+      bannerText: `☢ 戦略核ミサイル発射シークエンス！`,
+      leftFaction: me.name,
+      leftName: "戦略核弾頭",
+      leftImg: NUKE_CARD.img,
+      leftHpBefore: 100,
+      leftHpAfter: 100,
+      leftMaxHp: 100,
+      leftDmgTaken: 0,
+      rightFaction: opp.name,
+      rightName: `${opp.name} 全域`,
+      rightImg: targetBuilding.img,
+      rightHpBefore: bHpBefore,
+      rightHpAfter: Math.max(0, bHpBefore - dmg),
+      rightMaxHp: targetBuilding.maxHp,
+      rightDmgTaken: dmg,
+      captionStart: `上空から戦略核弾頭が ${opp.name} へ降下中...！`,
+      captionImpact: `☢💥 核爆発！ ${opp.name} の全施設・全兵力に ${dmg} ダメージ！`,
+      captionCounter: ""
+    });
+
+    addLog(`☢💥 ${me.name} が ${opp.name} に核攻撃を実行！全施設・全兵力に ${dmg} ダメージ！`);
+    checkEliminations();
+    renderAll();
+  } finally {
+    actionBusy = false;
   }
-  if (opp.hasLeadShield) {
-    dmg = Math.floor(dmg * 0.3);
-    opp.hasLeadShield = false;
-    addLog(`🛡 ${opp.name} の鉛遮蔽シールドが核ダメージを70%軽減した！`);
-  }
-
-  const targetBuilding = opp.buildings.find(b => b.hp > 0) || { name: opp.name + "中枢", img: NUKE_CARD.img, hp: 100, maxHp: 100 };
-  const bHpBefore = targetBuilding.hp;
-
-  opp.buildings.forEach(b => { if (b.hp > 0) b.hp = Math.max(0, b.hp - dmg); });
-  [...opp.active, ...opp.bench].forEach(u => { if (u.hp > 0) u.hp = Math.max(0, u.hp - dmg); });
-
-  await playBattleCinematic({
-    bannerText: `☢ 戦略核ミサイル発射シークエンス！`,
-    leftFaction: me.name,
-    leftName: "戦略核弾頭",
-    leftImg: NUKE_CARD.img,
-    leftHpBefore: 100,
-    leftHpAfter: 100,
-    leftMaxHp: 100,
-    leftDmgTaken: 0,
-    rightFaction: opp.name,
-    rightName: `${opp.name} 全域`,
-    rightImg: targetBuilding.img,
-    rightHpBefore: bHpBefore,
-    rightHpAfter: Math.max(0, bHpBefore - dmg),
-    rightMaxHp: targetBuilding.maxHp,
-    rightDmgTaken: dmg,
-    captionStart: `上空から戦略核弾頭が ${opp.name} へ降下中...！`,
-    captionImpact: `☢💥 核爆発！ ${opp.name} の全施設・全兵力に ${dmg} ダメージ！`,
-    captionCounter: ""
-  });
-
-  addLog(`☢💥 ${me.name} が ${opp.name} に核攻撃を実行！全施設・全兵力に ${dmg} ダメージ！`);
-  checkEliminations();
-  renderAll();
 }
 
 /* =========================================================
- * 9. AI思考ルーチン（AI攻撃時も演出付き）
+ * 10. AI思考ルーチン（味方除外＆一括攻撃対応）
  * ========================================================= */
 async function runAiTurn(ai) {
   if (ai.era < 4) {
@@ -2467,7 +2790,8 @@ async function runAiTurn(ai) {
       if (chosen) {
         payCost(ai.resources, eraCost);
         ai.era = nextEra;
-        ai.buildings.push({ ...chosen, uid: nextUid(), maxHp: chosen.hp });
+        const bHp = Math.round(chosen.hp * (ai.isRaidBoss ? 1.5 : 1.0));
+        ai.buildings.push({ ...chosen, uid: nextUid(), hp: bHp, maxHp: bHp });
         addLog(`🏛 ${ai.name} が「${chosen.name}」（${chosen.shortBuff}）を建設し、第${nextEra}時代へ進んだ！`);
       }
     }
@@ -2477,116 +2801,19 @@ async function runAiTurn(ai) {
   const pickU = unitTemplates[Math.floor(Math.random() * unitTemplates.length)];
   if (pickU && canAfford(ai.resources, pickU.cost) && (ai.active.filter(u => u.hp > 0).length < 3 || ai.bench.filter(u => u.hp > 0).length < 4)) {
     payCost(ai.resources, pickU.cost);
-    const newU = {
-      ...pickU,
-      uid: nextUid(),
-      hp: pickU.hp + ai.classUpgradeLevel * 12,
-      maxHp: pickU.hp + ai.classUpgradeLevel * 12,
-      atk: pickU.atk + ai.classUpgradeLevel * 6,
-      equips: [],
-      acted: false
-    };
+    const newU = createUnitFromTemplate(ai, pickU);
     if (ai.active.filter(u => u.hp > 0).length < 3) ai.active.push(newU);
     else ai.bench.push(newU);
     addLog(`📯 ${ai.name} が「${newU.name}」を展開した。`);
   }
 
-  const enemies = Object.values(state.players).filter(p => p.id !== ai.id && !p.eliminated);
+  const enemies = Object.values(state.players).filter(p => !p.eliminated && !isFriendly(ai, p));
   if (enemies.length > 0) {
-    for (const atkUnit of ai.active.filter(u => u.hp > 0 && !u.acted)) {
-      const dmg = getEffectiveAtk(ai, atkUnit);
-      atkUnit.acted = true;
-
-      for (const targetOpp of enemies) {
-        const oppFront = targetOpp.active.filter(u => u.hp > 0);
-        const oppBack = targetOpp.bench.filter(u => u.hp > 0);
-        if (oppFront.length > 0) {
-          const t = oppFront[0];
-          const rBefore = t.hp;
-          t.hp = Math.max(0, t.hp - dmg);
-          if (targetOpp.isHuman) {
-            await playBattleCinematic({
-              bannerText: `⚠ ${ai.name} の前衛攻撃！`,
-              leftFaction: ai.name,
-              leftName: atkUnit.name,
-              leftImg: atkUnit.img,
-              leftHpBefore: atkUnit.hp,
-              leftHpAfter: atkUnit.hp,
-              leftMaxHp: atkUnit.maxHp,
-              leftDmgTaken: 0,
-              rightFaction: targetOpp.name,
-              rightName: t.name,
-              rightImg: t.img,
-              rightHpBefore: rBefore,
-              rightHpAfter: t.hp,
-              rightMaxHp: t.maxHp,
-              rightDmgTaken: dmg,
-              captionStart: `${ai.name} の ${atkUnit.name} が突撃してくる！`,
-              captionImpact: `💥 ${t.name} に ${dmg} ダメージ！`,
-              captionCounter: ""
-            });
-          }
-          addLog(`⚔ ${ai.name} の前衛 ${atkUnit.name} が ${targetOpp.name} の前衛 ${t.name} に ${dmg} ダメージ！`);
-          break;
-        }
-        if (oppFront.length === 0 && oppBack.length === 0) {
-          const bTargets = targetOpp.buildings.filter(b => b.hp > 0);
-          if (bTargets.length > 0) {
-            bTargets[0].hp = Math.max(0, bTargets[0].hp - dmg);
-            addLog(`🔥 ${ai.name} の前衛 ${atkUnit.name} が ${targetOpp.name} の「${bTargets[0].name}」に ${dmg} ダメージ！`);
-            break;
-          }
-        }
-      }
-    }
-
-    for (const atkUnit of ai.bench.filter(u => u.hp > 0 && !u.acted)) {
-      const dmg = getEffectiveAtk(ai, atkUnit);
-      atkUnit.acted = true;
-
-      for (const targetOpp of enemies) {
-        const oppFront = targetOpp.active.filter(u => u.hp > 0);
-        const oppBack = targetOpp.bench.filter(u => u.hp > 0);
-        const unitPool = [...oppFront, ...oppBack];
-        if (unitPool.length > 0) {
-          const t = unitPool[0];
-          const rBefore = t.hp;
-          t.hp = Math.max(0, t.hp - dmg);
-          if (targetOpp.isHuman) {
-            await playBattleCinematic({
-              bannerText: `⚠ ${ai.name} の後衛射撃！`,
-              leftFaction: ai.name,
-              leftName: atkUnit.name,
-              leftImg: atkUnit.img,
-              leftHpBefore: atkUnit.hp,
-              leftHpAfter: atkUnit.hp,
-              leftMaxHp: atkUnit.maxHp,
-              leftDmgTaken: 0,
-              rightFaction: targetOpp.name,
-              rightName: t.name,
-              rightImg: t.img,
-              rightHpBefore: rBefore,
-              rightHpAfter: t.hp,
-              rightMaxHp: t.maxHp,
-              rightDmgTaken: dmg,
-              captionStart: `${ai.name} の後衛 ${atkUnit.name} が砲撃を放った！`,
-              captionImpact: `💥 ${t.name} に ${dmg} ダメージ！`,
-              captionCounter: ""
-            });
-          }
-          addLog(`🏹 ${ai.name} の後衛 ${atkUnit.name} が ${targetOpp.name} の ${t.name} に ${dmg} ダメージ！`);
-          break;
-        }
-        if (oppFront.length === 0 && oppBack.length === 0) {
-          const bTargets = targetOpp.buildings.filter(b => b.hp > 0);
-          if (bTargets.length > 0) {
-            bTargets[0].hp = Math.max(0, bTargets[0].hp - dmg);
-            addLog(`🔥 ${ai.name} の後衛 ${atkUnit.name} が ${targetOpp.name} の「${bTargets[0].name}」に ${dmg} ダメージ！`);
-            break;
-          }
-        }
-      }
-    }
+    const targetOpp = enemies[Math.floor(Math.random() * enemies.length)];
+    [...ai.active, ...ai.bench].filter(u => u.hp > 0).forEach(u => {
+      u.queuedTargetId = targetOpp.id;
+    });
+    await resolveBatchAttacks(ai);
   }
 
   checkEliminations();
