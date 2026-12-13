@@ -614,7 +614,7 @@
    * ========================================================= -->
   <aside class="left-pane">
     <div class="bakery-header">
-      <div style="font-size:0.82rem;font-weight:bold;color:#fde68a;" id="left-title">👑 ナンザン王国の金庫（黎明の尾輪）</div>
+      <div style="font-size:0.82rem;font-weight:bold;color:#fde68a;" id="left-title">ナンザンの金庫（黎明の尾輪）</div>
       <div class="big-gold-num">🪙 <span id="big-gold">0</span></div>
       <div class="dps-sub">
         秒間火力: <span id="hud-dps">0</span> / クリック: <span id="hud-click">0</span>
@@ -622,17 +622,17 @@
     </div>
 
     <div class="click-stage" id="click-stage" onclick="onBigKingClick(event)">
-      <button class="king-click-btn" type="button" title="ナンザン王をクリック！">
-        <img id="king-photo" src="黄金の瞳のレムリア王者.png" alt="ナンザン王" onerror="this.src=FALLBACK_SVG" />
+      <button class="king-click-btn" type="button" title="ナンザンをクリック！">
+        <img id="king-photo" src="actor.jpg" alt="ナンザン王" onerror="this.src=FALLBACK_SVG" />
       </button>
-      <div class="click-caption">👆 クリックで追撃＋金貨獲得＋攻撃速度UP</div>
+      <div class="click-caption">クリックで追撃＋金貨獲得＋攻撃速度UP</div>
     </div>
 
     <div class="left-currencies">
       <div class="mini-stat-box" style="color:var(--gem);">💎 <span id="hud-gem">0</span></div>
-      <div class="mini-stat-box" style="color:#fbbf24;">🔥 魂片: <span id="hud-soul">0</span></div>
-      <div class="mini-stat-box" style="color:#fef08a;">⚔ 戦力: <span id="hud-power">0</span></div>
-      <div class="mini-stat-box" style="color:#93c5fd;" id="hud-comp-mini">🐒 図鑑 1/24</div>
+      <div class="mini-stat-box" style="color:#fbbf24;">魂片: <span id="hud-soul">0</span></div>
+      <div class="mini-stat-box" style="color:#fef08a;">戦力: <span id="hud-power">0</span></div>
+      <div class="mini-stat-box" style="color:#93c5fd;" id="hud-comp-mini"> 図鑑 1/24</div>
     </div>
   </aside>
 
@@ -642,15 +642,15 @@
   <main class="mid-pane">
     <div class="news-ticker">
       <div id="news-text" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-        📰 ニュース：「ナンザンヒイラギ王、レムリアの黄金旗を掲げ進軍！」
+        📰 ニュース：「南山、レムリアの黄金旗を掲げ進軍！」
       </div>
       <span id="stage-badge" style="color:var(--gold);font-weight:bold;flex-shrink:0;">ST 1-1/5</span>
     </div>
 
     <div class="top-utility-bar">
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="mult-btn" onclick="saveGame(true)">💾 保存</button>
-        <button class="mult-btn" onclick="toggleSound()" id="btn-sound">🔊 音ON</button>
+        <button class="mult-btn" onclick="saveGame(true)">保存</button>
+        <button class="mult-btn" onclick="toggleSound()" id="btn-sound">音ON</button>
         <button class="mult-btn" style="background:#7f1d1d;color:#fff;" onclick="resetSaveData()">初期化</button>
       </div>
       <div id="boss-timer-badge" style="display:none;background:#991b1b;color:#fff;padding:2px 8px;border-radius:10px;font-weight:bold;">
@@ -672,7 +672,7 @@
 
       <div class="combat-field">
         <div class="fighter-card" id="hero-card">
-          <div style="font-size:0.74rem;font-weight:bold;color:#fef08a;">👑 ナンザン王</div>
+          <div style="font-size:0.74rem;font-weight:bold;color:#fef08a;"> ナンザン</div>
           <img class="fighter-photo" src="黄金の瞳のレムリア王者.png" alt="ナンザン王" onerror="this.src=FALLBACK_SVG" />
           <div class="hp-wrap"><div class="hp-fill" id="hero-hp-fill" style="width:100%"></div></div>
           <div style="font-size:0.64rem;color:#cbd5e1;margin-top:3px;" id="hero-hp-text">100/100</div>
@@ -695,7 +695,7 @@
     <div class="mid-panels">
       <div class="panel-box" style="border-color:var(--border-gold);">
         <div class="panel-title">
-          <span>🔥 レムリア輪廻転生（プレステージ）</span>
+          <span>レムリア輪廻転生（プレステージ）</span>
           <span style="font-size:0.72rem;color:#fde68a;" id="rebirth-meta">最高: ST.1 / 転生: 0回</span>
         </div>
         <p style="font-size:0.72rem;color:#cbd5e1;line-height:1.45;">
@@ -711,17 +711,17 @@
       </div>
 
       <div class="panel-box">
-        <div class="panel-title">🌳 王家の血脈ツリー（魂片で永続強化）</div>
+        <div class="panel-title">南山家の血脈ツリー（魂片で永続強化）</div>
         <div id="soul-tree-box" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
 
       <div class="panel-box">
-        <div class="panel-title">🗝 秘境ダンジョン（2分ごとに鍵+1回復・最大3本）</div>
+        <div class="panel-title">秘境ダンジョン（2分ごとに鍵+1回復・最大3本）</div>
         <div id="dungeon-box" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
 
       <div class="panel-box">
-        <div class="panel-title">📊 保有ボーナス＆戦績サマリー</div>
+        <div class="panel-title">保有ボーナス＆戦績サマリー</div>
         <div id="summary-box" style="font-size:0.74rem;line-height:1.6;color:#cbd5e1;"></div>
       </div>
     </div>
@@ -733,7 +733,7 @@
   <aside class="right-pane">
     <div class="right-top-bar">
       <div class="mult-row">
-        <strong style="color:#fef08a;font-size:0.86rem;">🛒 ショップ＆召喚</strong>
+        <strong style="color:#fef08a;font-size:0.86rem;">ショップ＆召喚</strong>
         <div class="mult-btns">
           <button class="mult-btn active" onclick="setBuyMult(1, this)">×1</button>
           <button class="mult-btn" onclick="setBuyMult(10, this)">×10</button>
@@ -741,8 +741,8 @@
         </div>
       </div>
       <div class="right-mode-tabs">
-        <button class="mode-btn active" id="mode-btn-shop" onclick="switchRightMode('shop')">⚔ 基礎強化ショップ</button>
-        <button class="mode-btn" id="mode-btn-gacha" onclick="switchRightMode('gacha')">🐒 仲間24体＆ガチャ</button>
+        <button class="mode-btn active" id="mode-btn-shop" onclick="switchRightMode('shop')">基礎強化ショップ</button>
+        <button class="mode-btn" id="mode-btn-gacha" onclick="switchRightMode('gacha')">仲間24体＆ガチャ</button>
       </div>
     </div>
 
@@ -759,7 +759,7 @@
         <div class="btn-row">
           <button class="btn-gem" id="btn-pull-pet-1" onclick="pullGacha('pet', 1)">1回 (💎50)</button>
           <button class="btn-gem" id="btn-pull-pet-10" onclick="pullGacha('pet', 10)">10連 (💎450)</button>
-          <button class="btn-gold" onclick="fuseAllItems('pet')">✨ 一括合成</button>
+          <button class="btn-gold" onclick="fuseAllItems('pet')">一括合成</button>
         </div>
         <div id="pet-slot-pickup-info" style="margin-top:6px;padding-top:6px;border-top:1px dashed #3b5275;font-size:0.7rem;color:#bae6fd;"></div>
       </div>
@@ -767,7 +767,7 @@
       <div id="pet-roster-grid" style="display:flex;flex-direction:column;gap:6px;"></div>
 
       <div class="gacha-box">
-        <div style="font-size:0.82rem;font-weight:bold;color:#fef08a;">🛡 武具・装備 召喚＆合成</div>
+        <div style="font-size:0.82rem;font-weight:bold;color:#fef08a;">武具・装備 召喚＆合成</div>
         <div class="btn-row">
           <button class="btn-gem" id="btn-pull-eq-1" onclick="pullGacha('equip', 1)">1回 (💎50)</button>
           <button class="btn-gem" id="btn-pull-eq-10" onclick="pullGacha('equip', 10)">10連 (💎450)</button>
@@ -777,11 +777,11 @@
       </div>
 
       <div class="gacha-box">
-        <div style="font-size:0.82rem;font-weight:bold;color:#fef08a;">✨ 魔導スキル 召喚＆合成</div>
+        <div style="font-size:0.82rem;font-weight:bold;color:#fef08a;">魔導スキル 召喚＆合成</div>
         <div class="btn-row">
           <button class="btn-gem" id="btn-pull-sk-1" onclick="pullGacha('skill', 1)">1回 (💎50)</button>
           <button class="btn-gem" id="btn-pull-sk-10" onclick="pullGacha('skill', 10)">10連 (💎450)</button>
-          <button class="btn-gold" onclick="fuseAllItems('skill')">✨ 一括合成</button>
+          <button class="btn-gold" onclick="fuseAllItems('skill')">一括合成</button>
         </div>
         <div id="skill-list-mini" style="margin-top:6px;display:flex;flex-direction:column;gap:5px;"></div>
       </div>
@@ -793,7 +793,7 @@
 <div class="gacha-modal" id="gacha-modal">
   <div class="gacha-modal-card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="color:#fef08a;font-size:0.95rem;" id="gacha-modal-title">🎁 召喚結果</h3>
+      <h3 style="color:#fef08a;font-size:0.95rem;" id="gacha-modal-title"></h3> 召喚結果</h3>
       <button class="mult-btn active" onclick="closeGachaModal()">閉じる</button>
     </div>
     <div id="gacha-modal-list"></div>
@@ -1243,11 +1243,11 @@ function onEnemyDefeated() {
     if (d.type === "goldRush") {
       const rewardGold = Math.floor(500 * Math.pow(1.32, game.maxStageReached - 1));
       game.gold += rewardGold;
-      alert(`🪙 ゴールドラッシュ突破！ +${formatNum(rewardGold)} ゴールド獲得！`);
+      alert(`ゴールドラッシュ突破！ +${formatNum(rewardGold)} ゴールド獲得！`);
     } else {
       const rewardGem = 250 + game.maxStageReached * 25;
       game.gem += rewardGem;
-      alert(`💎 魔導の試練突破！ +${formatNum(rewardGem)} ジェム獲得！`);
+      alert(` 魔導の試練突破！ +${formatNum(rewardGem)} ジェム獲得！`);
     }
     game.activeDungeon = null;
     spawnEnemy();
@@ -1730,7 +1730,7 @@ function renderSkillStrip() {
     }
     const sTpl = GACHA_CATALOG.skill.find(x => x.id === sid);
     const cd = skillCooldowns[idx] || 0;
-    return `<div class="skill-slot">✨ ${sTpl.name} Lv.${game.inv[sid].level} (${cd > 0 ? cd.toFixed(1) + "s" : "READY"})</div>`;
+    return `<div class="skill-slot"> ${sTpl.name} Lv.${game.inv[sid].level} (${cd > 0 ? cd.toFixed(1) + "s" : "READY"})</div>`;
   }).join("");
 }
 
