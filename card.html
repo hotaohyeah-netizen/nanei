@@ -1280,11 +1280,93 @@ async function publishAction(actionObj) {
   }
 }
 
+/* =========================================================
+ * 死亡判定・HP 0 除外ヘルパー（蘇生バグ防止の要）
+ * ========================================================= */
+function isUnitAlive(u) {
+  return Boolean(u && !u.isDead && Number(u.hp) > 0);
+}
+
+function isBuildingAlive(b) {
+  return Boolean(b && !b.isDead && Number(b.hp) > 0);
+}
+
+function applyDamageToUnit(unit, amount) {
+  if (!isUnitAlive(unit)) return;
+  const dmg = Math.max(0, Number(amount) || 0);
+  const nextHp = (Number(unit.hp) || 0) - dmg;
+  if (nextHp <= 0) {
+    unit.hp = 0;
+    unit.isDead = true;
+    unit.queuedTargetId = null;
+  } else {
+    unit.hp = nextHp;
+  }
+}
+
+function applyDamageToBuilding(building, amount) {
+  if (!isBuildingAlive(building)) return;
+  const dmg = Math.max(0, Number(amount) || 0);
+  const nextHp = (Number(building.hp) || 0) - dmg;
+  if (nextHp <= 0) {
+    building.hp = 0;
+    building.isDead = true;
+  } else {
+    building.hp = nextHp;
+  }
+}
+
+function healUnit(unit, amount) {
+  if (!isUnitAlive(unit)) return;
+  const heal = Math.max(0, Number(amount) || 0);
+  if (heal <= 0) return;
+  unit.hp = Math.min(unit.maxHp, (Number(unit.hp) || 0) + heal);
+}
+
+function healBuilding(building, amount) {
+  if (!isBuildingAlive(building)) return;
+  const heal = Math.max(0, Number(amount) || 0);
+  if (heal <= 0) return;
+  building.hp = Math.min(building.maxHp, (Number(building.hp) || 0) + heal);
+}
+
+function cleanupDeadEntities(player) {
+  if (!player) return;
+  player.active = (player.active || []).filter(u => {
+    if (!u || u.isDead || Number(u.hp) <= 0) {
+      if (u) { u.hp = 0; u.isDead = true; u.queuedTargetId = null; }
+      return false;
+    }
+    return true;
+  });
+  player.bench = (player.bench || []).filter(u => {
+    if (!u || u.isDead || Number(u.hp) <= 0) {
+      if (u) { u.hp = 0; u.isDead = true; u.queuedTargetId = null; }
+      return false;
+    }
+    return true;
+  });
+  player.buildings = (player.buildings || []).filter(b => {
+    if (!b || b.isDead || Number(b.hp) <= 0) {
+      if (b) { b.hp = 0; b.isDead = true; }
+      return false;
+    }
+    return true;
+  });
+}
+
+function cleanupAllDeadEntities() {
+  if (!state) return;
+  Object.values(state.players).forEach(p => cleanupDeadEntities(p));
+}
+
 function applyRemoteAction(item) {
   if (!state || !item || !item.action) return;
   const act = item.action;
   const actor = state.players[item.faction];
   if (!actor) return;
+
+  cleanupDeadEntities(actor);
 
   if (act.type === "two_res") {
     (act.picks || []).forEach(k => {
@@ -1299,12 +1381,12 @@ function applyRemoteAction(item) {
     if (tpl && canAfford(actor.resources, tpl.cost)) {
       payCost(actor.resources, tpl.cost);
       const u = createUnitFromTemplate(actor, tpl);
-      if (actor.active.filter(x => x.hp > 0).length < 3) actor.active.push(u);
-      else if (actor.bench.filter(x => x.hp > 0).length < 4) actor.bench.push(u);
+      if (actor.active.length < 3) actor.active.push(u);
+      else if (actor.bench.length < 4) actor.bench.push(u);
       addLog(`🌐 [${item.username}] 「${u.name}」を召喚`);
     }
   } else if (act.type === "evolve") {
-    const target = [...actor.active, ...actor.bench].find(u => u.uid === act.uid && u.hp > 0 && u.nextEvo);
+    const target = [...actor.active, ...actor.bench].find(u => u.uid === act.uid && isUnitAlive(u) && u.nextEvo);
     if (target) {
       const nextTemplate = FACTIONS.nanzan.units[target.nextEvo];
       const evoCost = getLemurEvoCost(nextTemplate);
@@ -1320,7 +1402,7 @@ function applyRemoteAction(item) {
     if (canAfford(actor.resources, cost)) {
       payCost(actor.resources, cost);
       actor.classUpgradeLevel++;
-      [...actor.active, ...actor.bench].forEach(u => {
+      [...actor.active, ...actor.bench].filter(isUnitAlive).forEach(u => {
         u.maxHp += 12;
         u.hp += 12;
         u.atk += 6;
@@ -1331,19 +1413,22 @@ function applyRemoteAction(item) {
     (act.strikes || []).forEach(st => {
       const opp = state.players[st.targetPlayerId];
       if (!opp || isFriendly(actor, opp)) return;
+      cleanupDeadEntities(opp);
       if (st.targetType === "unit") {
         const t = [...opp.active, ...opp.bench].find(u => u.uid === st.targetUid);
-        if (t) t.hp = Math.max(0, t.hp - st.dmg);
+        if (t) applyDamageToUnit(t, st.dmg);
       } else {
         const b = opp.buildings.find(x => x.uid === st.targetUid);
-        if (b) b.hp = Math.max(0, b.hp - st.dmg);
+        if (b) applyDamageToBuilding(b, st.dmg);
       }
+      cleanupDeadEntities(opp);
     });
     addLog(`🌐 [${item.username}] 一斉攻撃を実行！`);
   } else if (act.type === "end_turn") {
     advanceTurnIndex();
   }
 
+  cleanupAllDeadEntities();
   checkEliminations();
   renderAll();
 }
@@ -1423,6 +1508,7 @@ function createUnitFromTemplate(player, tpl) {
     hp: finalHp,
     maxHp: finalHp,
     atk: tpl.atk + bonusAtk,
+    isDead: false,
     equips: [],
     queuedTargetId: null
   };
@@ -1438,6 +1524,7 @@ function applyEvolutionStats(player, unit, nextTemplate) {
   unit.maxHp = finalHp;
   unit.hp = finalHp;
   unit.atk = nextTemplate.atk + handicapAtkBonus;
+  unit.isDead = false;
   unit.evoStep = nextTemplate.evoStep;
   unit.nextEvo = nextTemplate.nextEvo;
 }
@@ -1457,7 +1544,7 @@ function getBuildingBonuses(player) {
     descriptions: []
   };
 
-  player.buildings.filter(b => b.hp > 0).forEach(b => {
+  (player.buildings || []).filter(isBuildingAlive).forEach(b => {
     const ef = b.effect || {};
     sum.gold += ef.gold || 0;
     sum.wood += ef.wood || 0;
@@ -1552,7 +1639,6 @@ function startGame(mode, customOrder = null) {
     teamMap[others[1]] = "HUNTERS";
     teamMap[others[2]] = "HUNTERS";
   } else {
-    // 個人戦（ffa4 / ffa3）
     participants.forEach(id => { teamMap[id] = "SOLO_" + id; });
   }
 
@@ -1567,19 +1653,20 @@ function startGame(mode, customOrder = null) {
       ...fData.buildings[0],
       uid: nextUid(),
       hp: Math.round(fData.buildings[0].hp * bHpMult),
-      maxHp: Math.round(fData.buildings[0].hp * bHpMult)
+      maxHp: Math.round(fData.buildings[0].hp * bHpMult),
+      isDead: false
     };
 
     const buildings = [startBuilding];
     if (isBoss) {
-      // 1対3単独側は第2時代開始＋第2時代建造物1棟を初期保有
       const era2B = fData.buildings.find(b => b.era === 2);
       if (era2B) {
         buildings.push({
           ...era2B,
           uid: nextUid(),
           hp: Math.round(era2B.hp * bHpMult),
-          maxHp: Math.round(era2B.hp * bHpMult)
+          maxHp: Math.round(era2B.hp * bHpMult),
+          isDead: false
         });
       }
     }
@@ -1612,6 +1699,7 @@ function startGame(mode, customOrder = null) {
         hp: kHp,
         maxHp: kHp,
         atk: fData.king.atk + (isBoss ? 15 : 0),
+        isDead: false,
         equips: [],
         queuedTargetId: null
       });
@@ -1684,6 +1772,7 @@ function checkVictoryConditions() {
 }
 
 function beginTurn() {
+  cleanupAllDeadEntities();
   checkEliminations();
   const winnerText = checkVictoryConditions();
   if (winnerText) {
@@ -1709,13 +1798,14 @@ function beginTurn() {
     actor.resources.uranium = 0;
   }
 
-  const allUnits = [...actor.active, ...actor.bench];
-  const hasKing = actorId === "nanzan" && allUnits.some(u => u.isKing && u.hp > 0);
+  // 生存しているユニット（hp > 0 && !isDead）のみ回復・予約リセット
+  const aliveUnits = [...actor.active, ...actor.bench].filter(isUnitAlive);
+  const hasKing = actorId === "nanzan" && aliveUnits.some(u => u.isKing);
   const totalRegen = (hasKing ? 10 : 0) + bBonus.regen;
-  allUnits.forEach(u => {
+  aliveUnits.forEach(u => {
     u.queuedTargetId = null;
     if (totalRegen > 0) {
-      u.hp = Math.min(u.maxHp, u.hp + totalRegen);
+      healUnit(u, totalRegen);
     }
   });
 
@@ -1817,9 +1907,10 @@ async function endPlayerTurn() {
 }
 
 async function resolveBatchAttacks(attackerPlayer) {
+  cleanupDeadEntities(attackerPlayer);
   const allUnits = [
-    ...attackerPlayer.active.filter(u => u.hp > 0 && u.queuedTargetId).map(u => ({ u, zoneLabel: "前衛" })),
-    ...attackerPlayer.bench.filter(u => u.hp > 0 && u.queuedTargetId).map(u => ({ u, zoneLabel: "後衛" }))
+    ...attackerPlayer.active.filter(u => isUnitAlive(u) && u.queuedTargetId).map(u => ({ u, zoneLabel: "前衛" })),
+    ...attackerPlayer.bench.filter(u => isUnitAlive(u) && u.queuedTargetId).map(u => ({ u, zoneLabel: "後衛" }))
   ];
 
   if (allUnits.length === 0) return;
@@ -1828,7 +1919,7 @@ async function resolveBatchAttacks(attackerPlayer) {
   const recordedStrikes = [];
 
   for (const { u: atkUnit, zoneLabel } of allUnits) {
-    if (atkUnit.hp <= 0) continue;
+    if (!isUnitAlive(atkUnit)) continue;
 
     let opp = state.players[atkUnit.queuedTargetId];
     if (!opp || opp.eliminated || isFriendly(attackerPlayer, opp)) {
@@ -1838,26 +1929,26 @@ async function resolveBatchAttacks(attackerPlayer) {
     atkUnit.queuedTargetId = null;
     if (!opp) continue;
 
+    cleanupDeadEntities(opp);
+
     const dmg = getEffectiveAtk(attackerPlayer, atkUnit);
     const leftHpBefore = atkUnit.hp;
-    let leftHpAfter = atkUnit.hp;
     let counterDmg = 0;
 
-    // 全ユニット共通ルール：前衛がいれば前衛のみ → 前衛全滅で後衛 → 後衛も全滅で建造物
-    const oppFront = opp.active.filter(u => u.hp > 0);
-    const oppBack = opp.bench.filter(u => u.hp > 0);
+    const oppFront = opp.active.filter(isUnitAlive);
+    const oppBack = opp.bench.filter(isUnitAlive);
 
     if (oppFront.length > 0) {
       const target = oppFront[0];
       const rightHpBefore = target.hp;
-      target.hp = Math.max(0, target.hp - dmg);
+      applyDamageToUnit(target, dmg);
       const rightHpAfter = target.hp;
 
-      if (target.hp > 0) {
+      if (isUnitAlive(target)) {
         counterDmg = Math.floor(getEffectiveAtk(opp, target) * 0.4);
-        atkUnit.hp = Math.max(0, atkUnit.hp - counterDmg);
-        leftHpAfter = atkUnit.hp;
+        applyDamageToUnit(atkUnit, counterDmg);
       }
+      const leftHpAfter = atkUnit.hp;
 
       if (attackerPlayer.isHuman || opp.isHuman) {
         await playBattleCinematic({
@@ -1888,8 +1979,9 @@ async function resolveBatchAttacks(attackerPlayer) {
     } else if (oppBack.length > 0) {
       const target = oppBack[0];
       const rightHpBefore = target.hp;
-      target.hp = Math.max(0, target.hp - dmg);
+      applyDamageToUnit(target, dmg);
       const rightHpAfter = target.hp;
+      const leftHpAfter = atkUnit.hp;
 
       if (attackerPlayer.isHuman || opp.isHuman) {
         await playBattleCinematic({
@@ -1917,11 +2009,12 @@ async function resolveBatchAttacks(attackerPlayer) {
       addLog(`🏹 ${attackerPlayer.name} の${zoneLabel} ${atkUnit.name} → ${opp.name} の後衛 ${target.name} に ${dmg} ダメージ！（残HP:${target.hp}）`);
       recordedStrikes.push({ targetPlayerId: opp.id, targetType: "unit", targetUid: target.uid, dmg });
     } else {
-      const targetB = opp.buildings.find(b => b.hp > 0);
+      const targetB = opp.buildings.find(isBuildingAlive);
       if (targetB) {
         const rightHpBefore = targetB.hp;
-        targetB.hp = Math.max(0, targetB.hp - dmg);
+        applyDamageToBuilding(targetB, dmg);
         const rightHpAfter = targetB.hp;
+        const leftHpAfter = atkUnit.hp;
 
         if (attackerPlayer.isHuman || opp.isHuman) {
           await playBattleCinematic({
@@ -1951,6 +2044,7 @@ async function resolveBatchAttacks(attackerPlayer) {
       }
     }
 
+    cleanupAllDeadEntities();
     checkEliminations();
     renderAll();
   }
@@ -1975,16 +2069,17 @@ function advanceTurnIndex() {
  * 6. 勝利・敗北判定
  * ========================================================= */
 function checkEliminations() {
+  cleanupAllDeadEntities();
   Object.values(state.players).forEach(p => {
     if (p.eliminated) return;
     if (p.id === "nanzan") {
-      const kingAlive = [...p.active, ...p.bench].some(u => u.isKing && u.hp > 0);
+      const kingAlive = [...p.active, ...p.bench].some(u => u.isKing && isUnitAlive(u));
       if (!kingAlive) {
         p.eliminated = true;
         addLog(`💀 ナンザンヒイラギ王が撃破された！ナンザンヒイラギ陣営は敗北！`);
       }
     } else {
-      const bAlive = p.buildings.some(b => b.hp > 0);
+      const bAlive = p.buildings.some(isBuildingAlive);
       if (!bAlive) {
         p.eliminated = true;
         addLog(`💥 ${p.name}の歴史的建造物がすべて破壊された！${p.name}は敗北！`);
@@ -1997,10 +2092,11 @@ function checkEliminations() {
  * 7. 攻撃力計算＆描画処理
  * ========================================================= */
 function getEffectiveAtk(player, unit) {
+  if (!isUnitAlive(unit)) return 0;
   const bBonus = getBuildingBonuses(player);
   let atk = unit.atk + player.globalAtkBonus + bBonus.allAtk;
 
-  const isFront = player.active.some(u => u.uid === unit.uid);
+  const isFront = player.active.some(u => u.uid === unit.uid && isUnitAlive(u));
   if (isFront || unit.range === "melee") {
     atk += bBonus.meleeAtk;
   }
@@ -2012,7 +2108,7 @@ function getEffectiveAtk(player, unit) {
     unit.equips.forEach(eq => { atk += (eq.atkBonus || 0); });
   }
   if (player.id === "nanzan") {
-    const kingAlive = [...player.active, ...player.bench].some(u => u.isKing && u.hp > 0);
+    const kingAlive = [...player.active, ...player.bench].some(u => u.isKing && isUnitAlive(u));
     if (kingAlive && !unit.isKing) atk += 10;
   }
   return atk;
@@ -2042,6 +2138,7 @@ function formatCost(cost) {
 }
 
 function renderAll() {
+  cleanupAllDeadEntities();
   const me = state.players[selectedPlayerFaction];
   const isMyTurn = getCurrentActorId() === selectedPlayerFaction && !me.eliminated && !isCinematicPlaying;
 
@@ -2070,26 +2167,26 @@ function renderAll() {
     .filter(p => p.id !== selectedPlayerFaction)
     .map(opp => {
       const friendly = isFriendly(me, opp);
-      const bCount = opp.buildings.filter(b => b.hp > 0).length;
-      const fCount = opp.active.filter(u => u.hp > 0).length;
-      const rCount = opp.bench.filter(u => u.hp > 0).length;
+      const aliveB = opp.buildings.filter(isBuildingAlive);
+      const aliveF = opp.active.filter(isUnitAlive);
+      const aliveR = opp.bench.filter(isUnitAlive);
 
       const cardsHtml = [
-        ...opp.active.filter(u => u.hp > 0).map(u => `
+        ...aliveF.map(u => `
           <div class="mini-card" style="border-color:#68d391;${u.isKing ? 'box-shadow:0 0 6px #f1c40f;' : ''}">
             <div style="font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">[前]${u.isKing ? '👑' : ''}${u.name}</div>
             <img src="${u.img}" onerror="this.src='${FALLBACK_SVG}'" alt="${u.name}" />
             <div>HP ${u.hp} / 攻${getEffectiveAtk(opp, u)}</div>
           </div>
         `),
-        ...opp.bench.filter(u => u.hp > 0).map(u => `
+        ...aliveR.map(u => `
           <div class="mini-card" style="border-color:#f6ad55;">
             <div style="font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">[後]${u.name}</div>
             <img src="${u.img}" onerror="this.src='${FALLBACK_SVG}'" alt="${u.name}" />
             <div>HP ${u.hp} / 攻${getEffectiveAtk(opp, u)}</div>
           </div>
         `),
-        ...opp.buildings.filter(b => b.hp > 0).map(b => `
+        ...aliveB.map(b => `
           <div class="mini-card" style="border-color:#63b3ed;">
             <div style="font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🏛 ${b.name}</div>
             <img src="${b.img}" onerror="this.src='${FALLBACK_SVG}'" alt="${b.name}" />
@@ -2111,14 +2208,14 @@ function renderAll() {
               ${badgeHtml}
               <strong style="color:${FACTIONS[opp.id].color}">${opp.name} ${opp.eliminated ? '【敗北】' : ''}</strong>
             </div>
-            <span style="font-size:0.74rem;color:#cbd5e0;">第${opp.era}時代 / 前${fCount} 後${rCount} 建${bCount}</span>
+            <span style="font-size:0.74rem;color:#cbd5e0;">第${opp.era}時代 / 前${aliveF.length} 後${aliveR.length} 建${aliveB.length}</span>
           </div>
           <div class="opp-cards-mini">${cardsHtml || '<span style="font-size:0.75rem;color:#718096;">場にカードなし</span>'}</div>
         </div>
       `;
     }).join("");
 
-  const aliveBuildings = me.buildings.filter(b => b.hp > 0);
+  const aliveBuildings = me.buildings.filter(isBuildingAlive);
   document.getElementById("player-building-count").textContent = `${aliveBuildings.length}棟稼働中`;
   document.getElementById("player-buildings-zone").innerHTML = aliveBuildings.map(b => `
     <div class="tcg-card building-card" onclick="openBuildingInfo('${b.uid}')">
@@ -2138,13 +2235,15 @@ function renderAll() {
       ? `<div style="font-weight:bold;color:#ffe885;margin-bottom:2px;">▼ 発動中の建造物パッシブ効果</div>` + bBonus.descriptions.join("<br>")
       : "建造物がすべて破壊されています";
 
-  const kingAlive = me.id === "nanzan" && [...me.active, ...me.bench].some(u => u.isKing && u.hp > 0);
+  const aliveActive = me.active.filter(isUnitAlive);
+  const aliveBench = me.bench.filter(isUnitAlive);
+  const kingAlive = me.id === "nanzan" && [...aliveActive, ...aliveBench].some(u => u.isKing);
   document.getElementById("aura-indicator").textContent = kingAlive ? "👑 王のオーラ発動中（味方攻+10 / 毎T回復+10）" : "";
 
-  document.getElementById("player-active-zone").innerHTML = me.active.filter(u => u.hp > 0).map(u => renderUnitCard(me, u, "active")).join("");
-  document.getElementById("player-bench-zone").innerHTML = me.bench.filter(u => u.hp > 0).map(u => renderUnitCard(me, u, "bench")).join("");
+  document.getElementById("player-active-zone").innerHTML = aliveActive.map(u => renderUnitCard(me, u, "active")).join("");
+  document.getElementById("player-bench-zone").innerHTML = aliveBench.map(u => renderUnitCard(me, u, "bench")).join("");
 
-  const queuedCount = [...me.active, ...me.bench].filter(u => u.hp > 0 && u.queuedTargetId).length;
+  const queuedCount = [...aliveActive, ...aliveBench].filter(u => u.queuedTargetId).length;
   document.getElementById("queued-summary").textContent = `攻撃予約: ${queuedCount}体（ターン終了で一斉攻撃）`;
 
   ["btn-deploy", "btn-evolve", "btn-era", "btn-refine", "btn-shop", "btn-end-turn"].forEach(id => {
@@ -2298,7 +2397,7 @@ function refineUranium(targetKey) {
 
 function openBuildingInfo(bUid) {
   const me = state.players[selectedPlayerFaction];
-  const b = me.buildings.find(x => x.uid === bUid);
+  const b = me.buildings.find(x => x.uid === bUid && isBuildingAlive(x));
   if (!b) return;
   openModal(`🏛 ${b.name}（パッシブ稼働中）`, `
     <div style="display:flex;gap:14px;align-items:center;">
@@ -2315,10 +2414,11 @@ function openBuildingInfo(bUid) {
 
 function openUnitActionWindow(uid, zone) {
   if (isCinematicPlaying) return;
+  cleanupAllDeadEntities();
   const me = state.players[selectedPlayerFaction];
   const isMyTurn = getCurrentActorId() === selectedPlayerFaction && !me.eliminated;
   const list = zone === "active" ? me.active : me.bench;
-  const unit = list.find(u => u.uid === uid);
+  const unit = list.find(u => u.uid === uid && isUnitAlive(u));
   if (!unit) return;
 
   const atk = getEffectiveAtk(me, unit);
@@ -2343,9 +2443,9 @@ function openUnitActionWindow(uid, zone) {
   }
 
   html += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">`;
-  if (zone === "bench" && me.active.filter(u => u.hp > 0).length < 3) {
+  if (zone === "bench" && me.active.filter(isUnitAlive).length < 3) {
     html += `<button class="btn-secondary" onclick="moveUnit('${uid}','bench','active')">▲ 前衛（バトル場）へ出す</button>`;
-  } else if (zone === "active" && me.bench.filter(u => u.hp > 0).length < 4) {
+  } else if (zone === "active" && me.bench.filter(isUnitAlive).length < 4) {
     html += `<button class="btn-secondary" onclick="moveUnit('${uid}','active','bench')">▼ 後衛（ベンチ）へ下げる</button>`;
   }
   if (unit.queuedTargetId) {
@@ -2357,9 +2457,9 @@ function openUnitActionWindow(uid, zone) {
 
   const enemies = Object.values(state.players).filter(p => !p.eliminated && !isFriendly(me, p));
   enemies.forEach(opp => {
-    const oppFront = opp.active.filter(u => u.hp > 0);
-    const oppBack = opp.bench.filter(u => u.hp > 0);
-    const oppBuild = opp.buildings.filter(b => b.hp > 0);
+    const oppFront = opp.active.filter(isUnitAlive);
+    const oppBack = opp.bench.filter(isUnitAlive);
+    const oppBuild = opp.buildings.filter(isBuildingAlive);
 
     let priorityPreview = "対象なし";
     let previewImg = FALLBACK_SVG;
@@ -2395,7 +2495,7 @@ function openUnitActionWindow(uid, zone) {
 
 function setAttackQueue(uid, zone, targetOppId) {
   const me = state.players[selectedPlayerFaction];
-  const unit = (zone === "active" ? me.active : me.bench).find(u => u.uid === uid);
+  const unit = (zone === "active" ? me.active : me.bench).find(u => u.uid === uid && isUnitAlive(u));
   if (!unit) return;
   unit.queuedTargetId = targetOppId;
   closeModal();
@@ -2404,12 +2504,13 @@ function setAttackQueue(uid, zone, targetOppId) {
 
 function moveUnit(uid, fromZone, toZone) {
   const me = state.players[selectedPlayerFaction];
+  cleanupDeadEntities(me);
   const fromArr = fromZone === "active" ? me.active : me.bench;
   const toArr = toZone === "active" ? me.active : me.bench;
   const maxTo = toZone === "active" ? 3 : 4;
-  if (toArr.filter(u => u.hp > 0).length >= maxTo) return;
+  if (toArr.filter(isUnitAlive).length >= maxTo) return;
 
-  const idx = fromArr.findIndex(u => u.uid === uid);
+  const idx = fromArr.findIndex(u => u.uid === uid && isUnitAlive(u));
   if (idx === -1) return;
   const [unit] = fromArr.splice(idx, 1);
   toArr.push(unit);
@@ -2420,6 +2521,7 @@ function moveUnit(uid, fromZone, toZone) {
 
 function openDeployWindow() {
   const me = state.players[selectedPlayerFaction];
+  cleanupDeadEntities(me);
   const fUnits = FACTIONS[me.id].units;
   const handicapHpMult = me.isRaidBoss ? 1.4 : 1.0;
   const handicapAtkBonus = me.isRaidBoss ? 15 : 0;
@@ -2427,7 +2529,7 @@ function openDeployWindow() {
   const html = `<div class="modal-list">` + Object.values(fUnits).map(u => {
     const unlocked = me.era >= u.era;
     const affordable = unlocked && canAfford(me.resources, u.cost);
-    const spaceOk = (me.active.filter(x => x.hp > 0).length < 3) || (me.bench.filter(x => x.hp > 0).length < 4);
+    const spaceOk = (me.active.filter(isUnitAlive).length < 3) || (me.bench.filter(isUnitAlive).length < 4);
     const dispHp = Math.round((u.hp + me.classUpgradeLevel * 12) * handicapHpMult);
     const dispAtk = u.atk + me.classUpgradeLevel * 6 + handicapAtkBonus;
     return `
@@ -2451,11 +2553,12 @@ function deployUnit(unitKey) {
   actionBusy = true;
   try {
     const me = state.players[selectedPlayerFaction];
+    cleanupDeadEntities(me);
     const template = FACTIONS[me.id].units[unitKey];
     if (!template || me.era < template.era || !canAfford(me.resources, template.cost)) return;
 
-    const frontCount = me.active.filter(u => u.hp > 0).length;
-    const backCount = me.bench.filter(u => u.hp > 0).length;
+    const frontCount = me.active.filter(isUnitAlive).length;
+    const backCount = me.bench.filter(isUnitAlive).length;
     if (frontCount >= 3 && backCount >= 4) return;
 
     payCost(me.resources, template.cost);
@@ -2477,8 +2580,9 @@ function deployUnit(unitKey) {
 
 function openUpgradeWindow() {
   const me = state.players[selectedPlayerFaction];
+  cleanupDeadEntities(me);
   if (me.id === "nanzan") {
-    const candidates = [...me.active, ...me.bench].filter(u => u.hp > 0 && u.nextEvo);
+    const candidates = [...me.active, ...me.bench].filter(u => isUnitAlive(u) && u.nextEvo);
     let html = `<p style="font-size:0.84rem;color:#cbd5e0;margin-bottom:10px;">ナンザンヒイラギ陣営は対象ユニットを1段階ずつ（1進化→2進化）育成します。</p><div class="modal-list">`;
     if (candidates.length === 0) {
       html += `<p style="color:#a0aec0;">現在進化可能なワオキツネザルが場にいません。</p>`;
@@ -2527,7 +2631,8 @@ function evolveLemur(uid) {
   actionBusy = true;
   try {
     const me = state.players[selectedPlayerFaction];
-    const unit = [...me.active, ...me.bench].find(u => u.uid === uid && u.hp > 0);
+    cleanupDeadEntities(me);
+    const unit = [...me.active, ...me.bench].find(u => u.uid === uid && isUnitAlive(u));
     if (!unit || !unit.nextEvo) return;
     const nextTemplate = FACTIONS.nanzan.units[unit.nextEvo];
     if (!nextTemplate || me.era < nextTemplate.era) return;
@@ -2551,12 +2656,13 @@ function upgradeAllClasses() {
   actionBusy = true;
   try {
     const me = state.players[selectedPlayerFaction];
+    cleanupDeadEntities(me);
     const lv = me.classUpgradeLevel;
     const cost = getClassUpgradeCost(lv);
     if (!canAfford(me.resources, cost)) return;
     payCost(me.resources, cost);
     me.classUpgradeLevel++;
-    [...me.active, ...me.bench].forEach(u => {
+    [...me.active, ...me.bench].filter(isUnitAlive).forEach(u => {
       u.maxHp += 12;
       u.hp += 12;
       u.atk += 6;
@@ -2624,7 +2730,7 @@ function advanceEraWithBuilding(nextEra, idx) {
   payCost(me.resources, eraCost);
   me.era = nextEra;
   const bHp = Math.round(chosen.hp * (me.isRaidBoss ? 1.5 : 1.0));
-  me.buildings.push({ ...chosen, uid: nextUid(), hp: bHp, maxHp: bHp });
+  me.buildings.push({ ...chosen, uid: nextUid(), hp: bHp, maxHp: bHp, isDead: false });
   addLog(`🏛 ${me.name} が「${chosen.name}」（${chosen.shortBuff}）を建設し、第${nextEra}時代へ進化した！`);
   closeModal();
   renderAll();
@@ -2632,7 +2738,8 @@ function advanceEraWithBuilding(nextEra, idx) {
 
 function openShopWindow() {
   const me = state.players[selectedPlayerFaction];
-  const targetUnit = me.active.find(u => u.isKing && u.hp > 0) || me.active.find(u => u.hp > 0) || me.bench.find(u => u.hp > 0);
+  cleanupDeadEntities(me);
+  const targetUnit = me.active.find(u => u.isKing && isUnitAlive(u)) || me.active.find(isUnitAlive) || me.bench.find(isUnitAlive);
   const html = `
     <p style="font-size:0.82rem;color:#cbd5e0;margin-bottom:10px;">
       装備品は現在前衛のエース（<strong>${targetUnit ? targetUnit.name : 'なし'}</strong>）に装着されます（王は最大3枠、通常ユニットは1枠）。
@@ -2658,10 +2765,11 @@ function openShopWindow() {
 
 function buyShopItem(itemId) {
   const me = state.players[selectedPlayerFaction];
+  cleanupDeadEntities(me);
   const item = SHOP_ITEMS.find(x => x.id === itemId);
   if (!item || !canAfford(me.resources, item.cost)) return;
 
-  const targetUnit = me.active.find(u => u.isKing && u.hp > 0) || me.active.find(u => u.hp > 0) || me.bench.find(u => u.hp > 0);
+  const targetUnit = me.active.find(u => u.isKing && isUnitAlive(u)) || me.active.find(isUnitAlive) || me.bench.find(isUnitAlive);
   if (item.type === "equip") {
     if (!targetUnit) return;
     const maxSlots = targetUnit.isKing ? 3 : 1;
@@ -2672,7 +2780,7 @@ function buyShopItem(itemId) {
     payCost(me.resources, item.cost);
     targetUnit.equips.push(item);
     targetUnit.maxHp += item.hpBonus;
-    targetUnit.hp += item.hpBonus;
+    healUnit(targetUnit, item.hpBonus);
     addLog(`🎒 ${targetUnit.name} に「${item.name}」を装備した！`);
   } else if (item.id === "radio") {
     payCost(me.resources, item.cost);
@@ -2680,8 +2788,8 @@ function buyShopItem(itemId) {
     addLog(`📡 「${item.name}」を使用！自軍全体の攻撃力が+5された！`);
   } else if (item.id === "multitool") {
     payCost(me.resources, item.cost);
-    me.buildings.filter(b => b.hp > 0).forEach(b => { b.hp = Math.min(b.maxHp, b.hp + 35); });
-    addLog(`🔧 「${item.name}」で歴史的建造物を修復した！`);
+    me.buildings.filter(isBuildingAlive).forEach(b => { healBuilding(b, 35); });
+    addLog(`🔧 「${item.name}」で生存中の歴史的建造物を修復した！`);
   } else if (item.id === "lead_shield") {
     payCost(me.resources, item.cost);
     me.hasLeadShield = true;
@@ -2725,6 +2833,7 @@ async function launchNuke(targetId) {
     const opp = state.players[targetId];
     if (!opp || isFriendly(me, opp) || me.era < 4 || !canAfford(me.resources, NUKE_CARD.cost)) return;
 
+    cleanupDeadEntities(opp);
     closeModal();
     payCost(me.resources, NUKE_CARD.cost);
 
@@ -2742,11 +2851,11 @@ async function launchNuke(targetId) {
       addLog(`🛡 ${opp.name} の鉛遮蔽シールドが核ダメージを70%軽減した！`);
     }
 
-    const targetBuilding = opp.buildings.find(b => b.hp > 0) || { name: opp.name + "中枢", img: NUKE_CARD.img, hp: 100, maxHp: 100 };
+    const targetBuilding = opp.buildings.find(isBuildingAlive) || { name: opp.name + "中枢", img: NUKE_CARD.img, hp: 100, maxHp: 100 };
     const bHpBefore = targetBuilding.hp;
 
-    opp.buildings.forEach(b => { if (b.hp > 0) b.hp = Math.max(0, b.hp - dmg); });
-    [...opp.active, ...opp.bench].forEach(u => { if (u.hp > 0) u.hp = Math.max(0, u.hp - dmg); });
+    opp.buildings.filter(isBuildingAlive).forEach(b => { applyDamageToBuilding(b, dmg); });
+    [...opp.active, ...opp.bench].filter(isUnitAlive).forEach(u => { applyDamageToUnit(u, dmg); });
 
     await playBattleCinematic({
       bannerText: `☢ 戦略核ミサイル発射シークエンス！`,
@@ -2770,6 +2879,7 @@ async function launchNuke(targetId) {
     });
 
     addLog(`☢💥 ${me.name} が ${opp.name} に核攻撃を実行！全施設・全兵力に ${dmg} ダメージ！`);
+    cleanupAllDeadEntities();
     checkEliminations();
     renderAll();
   } finally {
@@ -2781,6 +2891,8 @@ async function launchNuke(targetId) {
  * 10. AI思考ルーチン（味方除外＆一括攻撃対応）
  * ========================================================= */
 async function runAiTurn(ai) {
+  cleanupDeadEntities(ai);
+
   if (ai.era < 4) {
     const nextEra = ai.era + 1;
     const eraCost = { gold: nextEra * 4, wood: nextEra * 4, magic: nextEra * 2, uranium: nextEra >= 3 ? nextEra * 2 : 0 };
@@ -2791,7 +2903,7 @@ async function runAiTurn(ai) {
         payCost(ai.resources, eraCost);
         ai.era = nextEra;
         const bHp = Math.round(chosen.hp * (ai.isRaidBoss ? 1.5 : 1.0));
-        ai.buildings.push({ ...chosen, uid: nextUid(), hp: bHp, maxHp: bHp });
+        ai.buildings.push({ ...chosen, uid: nextUid(), hp: bHp, maxHp: bHp, isDead: false });
         addLog(`🏛 ${ai.name} が「${chosen.name}」（${chosen.shortBuff}）を建設し、第${nextEra}時代へ進んだ！`);
       }
     }
@@ -2799,10 +2911,10 @@ async function runAiTurn(ai) {
 
   const unitTemplates = Object.values(FACTIONS[ai.id].units).filter(u => u.era <= ai.era);
   const pickU = unitTemplates[Math.floor(Math.random() * unitTemplates.length)];
-  if (pickU && canAfford(ai.resources, pickU.cost) && (ai.active.filter(u => u.hp > 0).length < 3 || ai.bench.filter(u => u.hp > 0).length < 4)) {
+  if (pickU && canAfford(ai.resources, pickU.cost) && (ai.active.filter(isUnitAlive).length < 3 || ai.bench.filter(isUnitAlive).length < 4)) {
     payCost(ai.resources, pickU.cost);
     const newU = createUnitFromTemplate(ai, pickU);
-    if (ai.active.filter(u => u.hp > 0).length < 3) ai.active.push(newU);
+    if (ai.active.filter(isUnitAlive).length < 3) ai.active.push(newU);
     else ai.bench.push(newU);
     addLog(`📯 ${ai.name} が「${newU.name}」を展開した。`);
   }
@@ -2810,12 +2922,13 @@ async function runAiTurn(ai) {
   const enemies = Object.values(state.players).filter(p => !p.eliminated && !isFriendly(ai, p));
   if (enemies.length > 0) {
     const targetOpp = enemies[Math.floor(Math.random() * enemies.length)];
-    [...ai.active, ...ai.bench].filter(u => u.hp > 0).forEach(u => {
+    [...ai.active, ...ai.bench].filter(isUnitAlive).forEach(u => {
       u.queuedTargetId = targetOpp.id;
     });
     await resolveBatchAttacks(ai);
   }
 
+  cleanupAllDeadEntities();
   checkEliminations();
   renderAll();
   setTimeout(() => advanceTurnIndex(), 300);
