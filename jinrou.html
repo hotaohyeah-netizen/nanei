@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ナンザン人狼（完全版・使徒＆宿敵対応・説明書収録）</title>
+<title>ナンザン人狼（完全版・使徒＆宿敵対応・説明書＆拡張機能収録）</title>
 <style>
   * {
     box-sizing: border-box;
@@ -23,7 +23,7 @@
   }
 
   .card {
-    width: min(1200px, 100%);
+    width: min(1240px, 100%);
     background: #121a2b;
     border: 1px solid #2b3a55;
     border-radius: 14px;
@@ -105,6 +105,10 @@
 
   button.ai-btn { background: #7c3aed; color: #f5f3ff; border: 1px solid #c4b5fd; }
   button.ai-btn:hover:not(:disabled) { background: #8b5cf6; }
+
+  button.sound-btn { background: #1d4ed8; color: #eff6ff; border: 1px solid #93c5fd; }
+  button.sound-btn:hover:not(:disabled) { background: #2563eb; }
+  button.sound-btn.muted { background: #334155; color: #cbd5e1; border-color: #64748b; }
 
   button.mini-btn { padding: 3px 7px; font-size: 10.5px; border-radius: 5px; }
   button.ban-btn { background: #991b1b; color: #fecaca; border: 1px solid #f87171; }
@@ -192,7 +196,7 @@
 
   .role-counts-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
     gap: 7px;
     align-items: center;
     margin-bottom: 8px;
@@ -237,7 +241,7 @@
 
   .grid-2 {
     display: grid;
-    grid-template-columns: 1fr 1.4fr;
+    grid-template-columns: 1fr 1.45fr;
     gap: 12px;
   }
 
@@ -256,7 +260,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    max-height: 390px;
+    max-height: 410px;
     overflow-y: auto;
   }
 
@@ -301,7 +305,7 @@
     border: 1px solid #2b3a55;
     border-radius: 10px;
     padding: 10px;
-    height: 230px;
+    height: 240px;
     overflow-y: auto;
     font-size: 12.5px;
     display: flex;
@@ -372,8 +376,34 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    max-height: 110px;
+    max-height: 115px;
     overflow-y: auto;
+    color: #e2e8f0;
+  }
+
+  .result-summary-box {
+    margin-top: 12px;
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 12px;
+  }
+
+  .result-summary-box.hidden { display: none; }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .result-item {
+    background: #090d16;
+    border: 1px solid #2b3a55;
+    border-radius: 7px;
+    padding: 6px 9px;
     color: #e2e8f0;
   }
 
@@ -440,7 +470,7 @@
   .modal-backdrop.hidden { display: none; }
 
   .modal-box {
-    width: min(920px, 100%);
+    width: min(940px, 100%);
     max-height: 88vh;
     overflow-y: auto;
     background: #121a2b;
@@ -471,10 +501,14 @@
 <div class="card">
   <div class="top-header">
     <div>
-      <h1>ナンザン人狼（完全版・使徒＆宿敵対応・説明書収録）</h1>
-      <div class="sub-caption">1日目夜スタート・全員合意で残り1秒/GM時短・天秤即投票・全22役職・AI最大5人・霊界ミニゲーム＆観戦</div>
+      <h1>ナンザン人狼（完全版・使徒＆宿敵対応・説明書＆拡張機能収録）</h1>
+      <div class="sub-caption">1日目夜スタート・全員合意で残り1秒/GM時短・天秤即投票・全22役職・AI最大5人・霊界ミニゲーム＆観戦・効果音＆ログ保存</div>
     </div>
-    <button id="openManualBtn" type="button" class="manual-btn">説明書を開く（全ルール・全役職）</button>
+    <div class="row">
+      <button id="toggleSoundBtn" type="button" class="sound-btn">効果音: ON</button>
+      <button id="exportLogBtn" type="button" class="secondary">ログ保存（TXT）</button>
+      <button id="openManualBtn" type="button" class="manual-btn">説明書を開く（全ルール・全役職）</button>
+    </div>
   </div>
   <div class="row">
     <input id="nameInput" class="name" type="text" maxlength="12" placeholder="プレイヤー名">
@@ -545,6 +579,7 @@
       <div class="row">
         <button id="preset5Btn" type="button" class="secondary" disabled>5人戦プリセット適用</button>
         <button id="preset14Btn" type="button" class="secondary" disabled>14人戦プリセット適用</button>
+        <button id="presetChaosBtn" type="button" class="secondary" disabled>第三陣営乱戦プリセット適用</button>
         <button id="saveRoleConfigBtn" type="button" class="secondary" disabled>配分を保存</button>
         <button id="clearBanBtn" type="button" class="secondary" disabled>BAN解除（0人）</button>
         <span id="roleSumText" style="font-size:12px; color:#fde68a;">合計: 5人（現在 0人）</span>
@@ -612,6 +647,12 @@
     </div>
   </div>
 
+  <div id="resultSummaryBox" class="result-summary-box hidden">
+    <div class="panel-title" style="margin-bottom:4px; color:#6ee7b7;">最終結果・全プレイヤー役職一覧</div>
+    <div id="resultWinnerText" style="font-size:13px; font-weight:bold; color:#fde68a;"></div>
+    <div id="resultRoleGrid" class="result-grid"></div>
+  </div>
+
   <div class="dead-chat-box" id="deadChatBox">
     <div class="panel-title">霊界ルーム（死亡者専用・全役職観戦＆投票権獲得ミニゲーム）</div>
     <div id="deadChatLog" class="dead-chat-log"></div>
@@ -640,7 +681,7 @@
     </div>
 
     <div class="manual-section">
-      <h3>1. 基本進行・時短・勝利条件</h3>
+      <h3>1. 基本進行・時短・勝利条件・便利機能</h3>
       <ul>
         <li><strong>1日目「夜」スタート：</strong>開始時は1日目の夜です。1日目夜から「フランス兵（占い）」の直接占いと、「使徒（闇・光・狭間）」の変身が可能です。</li>
         <li><strong>昼 → 投票時間 → 夜：</strong>昼の議論時間終了後に投票時間へ移行します。投票で最も票を集めたプレイヤーが処刑され、その後、夜の行動時間へ進み、夜明けで次の日（2日目昼、3日目昼…）へ進みます。</li>
@@ -648,6 +689,7 @@
         <li><strong>王都の天秤官（即投票時間へ移行）：</strong>昼の議論時間中に王都の天秤官が生存者2人を選んで決定すると、即座に「投票時間」へ移行し、選ばれた2人の得票を比較します（同数なら両方処刑）。</li>
         <li><strong>独裁者能力：</strong>昼に「独裁者CO発動」を押すと議論を打ち切り、独裁者による1票決定の強制投票へ移行します（1ゲーム1回）。</li>
         <li><strong>CO（カミングアウト）回数制限：</strong>各プレイヤーのCO宣言は昼の議論時間中に1ゲームにつき最大3回までです。</li>
+        <li><strong>効果音＆ログ保存：</strong>画面上部の「効果音: ON/OFF」でフェーズ変化やCO・ジャンプの効果音を切り替えられ、「ログ保存（TXT）」で議論・投票ログをテキストファイルとして保存できます。</li>
         <li><strong>陣営勝利条件：</strong>生存人狼陣営が0人になれば「村陣営の勝利」、生存人狼陣営が生存非人狼陣営以上になれば「人狼陣営の勝利」です。第三陣営は独自の勝利条件を満たすと単独勝利または追加勝利となります。</li>
       </ul>
     </div>
@@ -781,6 +823,13 @@
     nanei:0,hage:0,lemur:0,avenger:0,twin_lemur:0,gambler:0,twilight_apostle:0
   };
 
+  const DEFAULT_CHAOS_CONFIG = {
+    nanzan:1,madman:1,conspirator:0,propagandist:0,dark_apostle:1,
+    french_seer:1,french_knight:1,royal_archivist:0,scale_judge:0,double_spy:0,
+    pact_messenger:0,dictator:0,bomber:0,light_apostle:1,commoner:0,
+    nanei:1,hage:1,lemur:1,avenger:1,twin_lemur:0,gambler:1,twilight_apostle:1
+  };
+
   const clientId = "c_" + Math.random().toString(36).slice(2, 10);
   let roomId = "";
   let myName = "";
@@ -835,6 +884,78 @@
   let aiDivinationMemory = {};
   let lastSpyResultDay = 0;
   let lastApostleAiTurnKey = "";
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function playTone(freq = 440, duration = 0.14, type = "sine", volume = 0.08) {
+    if (!soundEnabled) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch {}
+  }
+
+  function playPhaseSound(phase) {
+    if (phase === "day") {
+      playTone(523.25, 0.14, "triangle", 0.09);
+      setTimeout(() => playTone(659.25, 0.18, "triangle", 0.09), 130);
+    } else if (phase === "vote" || phase === "dictator_vote") {
+      playTone(392.0, 0.16, "sawtooth", 0.07);
+      setTimeout(() => playTone(311.13, 0.22, "sawtooth", 0.07), 150);
+    } else if (phase === "night") {
+      playTone(293.66, 0.2, "sine", 0.09);
+      setTimeout(() => playTone(220.0, 0.28, "sine", 0.09), 170);
+    } else if (phase === "ended") {
+      playTone(523.25, 0.14, "triangle", 0.09);
+      setTimeout(() => playTone(659.25, 0.14, "triangle", 0.09), 120);
+      setTimeout(() => playTone(783.99, 0.26, "triangle", 0.1), 240);
+    }
+  }
+
+  $("toggleSoundBtn").onclick = () => {
+    soundEnabled = !soundEnabled;
+    $("toggleSoundBtn").textContent = soundEnabled ? "効果音: ON" : "効果音: OFF";
+    $("toggleSoundBtn").classList.toggle("muted", !soundEnabled);
+    if (soundEnabled) playTone(587.33, 0.12, "sine", 0.08);
+  };
+
+  $("exportLogBtn").onclick = () => {
+    const lines = [];
+    lines.push(`ナンザン人狼 ログ出力`);
+    lines.push(`ルーム: ${roomId || "未接続"} / プレイヤー: ${myName || "未設定"} / 日数: ${roomState.day || 0}日目 / フェーズ: ${roomState.phase}`);
+    if (roomState.winner) lines.push(`勝利結果: ${roomState.winner}`);
+    lines.push(`--- チャット・システムログ ---`);
+    Object.values(chatsMap || {}).forEach((m) => {
+      if (m.type === "sys") lines.push(`[システム] ${m.text}`);
+      else if (m.type === "co") lines.push(`[CO] ${m.sender}：${m.text}`);
+      else if (m.type === "wolf") lines.push(`[人狼密談] ${m.sender}：${m.text}`);
+      else if (m.type === "twin") lines.push(`[双子秘密談話] ${m.sender}：${m.text}`);
+      else lines.push(`${m.sender}：${m.text}`);
+    });
+    if (personalNotes.length) {
+      lines.push(`--- 個人調査・変身ノート ---`);
+      personalNotes.forEach((n) => lines.push(`・${n}`));
+    }
+    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `nanzan_jinro_${roomId || "log"}_${Date.now()}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const cntInputs = {};
   ROLE_KEYS.forEach((k) => { cntInputs[k] = $("cnt_" + k); });
@@ -929,6 +1050,7 @@
     const key = `${tv}_${phase}_${day}`;
     if (!roomId || phase === "lobby" || lastFlashedKey === key) return;
     lastFlashedKey = key;
+    playPhaseSound(phase);
     const flash = $("chatPhaseFlash");
     const dayLbl = $("flashDayLabel");
     const mainLbl = $("flashMainLabel");
@@ -1969,6 +2091,22 @@
     }
   }
 
+  function renderResultSummary(entries) {
+    const box = $("resultSummaryBox");
+    if (roomState.phase !== "ended" || !entries.length) {
+      box.classList.add("hidden");
+      return;
+    }
+    box.classList.remove("hidden");
+    $("resultWinnerText").textContent = `勝利結果：${roomState.winner || "勝敗決定"}`;
+    $("resultRoleGrid").innerHTML = entries.map(([uid, p]) => {
+      const rKey = rolesMap[uid] || "commoner";
+      const rName = ROLE_META[rKey]?.coName || rKey;
+      const statusLabel = p.alive ? "生存" : "死亡";
+      return `<div class="result-item"><strong>${p.name}</strong>：${rName}（${statusLabel}）</div>`;
+    }).join("");
+  }
+
   function renderAll() {
     const entries = Object.entries(playersMap || {});
     const aliveEntries = entries.filter(([, p]) => p?.alive);
@@ -2068,6 +2206,8 @@
       });
     }
 
+    renderResultSummary(entries);
+
     const humansAlive = aliveEntries.filter(([, p]) => !p?.isAi);
     const agreedCount = humansAlive.filter(([uid]) => Boolean(roomState.nextPhaseVotes?.[uid])).length;
     const iAgreed = Boolean(roomState.nextPhaseVotes?.[clientId]);
@@ -2082,6 +2222,7 @@
 
     $("preset5Btn").disabled = !(gmFlag && roomState.phase === "lobby");
     $("preset14Btn").disabled = !(gmFlag && roomState.phase === "lobby");
+    $("presetChaosBtn").disabled = !(gmFlag && roomState.phase === "lobby");
     $("saveRoleConfigBtn").disabled = !(gmFlag && roomState.phase === "lobby");
     const banCount = Object.values(roomState.bannedIds || {}).filter(Boolean).length;
     $("clearBanBtn").textContent = `BAN解除（${banCount}人）`;
@@ -2273,6 +2414,7 @@
 
   $("agreeNextBtn").onclick = async () => {
     if (!roomId || !myAlive || playersMap[clientId]?.isAi) return;
+    playTone(660, 0.1, "sine", 0.07);
     const curVal = Boolean(roomState.nextPhaseVotes?.[clientId]);
     await update(ref(db, `wolfRooms/${roomId}/state/nextPhaseVotes`), { [clientId]: !curVal });
   };
@@ -2289,6 +2431,13 @@
     applyRoleConfigToInputs(DEFAULT_14_CONFIG);
     await update(ref(db, `wolfRooms/${roomId}/state`), { roleConfig: { ...DEFAULT_14_CONFIG } });
     await addSys("GMが14人戦プリセットを適用しました。");
+  };
+
+  $("presetChaosBtn").onclick = async () => {
+    if (!isSelfGm()) return;
+    applyRoleConfigToInputs(DEFAULT_CHAOS_CONFIG);
+    await update(ref(db, `wolfRooms/${roomId}/state`), { roleConfig: { ...DEFAULT_CHAOS_CONFIG } });
+    await addSys("GMが第三陣営乱戦プリセットを適用しました。");
   };
 
   $("saveRoleConfigBtn").onclick = async () => {
@@ -2331,6 +2480,7 @@
     const roleName = $("coSelect").value;
     const usedCo = Number(roomState.coUsedByPlayer?.[clientId] || 0);
     if (!roleName || usedCo >= MAX_CO_LIMIT || !roomId) return;
+    playTone(783.99, 0.14, "triangle", 0.08);
     await update(ref(db, `wolfRooms/${roomId}/state/coMap`), { [clientId]: roleName });
     await update(ref(db, `wolfRooms/${roomId}/state/coUsedByPlayer`), { [clientId]: usedCo + 1 });
     await addChat("co", myName, `私は【${roleName}】をCOします。`, clientId);
@@ -2338,6 +2488,7 @@
 
   $("dictatorPowerBtn").onclick = async () => {
     if (!roomId || !myAlive || myRole !== "dictator" || roomState.phase !== "day" || roomState.usedOnceIds?.[clientId]) return;
+    playTone(440, 0.18, "sawtooth", 0.09);
     const nextTv = (Number(roomState.turnVersion) || 0) + 1;
     const nextState = {
       ...roomState,
@@ -2358,6 +2509,7 @@
   $("pickTwinBtn").onclick = async () => {
     const t1 = $("targetSelect").value;
     if (!t1 || !roomId || myRole !== "twin_lemur" || roomState.twinPairs?.[clientId]) return;
+    playTone(698.46, 0.14, "sine", 0.08);
     await update(ref(db, `wolfRooms/${roomId}/state/twinPairs`), {
       [clientId]: t1,
       [t1]: clientId
@@ -2369,6 +2521,7 @@
   $("doActionBtn").onclick = async () => {
     if (!roomId) return;
     const t1 = $("targetSelect").value;
+    playTone(587.33, 0.12, "sine", 0.08);
 
     if (roomState.phase === "vote") {
       if (!t1) return;
@@ -2478,8 +2631,10 @@
   $("miniJumpBtn").onclick = async () => {
     if (!roomId) return;
     jumpCount++;
+    playTone(520 + jumpCount * 45, 0.08, "triangle", 0.07);
     if (jumpCount >= 7) {
       jumpCount = 0;
+      playTone(880, 0.18, "triangle", 0.09);
       const curB = Number(roomState.bonusVotes?.[clientId] || 0) + 1;
       await update(ref(db, `wolfRooms/${roomId}/state/bonusVotes`), { [clientId]: curB });
       $("miniGameStatus").textContent = `7回達成！投票権 +1票を獲得しました（現在ボーナス: +${curB}票）`;
