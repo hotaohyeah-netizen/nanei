@@ -501,12 +501,10 @@
 <div class="card">
   <div class="top-header">
     <div>
-      <h1>ナンザン人狼（完全版・使徒＆宿敵対応・説明書＆拡張機能収録）</h1>
-      <div class="sub-caption">1日目夜スタート・全員合意で残り1秒/GM時短・天秤即投票・全22役職・AI最大5人・霊界ミニゲーム＆観戦・効果音＆ログ保存</div>
+      <h1>ナンザン人狼（人狼ジャッジメント風・使徒＆宿敵対応）</h1>
+      <div class="sub-caption">1日目昼スタート・昼→投票→夜→翌朝進行・全員合意で残り1秒/GM時短・天秤即投票・全22役職・AI最大5人・霊界観戦＆ミニゲーム</div>
     </div>
     <div class="row">
-      <button id="toggleSoundBtn" type="button" class="sound-btn">効果音: ON</button>
-      <button id="exportLogBtn" type="button" class="secondary">ログ保存（TXT）</button>
       <button id="openManualBtn" type="button" class="manual-btn">説明書を開く（全ルール・全役職）</button>
     </div>
   </div>
@@ -526,12 +524,12 @@
   <div id="heroPhaseBanner" class="hero-phase-banner phase-lobby">
     <div class="hero-day-sub" id="dayText">0日目 / 準備中</div>
     <div class="hero-phase-title" id="phaseBadge">ロビー待機中</div>
-    <div class="hero-phase-guide" id="phaseGuideText">1日目は「夜」からスタート（占い師直接占・使徒変身可／天秤発動で即投票時間へ移行）</div>
+    <div class="hero-phase-guide" id="phaseGuideText">1日目は「昼の議論時間」からスタート（昼→投票→夜→翌朝へ進行）</div>
     <div class="hero-controls-row">
       <span id="timerPill" class="timer-pill">残り --:--</span>
       <span id="coRemainPill" class="co-limit-pill">あなたのCO残り回数: 3 / 3 回</span>
       <span id="votePowerPill" class="co-limit-pill">投票力: 1票</span>
-      <button id="startGameBtn" type="button" disabled>ゲーム開始（1日目夜から）</button>
+      <button id="startGameBtn" type="button" disabled>ゲーム開始（1日目昼から）</button>
       <button id="agreeNextBtn" type="button" class="secondary" disabled>次フェーズ合意（0/0）</button>
       <button id="gmTimeSkipBtn" type="button" class="secondary" disabled>GM時短（-15秒）</button>
       <button id="gmForceNextBtn" type="button" class="secondary" disabled>GM強制進行</button>
@@ -550,7 +548,7 @@
         <button id="addAiBtn" type="button" class="ai-btn" disabled>指定人数だけAI追加（最大5人）</button>
         <button id="clearAiBtn" type="button" class="secondary" disabled>AIを全削除</button>
         <span id="aiStatusText" style="font-size:12px; color:#ddd6fe;">現在AI: 0人 / 上限: 5人</span>
-        <label style="margin-left:8px; color:#fde047;"><input id="noDupRandomChk" type="checkbox" checked> 役職かぶり防止ランダム抽選</label>
+        <label style="margin-left:8px; color:#fde047;"><input id="noDupRandomChk" type="checkbox" checked> 指定役職内でかぶり防止ランダム抽選</label>
       </div>
       <div class="role-counts-grid">
         <label>ナンザン(狼) <input id="cnt_nanzan" class="num-role" type="number" min="1" max="10" value="1"></label>
@@ -587,7 +585,7 @@
     </div>
   </div>
 
-  <div id="myRoleBox" class="my-role-box">あなたの役職：<strong>未割り当て</strong>（1日目の夜からスタートし、占い師は直接占い・使徒は変身が可能です）</div>
+  <div id="myRoleBox" class="my-role-box">あなたの役職：<strong>未割り当て</strong>（1日目の昼からスタートし、昼→投票→夜→翌朝へと進行します）</div>
 
   <div class="status-strip" id="statusStrip">
     <span id="aliveSummaryText">生存: 0人 / 全体: 0人</span>
@@ -884,79 +882,6 @@
   let aiDivinationMemory = {};
   let lastSpyResultDay = 0;
   let lastApostleAiTurnKey = "";
-  let soundEnabled = true;
-  let audioCtx = null;
-
-  function playTone(freq = 440, duration = 0.14, type = "sine", volume = 0.08) {
-    if (!soundEnabled) return;
-    try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    } catch {}
-  }
-
-  function playPhaseSound(phase) {
-    if (phase === "day") {
-      playTone(523.25, 0.14, "triangle", 0.09);
-      setTimeout(() => playTone(659.25, 0.18, "triangle", 0.09), 130);
-    } else if (phase === "vote" || phase === "dictator_vote") {
-      playTone(392.0, 0.16, "sawtooth", 0.07);
-      setTimeout(() => playTone(311.13, 0.22, "sawtooth", 0.07), 150);
-    } else if (phase === "night") {
-      playTone(293.66, 0.2, "sine", 0.09);
-      setTimeout(() => playTone(220.0, 0.28, "sine", 0.09), 170);
-    } else if (phase === "ended") {
-      playTone(523.25, 0.14, "triangle", 0.09);
-      setTimeout(() => playTone(659.25, 0.14, "triangle", 0.09), 120);
-      setTimeout(() => playTone(783.99, 0.26, "triangle", 0.1), 240);
-    }
-  }
-
-  $("toggleSoundBtn").onclick = () => {
-    soundEnabled = !soundEnabled;
-    $("toggleSoundBtn").textContent = soundEnabled ? "効果音: ON" : "効果音: OFF";
-    $("toggleSoundBtn").classList.toggle("muted", !soundEnabled);
-    if (soundEnabled) playTone(587.33, 0.12, "sine", 0.08);
-  };
-
-  $("exportLogBtn").onclick = () => {
-    const lines = [];
-    lines.push(`ナンザン人狼 ログ出力`);
-    lines.push(`ルーム: ${roomId || "未接続"} / プレイヤー: ${myName || "未設定"} / 日数: ${roomState.day || 0}日目 / フェーズ: ${roomState.phase}`);
-    if (roomState.winner) lines.push(`勝利結果: ${roomState.winner}`);
-    lines.push(`--- チャット・システムログ ---`);
-    Object.values(chatsMap || {}).forEach((m) => {
-      if (m.type === "sys") lines.push(`[システム] ${m.text}`);
-      else if (m.type === "co") lines.push(`[CO] ${m.sender}：${m.text}`);
-      else if (m.type === "wolf") lines.push(`[人狼密談] ${m.sender}：${m.text}`);
-      else if (m.type === "twin") lines.push(`[双子秘密談話] ${m.sender}：${m.text}`);
-      else lines.push(`${m.sender}：${m.text}`);
-    });
-    if (personalNotes.length) {
-      lines.push(`--- 個人調査・変身ノート ---`);
-      personalNotes.forEach((n) => lines.push(`・${n}`));
-    }
-    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `nanzan_jinro_${roomId || "log"}_${Date.now()}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   const cntInputs = {};
   ROLE_KEYS.forEach((k) => { cntInputs[k] = $("cnt_" + k); });
 
@@ -1050,7 +975,6 @@
     const key = `${tv}_${phase}_${day}`;
     if (!roomId || phase === "lobby" || lastFlashedKey === key) return;
     lastFlashedKey = key;
-    playPhaseSound(phase);
     const flash = $("chatPhaseFlash");
     const dayLbl = $("flashDayLabel");
     const mainLbl = $("flashMainLabel");
@@ -1432,29 +1356,80 @@
     renderAll();
   }
 
+  function collectConfiguredRolePool() {
+    const configured = [];
+    const savedCfg = roomState.roleConfig || {};
+    ROLE_KEYS.forEach((k) => {
+      const inputVal = cntInputs[k] ? Number(cntInputs[k].value) : Number(savedCfg[k] || 0);
+      const count = Math.max(0, inputVal || 0);
+      for (let i = 0; i < count; i++) {
+        configured.push(k);
+      }
+    });
+    return configured;
+  }
+
+  function pickRolesWithoutExcessiveDupes(candidatePool, targetCount, preventDupes) {
+    if (!candidatePool.length) {
+      return Array.from({ length: targetCount }, () => "commoner");
+    }
+    if (!preventDupes) {
+      const out = [];
+      for (let i = 0; i < targetCount; i++) {
+        out.push(candidatePool[Math.floor(Math.random() * candidatePool.length)]);
+      }
+      return shuffle(out);
+    }
+
+    const uniqueTypes = shuffle([...new Set(candidatePool)]);
+    const remainingPool = shuffle([...candidatePool]);
+    const result = [];
+    const usedCounts = {};
+
+    for (const r of uniqueTypes) {
+      if (result.length >= targetCount) break;
+      result.push(r);
+      usedCounts[r] = (usedCounts[r] || 0) + 1;
+      const idx = remainingPool.indexOf(r);
+      if (idx !== -1) remainingPool.splice(idx, 1);
+    }
+
+    while (result.length < targetCount) {
+      if (remainingPool.length > 0) {
+        const idx = Math.floor(Math.random() * remainingPool.length);
+        const picked = remainingPool.splice(idx, 1)[0];
+        result.push(picked);
+        usedCounts[picked] = (usedCounts[picked] || 0) + 1;
+      } else {
+        const minCount = Math.min(...uniqueTypes.map((r) => usedCounts[r] || 0));
+        const leastUsed = uniqueTypes.filter((r) => (usedCounts[r] || 0) === minCount);
+        const picked = leastUsed[Math.floor(Math.random() * leastUsed.length)];
+        result.push(picked);
+        usedCounts[picked] = (usedCounts[picked] || 0) + 1;
+      }
+    }
+
+    return shuffle(result.slice(0, targetCount));
+  }
+
   function buildNoDuplicateRandomRoles(count) {
-    const wolfPool = shuffle(["nanzan", "madman", "conspirator", "propagandist", "dark_apostle"]);
-    const villagePool = shuffle(["french_seer", "french_knight", "royal_archivist", "scale_judge", "double_spy", "pact_messenger", "dictator", "bomber", "light_apostle", "commoner"]);
-    const thirdPool = shuffle(["nanei", "hage", "lemur", "avenger", "twin_lemur", "gambler", "twilight_apostle"]);
-    const wolfCount = count >= 11 ? 3 : count >= 7 ? 2 : 1;
-    const thirdCount = count >= 9 ? 2 : count >= 5 ? 1 : 0;
-    const villageCount = Math.max(1, count - wolfCount - thirdCount);
-    const picked = ["nanzan"];
-    const extraWolves = wolfPool.filter((r) => r !== "nanzan");
-    for (let i = 1; i < wolfCount; i++) picked.push(extraWolves[(i - 1) % extraWolves.length]);
-    for (let i = 0; i < thirdCount; i++) picked.push(thirdPool[i % thirdPool.length]);
-    for (let i = 0; i < villageCount; i++) picked.push(villagePool[i % villagePool.length]);
-    return shuffle(picked.slice(0, count));
+    const configured = collectConfiguredRolePool();
+    if (configured.length > 0) {
+      return pickRolesWithoutExcessiveDupes(configured, count, true);
+    }
+    const defaultPool = [
+      "nanzan", "madman", "conspirator", "propagandist", "dark_apostle",
+      "french_seer", "french_knight", "royal_archivist", "scale_judge", "double_spy",
+      "pact_messenger", "dictator", "bomber", "light_apostle", "commoner",
+      "nanei", "hage", "lemur", "avenger", "twin_lemur", "gambler", "twilight_apostle"
+    ];
+    return pickRolesWithoutExcessiveDupes(defaultPool, count, true);
   }
 
   function buildManualRoles(count) {
-    const pool = [];
-    ROLE_KEYS.forEach((k) => {
-      const c = Math.max(0, Number(cntInputs[k]?.value) || 0);
-      for (let i = 0; i < c; i++) pool.push(k);
-    });
-    while (pool.length < count) pool.push("commoner");
-    return shuffle(pool.slice(0, count));
+    const configured = collectConfiguredRolePool();
+    const preventDupes = $("noDupRandomChk")?.checked ?? true;
+    return pickRolesWithoutExcessiveDupes(configured, count, preventDupes);
   }
 
   async function startGame() {
@@ -1478,7 +1453,7 @@
     lastSpyResultDay = 0;
     lastApostleAiTurnKey = "";
     renderPersonalNotes();
-    const nightSec = Math.max(10, Number($("nightSecInput").value) || 45);
+    const daySec = Math.max(15, Number($("daySecInput").value) || 90);
 
     await remove(ref(db, `wolfRooms/${roomId}/chats`));
     await remove(ref(db, `wolfRooms/${roomId}/deadChats`));
@@ -1486,9 +1461,9 @@
     await update(ref(db, `wolfRooms/${roomId}/players`), pPatch);
     const initialState = {
       ...roomState,
-      phase: "night",
+      phase: "day",
       day: 1,
-      openingNightDone: false,
+      openingNightDone: true,
       winner: "",
       votes: {},
       bonusVotes: {},
@@ -1510,15 +1485,14 @@
       twinPairs: {},
       avengerTargets: {},
       gamblerBets: {},
-      phaseEndsAt: Date.now() + nightSec * 1000,
+      phaseEndsAt: Date.now() + daySec * 1000,
       turnVersion: nextTv
     };
     roomState = initialState;
     await set(ref(db, `wolfRooms/${roomId}/state`), initialState);
     $("gmBox").classList.add("collapsed");
-    await addSys("ゲーム開始！1日目【夜】からスタートしました。");
-    await addSys(getNightFlavorMessage(1));
-    setTimeout(() => runAiTurn("night", 1, playersMap, roleObj, nextTv), 300);
+    await addSys("ゲーム開始！1日目【昼の議論時間】からスタートしました。");
+    setTimeout(() => runAiTurn("day", 1, playersMap, roleObj, nextTv), 300);
   }
 
   function decideAiCoPlan(aiId, actualRole, dayNum, currentCoMap, usedCount) {
@@ -1853,7 +1827,12 @@
     await addSys(`決着：${finalText}！`);
   }
 
+  let lastProcessedTurnVersion = -1;
+
   async function executeAdvancePhase(reason, cur) {
+    const curTv = Number(cur.turnVersion) || 0;
+    if (curTv > 0 && lastProcessedTurnVersion === curTv) return;
+    lastProcessedTurnVersion = curTv;
     const p = cur.phase;
     const currentDay = Math.max(1, Number(cur.day) || 1);
     const pCopy = JSON.parse(JSON.stringify(playersMap));
@@ -1874,33 +1853,6 @@
       const attackerId = attackEntry?.[0] || "";
       const prey = attackEntry?.[1]?.target || "";
       const guard = aliveNightEntries.find(([, a]) => a.role === "french_knight")?.target;
-
-      if (currentDay === 1 && !cur.openingNightDone) {
-        const nextState = {
-          ...cur,
-          day: 1,
-          openingNightDone: true,
-          phase: "day",
-          votes: {},
-          nightActions: {},
-          prevNightActedIds: actedMap,
-          nightDoneIds: {},
-          dayScaleDoneIds: {},
-          nextPhaseVotes: {},
-          preAgreeEndsAt: 0,
-          agreeCountdownSet: false,
-          scalePair: null,
-          activeDictatorId: "",
-          phaseEndsAt: Date.now() + daySec * 1000,
-          turnVersion: nextTv
-        };
-        roomState = nextState;
-        await set(ref(db, `wolfRooms/${roomId}/state`), nextState);
-        await addSys("1日目の夜が明け、1日目【昼の議論時間】が始まりました！");
-        setTimeout(() => runAiTurn("day", 1, pCopy, rolesMap, nextTv), 250);
-        return;
-      }
-
       const nextDay = currentDay + 1;
 
       (cur.lastExecutedIds || []).forEach((eid) => {
@@ -2138,7 +2090,7 @@
     } else if (roomState.phase === "ended") {
       $("phaseGuideText").textContent = roomState.winner ? `結果：${roomState.winner}` : "ゲームが終了しました。";
     } else {
-      $("phaseGuideText").textContent = "ロビーで雑談や設定を行い、準備ができたらゲーム開始！（1日目は「夜」からスタート）";
+      $("phaseGuideText").textContent = "ロビーで雑談や設定を行い、準備ができたらゲーム開始！（1日目は「昼」からスタート）";
     }
 
     $("coRemainPill").textContent = `あなたのCO残り回数: ${remCo} / ${MAX_CO_LIMIT} 回`;
@@ -2414,7 +2366,6 @@
 
   $("agreeNextBtn").onclick = async () => {
     if (!roomId || !myAlive || playersMap[clientId]?.isAi) return;
-    playTone(660, 0.1, "sine", 0.07);
     const curVal = Boolean(roomState.nextPhaseVotes?.[clientId]);
     await update(ref(db, `wolfRooms/${roomId}/state/nextPhaseVotes`), { [clientId]: !curVal });
   };
@@ -2480,7 +2431,6 @@
     const roleName = $("coSelect").value;
     const usedCo = Number(roomState.coUsedByPlayer?.[clientId] || 0);
     if (!roleName || usedCo >= MAX_CO_LIMIT || !roomId) return;
-    playTone(783.99, 0.14, "triangle", 0.08);
     await update(ref(db, `wolfRooms/${roomId}/state/coMap`), { [clientId]: roleName });
     await update(ref(db, `wolfRooms/${roomId}/state/coUsedByPlayer`), { [clientId]: usedCo + 1 });
     await addChat("co", myName, `私は【${roleName}】をCOします。`, clientId);
@@ -2488,7 +2438,6 @@
 
   $("dictatorPowerBtn").onclick = async () => {
     if (!roomId || !myAlive || myRole !== "dictator" || roomState.phase !== "day" || roomState.usedOnceIds?.[clientId]) return;
-    playTone(440, 0.18, "sawtooth", 0.09);
     const nextTv = (Number(roomState.turnVersion) || 0) + 1;
     const nextState = {
       ...roomState,
@@ -2509,7 +2458,6 @@
   $("pickTwinBtn").onclick = async () => {
     const t1 = $("targetSelect").value;
     if (!t1 || !roomId || myRole !== "twin_lemur" || roomState.twinPairs?.[clientId]) return;
-    playTone(698.46, 0.14, "sine", 0.08);
     await update(ref(db, `wolfRooms/${roomId}/state/twinPairs`), {
       [clientId]: t1,
       [t1]: clientId
@@ -2521,7 +2469,6 @@
   $("doActionBtn").onclick = async () => {
     if (!roomId) return;
     const t1 = $("targetSelect").value;
-    playTone(587.33, 0.12, "sine", 0.08);
 
     if (roomState.phase === "vote") {
       if (!t1) return;
@@ -2631,10 +2578,8 @@
   $("miniJumpBtn").onclick = async () => {
     if (!roomId) return;
     jumpCount++;
-    playTone(520 + jumpCount * 45, 0.08, "triangle", 0.07);
     if (jumpCount >= 7) {
       jumpCount = 0;
-      playTone(880, 0.18, "triangle", 0.09);
       const curB = Number(roomState.bonusVotes?.[clientId] || 0) + 1;
       await update(ref(db, `wolfRooms/${roomId}/state/bonusVotes`), { [clientId]: curB });
       $("miniGameStatus").textContent = `7回達成！投票権 +1票を獲得しました（現在ボーナス: +${curB}票）`;
