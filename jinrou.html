@@ -502,7 +502,7 @@
   <div class="top-header">
     <div>
       <h1>ナンザン人狼（人狼ジャッジメント風・使徒＆宿敵対応）</h1>
-      <div class="sub-caption">1日目昼スタート・昼→投票→夜→翌朝進行・全員合意で残り1秒/GM時短・天秤即投票・全22役職・AI最大5人・霊界観戦＆ミニゲーム</div>
+      <div class="sub-caption">1日目昼スタート・昼→投票→夜→翌朝進行・全員合意で残り1秒/GM時短・天秤即投票・全23役職・AI最大5人・霊界観戦＆ミニゲーム</div>
     </div>
     <div class="row">
       <button id="openManualBtn" type="button" class="manual-btn">説明書を開く（全ルール・全役職）</button>
@@ -539,7 +539,7 @@
 
   <div id="gmBox" class="gm-box">
     <div id="gmHeaderBar" class="gm-header-bar">
-      <div class="gm-title" id="gmHeaderText">GM（ゲームマスター）役職人数・AI設定（全22役職）</div>
+      <div class="gm-title" id="gmHeaderText">GM（ゲームマスター）役職人数・AI設定（全23役職）</div>
       <button id="toggleGmBoxBtn" type="button" class="secondary gm-collapse-btn">折りたたむ</button>
     </div>
     <div id="gmBody" class="gm-body">
@@ -565,6 +565,7 @@
         <label>独裁者(村) <input id="cnt_dictator" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>独立義勇軍の爆弾魔(村) <input id="cnt_bomber" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>光の使徒(村陣営・変身可) <input id="cnt_light_apostle" class="num-role" type="number" min="0" max="4" value="0"></label>
+        <label>王宮の蘇生術師(村・蘇生2回) <input id="cnt_reviver" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>平民(村) <input id="cnt_commoner" class="num-role" type="number" min="0" max="20" value="1"></label>
         <label>ナンエイ(第三) <input id="cnt_nanei" class="num-role" type="number" min="0" max="4" value="0"></label>
         <label>ハゲ(第三) <input id="cnt_hage" class="num-role" type="number" min="0" max="4" value="0"></label>
@@ -674,7 +675,7 @@
 <div id="manualModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
   <div class="modal-box">
     <div class="modal-header">
-      <h2 id="manualTitle">ナンザン人狼 完全ルール＆全22役職説明書</h2>
+      <h2 id="manualTitle">ナンザン人狼 完全ルール＆全23役職説明書</h2>
       <button id="closeManualBtn" type="button" class="secondary">閉じる</button>
     </div>
 
@@ -704,7 +705,7 @@
     </div>
 
     <div class="manual-section">
-      <h3>3. 村陣営（10役職）</h3>
+      <h3>3. 村陣営（11役職）</h3>
       <ul>
         <li><strong>フランス兵（占い）：</strong>1日目夜から直接1人を占い、「ナンザンか」を知れます。</li>
         <li><strong>フランス兵（騎士）：</strong>2日目以降の夜に1人をナンザンの襲撃から護衛できます。</li>
@@ -714,6 +715,7 @@
         <li><strong>密約の使者：</strong>1ゲーム1回、夜に1人が「村陣営かどうか」を確認できます。</li>
         <li><strong>独裁者：</strong>1ゲーム1回、昼に「独裁者CO発動」を押して強制投票へ移行できます。</li>
         <li><strong>独立義勇軍の爆弾魔：</strong>処刑または夜の襲撃で殺されると、投票者または襲撃者から1人を道連れにします（襲撃者が護衛されている場合は不発）。</li>
+        <li><strong>王宮の蘇生術師：</strong>1ゲームにつき2回まで、夜に死亡したプレイヤーを1人選んで蘇生できます（蘇生した事実は全体ログには出ず、本人と蘇生された本人の個人ノートにのみ記録されます）。</li>
         <li><strong>光の使徒：</strong>夜に変身可能。村陣営プールからランダムで1つに変身し、変身後の役職能力が使えます。</li>
         <li><strong>平民：</strong>特殊能力はありません。議論・推理・CO・投票で村を勝利へ導きます。</li>
       </ul>
@@ -774,10 +776,10 @@
   const ROLE_KEYS = [
     "nanzan","madman","conspirator","propagandist","dark_apostle",
     "french_seer","french_knight","royal_archivist","scale_judge","double_spy",
-    "pact_messenger","dictator","bomber","light_apostle","commoner",
+    "pact_messenger","dictator","bomber","reviver","light_apostle","commoner",
     "nanei","hage","lemur","avenger","twin_lemur","gambler","twilight_apostle"
   ];
-  const LIGHT_POOL = ["french_seer","french_knight","royal_archivist","scale_judge","double_spy","pact_messenger","dictator","bomber","commoner"];
+  const LIGHT_POOL = ["french_seer","french_knight","royal_archivist","scale_judge","double_spy","pact_messenger","dictator","bomber","reviver","commoner"];
   const DARK_POOL = ["nanzan","madman","conspirator","propagandist"];
   const TWILIGHT_POOL = ["nanei","hage","lemur","avenger","twin_lemur","gambler"];
   const APOSTLE_ROLES = ["dark_apostle", "light_apostle", "twilight_apostle"];
@@ -796,6 +798,7 @@
     pact_messenger: { label: "密約の使者（村陣営）", coName: "密約の使者", side: "village", desc: "1ゲーム1回、夜に1人が「村陣営かどうか」を確認できます。" },
     dictator: { label: "独裁者（村陣営）", coName: "独裁者", side: "village", desc: "1ゲーム1回、昼に「独裁者CO発動」を押すと強制投票へ移行します。" },
     bomber: { label: "独立義勇軍の爆弾魔（村陣営）", coName: "独立義勇軍の爆弾魔", side: "village", desc: "処刑または夜の襲撃で殺されると、投票者または襲撃者から1人を道連れにします（護衛成功時は不発）。" },
+    reviver: { label: "王宮の蘇生術師（村陣営・蘇生2回まで）", coName: "王宮の蘇生術師", side: "village", desc: "1ゲーム2回まで、夜に死亡者1人を蘇生できます（本人と蘇生された対象のみに通知）。" },
     light_apostle: { label: "光の使徒（村陣営・変身可）", coName: "光の使徒", side: "village", desc: "夜に変身可能。村陣営の役職からランダムで1つに変身します。" },
     commoner: { label: "平民（村陣営）", coName: "平民", side: "village", desc: "特殊能力なし。議論・推理・CO・投票で村を勝利へ導きます。" },
     nanei: { label: "ナンエイ（第三陣営）", coName: "ナンエイ", side: "third", desc: "夜のナンザンの襲撃で殺された場合のみ即【ナンエイ単独勝利】。" },
@@ -810,21 +813,21 @@
   const DEFAULT_5_CONFIG = {
     nanzan:1,madman:0,conspirator:0,propagandist:0,dark_apostle:1,
     french_seer:1,french_knight:1,royal_archivist:0,scale_judge:1,double_spy:0,
-    pact_messenger:0,dictator:0,bomber:0,light_apostle:0,commoner:0,
+    pact_messenger:0,dictator:0,bomber:0,reviver:0,light_apostle:0,commoner:0,
     nanei:0,hage:0,lemur:0,avenger:0,twin_lemur:0,gambler:0,twilight_apostle:0
   };
 
   const DEFAULT_14_CONFIG = {
     nanzan:2,madman:1,conspirator:1,propagandist:1,dark_apostle:0,
     french_seer:1,french_knight:1,royal_archivist:1,scale_judge:1,double_spy:1,
-    pact_messenger:1,dictator:1,bomber:1,light_apostle:0,commoner:0,
+    pact_messenger:1,dictator:1,bomber:1,reviver:0,light_apostle:0,commoner:0,
     nanei:0,hage:0,lemur:0,avenger:0,twin_lemur:0,gambler:0,twilight_apostle:0
   };
 
   const DEFAULT_CHAOS_CONFIG = {
     nanzan:1,madman:1,conspirator:0,propagandist:0,dark_apostle:1,
     french_seer:1,french_knight:1,royal_archivist:0,scale_judge:0,double_spy:0,
-    pact_messenger:0,dictator:0,bomber:0,light_apostle:1,commoner:0,
+    pact_messenger:0,dictator:0,bomber:0,reviver:0,light_apostle:1,commoner:0,
     nanei:1,hage:1,lemur:1,avenger:1,twin_lemur:0,gambler:1,twilight_apostle:1
   };
 
@@ -856,6 +859,8 @@
     coMap: {},
     coUsedByPlayer: {},
     usedOnceIds: {},
+    reviveUsedByPlayer: {},
+    lastReviveNotice: null,
     activeDictatorId: "",
     framedWolfIds: {},
     fakeCoQueue: [],
@@ -881,6 +886,7 @@
   let personalNotes = [];
   let aiDivinationMemory = {};
   let lastSpyResultDay = 0;
+  let lastReviveNoticeDay = 0;
   let lastApostleAiTurnKey = "";
   const cntInputs = {};
   ROLE_KEYS.forEach((k) => { cntInputs[k] = $("cnt_" + k); });
@@ -1223,6 +1229,8 @@
         coMap: {},
         coUsedByPlayer: {},
         usedOnceIds: {},
+        reviveUsedByPlayer: {},
+        lastReviveNotice: null,
         activeDictatorId: "",
         framedWolfIds: {},
         fakeCoQueue: [],
@@ -1262,6 +1270,21 @@
             lastSpyResultDay = Number(roomState.day);
             const acted = Boolean(roomState.prevNightActedIds?.[spyCheck.target]);
             pushPersonalNote(`${Number(roomState.day) - 1}日目夜：二重スパイ調査で ${playersMap[spyCheck.target]?.name || spyCheck.target} は「${acted ? "夜アクションを実行した" : "夜アクションを実行していない"}」と判明。`);
+          }
+        }
+        const revNotice = roomState.lastReviveNotice;
+        if (
+          revNotice &&
+          roomState.phase === "day" &&
+          Number(revNotice.day) === Number(roomState.day) &&
+          lastReviveNoticeDay !== Number(revNotice.day)
+        ) {
+          if (revNotice.reviverId === clientId) {
+            lastReviveNoticeDay = Number(revNotice.day);
+            pushPersonalNote(`${Number(revNotice.day) - 1}日目夜：【王宮の蘇生術師】${revNotice.targetName} を蘇生させました（残り${Math.max(0, 2 - Number(revNotice.usedCount || 0))}回）。`);
+          } else if (revNotice.targetId === clientId) {
+            lastReviveNoticeDay = Number(revNotice.day);
+            pushPersonalNote(`${Number(revNotice.day) - 1}日目夜：【蘇生】王宮の蘇生術師の力によってあなたは蘇生しました！（本人のみに通知）`);
           }
         }
         triggerPhaseFlash(roomState.phase, roomState.day, Number(roomState.turnVersion) || 0);
@@ -1348,6 +1371,7 @@
     personalNotes = [];
     aiDivinationMemory = {};
     lastSpyResultDay = 0;
+    lastReviveNoticeDay = 0;
     lastApostleAiTurnKey = "";
     renderPersonalNotes();
     updateRoleSumText();
@@ -1420,7 +1444,7 @@
     const defaultPool = [
       "nanzan", "madman", "conspirator", "propagandist", "dark_apostle",
       "french_seer", "french_knight", "royal_archivist", "scale_judge", "double_spy",
-      "pact_messenger", "dictator", "bomber", "light_apostle", "commoner",
+      "pact_messenger", "dictator", "bomber", "reviver", "light_apostle", "commoner",
       "nanei", "hage", "lemur", "avenger", "twin_lemur", "gambler", "twilight_apostle"
     ];
     return pickRolesWithoutExcessiveDupes(defaultPool, count, true);
@@ -1451,6 +1475,7 @@
     personalNotes = [];
     aiDivinationMemory = {};
     lastSpyResultDay = 0;
+    lastReviveNoticeDay = 0;
     lastApostleAiTurnKey = "";
     renderPersonalNotes();
     const daySec = Math.max(15, Number($("daySecInput").value) || 90);
@@ -1478,6 +1503,8 @@
       coMap: {},
       coUsedByPlayer: {},
       usedOnceIds: {},
+      reviveUsedByPlayer: {},
+      lastReviveNotice: null,
       activeDictatorId: "",
       framedWolfIds: {},
       fakeCoQueue: [],
@@ -1773,6 +1800,13 @@
           const archId = aliveIds.find((t) => t !== id && roomState.coMap?.[t] === "王宮の記録官");
           const target = seerId || archId || cands[Math.floor(Math.random() * cands.length)];
           nPatch[id] = { role: "french_knight", target };
+        } else if (r === "reviver") {
+          const usedRev = Number(roomState.reviveUsedByPlayer?.[id] || 0);
+          const deadCands = Object.keys(pMap).filter((t) => t !== id && pMap[t] && !pMap[t].alive);
+          if (usedRev < 2 && deadCands.length > 0 && !roomState.nightActions?.[id]) {
+            const pickDead = deadCands.find((t) => getEffectiveSide(workingRoles[t], dayNum) === "village") || deadCands[0];
+            nPatch[id] = { role: "reviver", target: pickDead };
+          }
         }
       });
 
@@ -1897,6 +1931,27 @@
         logs.push(`${nextDay}日目の朝：昨晩は平和な夜でした。`);
       }
 
+      let nextReviveUsed = { ...(cur.reviveUsedByPlayer || {}) };
+      let nextReviveNotice = null;
+      const reviveEntry = aliveNightEntries.find(([uid, a]) => a.role === "reviver" && Number(nextReviveUsed[uid] || 0) < 2);
+      if (reviveEntry) {
+        const [reviverId, revAct] = reviveEntry;
+        const revTargetId = revAct.target;
+        if (revTargetId && pCopy[revTargetId] && !pCopy[revTargetId].alive) {
+          pCopy[revTargetId].alive = true;
+          patch[`${revTargetId}/alive`] = true;
+          const newCount = Number(nextReviveUsed[reviverId] || 0) + 1;
+          nextReviveUsed[reviverId] = newCount;
+          nextReviveNotice = {
+            day: nextDay,
+            reviverId,
+            targetId: revTargetId,
+            targetName: pCopy[revTargetId].name || revTargetId,
+            usedCount: newCount
+          };
+        }
+      }
+
       const wolves = Object.keys(pCopy).filter((id) => pCopy[id]?.alive && getEffectiveSide(rolesMap[id], nextDay) === "wolf").length;
       const others = Object.keys(pCopy).filter((id) => pCopy[id]?.alive && getEffectiveSide(rolesMap[id], nextDay) !== "wolf").length;
       if (wolves === 0 || wolves >= others) {
@@ -1922,6 +1977,8 @@
         fakeCoQueue: [],
         scalePair: null,
         activeDictatorId: "",
+        reviveUsedByPlayer: nextReviveUsed,
+        lastReviveNotice: nextReviveNotice,
         phaseEndsAt: Date.now() + daySec * 1000,
         turnVersion: nextTv
       };
@@ -2267,6 +2324,22 @@
         $("doActionBtn").disabled = false;
         $("doActionBtn").textContent = "勝利陣営に賭ける";
         $("actionHint").textContent = "南映の闇ブローカー：最終勝利する陣営を1つ賭けてください（1回限り）。";
+      } else if (myRole === "reviver") {
+        $("extraSelect").style.display = "none";
+        const usedRev = Number(roomState.reviveUsedByPlayer?.[clientId] || 0);
+        const remRev = Math.max(0, 2 - usedRev);
+        const deadEntries = entries.filter(([uid, p]) => uid !== clientId && p && !p.alive);
+        $("targetSelect").innerHTML = `<option value="">蘇生する死亡者を選択...</option>` +
+          deadEntries.map(([uid, p]) => `<option value="${uid}">${p.name}（死亡中）</option>`).join("");
+        const canRevive = remRev > 0 && deadEntries.length > 0;
+        $("targetSelect").disabled = !canRevive;
+        $("doActionBtn").disabled = !canRevive;
+        $("doActionBtn").textContent = canRevive ? `蘇生を実行（残り${remRev}回）` : "蘇生不可";
+        $("actionHint").textContent = remRev <= 0
+          ? "王宮の蘇生術師：蘇生回数（2回）をすべて使い切りました。"
+          : deadEntries.length === 0
+            ? `王宮の蘇生術師：現在蘇生できる死亡者がいません（残り${remRev}回）。`
+            : `王宮の蘇生術師：蘇生させる死亡者を選んでください（残り${remRev}回・本人と蘇生対象のみに通知）。`;
       } else {
         $("extraSelect").style.display = "none";
         const isApostleOnly = APOSTLE_ROLES.includes(myRole);
@@ -2557,6 +2630,13 @@
           [clientId]: { role: "double_spy", target: t1 }
         });
         pushPersonalNote(`${roomState.day}日目夜：${playersMap[t1]?.name} の夜行動有無を調査対象に指定（翌朝に結果確定）。`);
+      } else if (myRole === "reviver") {
+        const usedRev = Number(roomState.reviveUsedByPlayer?.[clientId] || 0);
+        if (!t1 || usedRev >= 2 || !playersMap[t1] || playersMap[t1].alive) return;
+        await update(ref(db, `wolfRooms/${roomId}/state/nightActions`), {
+          [clientId]: { role: "reviver", target: t1 }
+        });
+        pushPersonalNote(`${roomState.day}日目夜：${playersMap[t1]?.name} を蘇生対象に予約しました（翌朝に蘇生実行・残り${Math.max(0, 1 - usedRev)}回）。`);
       } else if (Number(roomState.day) >= 2 && ["nanzan", "french_knight"].includes(myRole)) {
         if (!t1) return;
         await update(ref(db, `wolfRooms/${roomId}/state/nightActions`), {
