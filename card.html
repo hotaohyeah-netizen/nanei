@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AGE OF NANZAN</title>
+<title>AGE OF NANEI</title>
 <style>
   :root {
     --bg-dark: #0e131b;
@@ -655,30 +655,71 @@ function getDefaultLocalRoom(roomId) {
   return { roomId, started: false, format: selectedFormat, turnOrder: ["nanzan", "axis", "allies", "soviet"], players: {}, messages: [], actionSeq: 0, actions: [] };
 }
 
+const WORKER_SYNC_BASE = "https://card.hotaohyeah.workers.dev";
+
 async function kvRequest(method, payload = null) {
+  const endpoint = `${WORKER_SYNC_BASE}/api/lobby?room=${encodeURIComponent(onlineRoomId)}`;
   if (method === "GET") {
     try {
-      const res = await fetch(`/api/lobby?room=${encodeURIComponent(onlineRoomId)}`, { cache: "no-store" });
-      if (res.ok) { kvAvailable = true; return await res.json(); }
+      const res = await fetch(endpoint, { cache: "no-store", mode: "cors" });
+      if (res.ok) {
+        kvAvailable = true;
+        return await res.json();
+      }
     } catch (_) {}
     if (!localFallbackRoom) localFallbackRoom = getDefaultLocalRoom(onlineRoomId);
     return localFallbackRoom;
   }
+
   try {
-    const res = await fetch(`/api/lobby?room=${encodeURIComponent(onlineRoomId)}`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+    const res = await fetch(endpoint, {
+      method: "POST",
+      mode: "cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
     });
-    if (res.ok) { kvAvailable = true; return await res.json(); }
+    if (res.ok) {
+      kvAvailable = true;
+      return await res.json();
+    }
   } catch (_) {}
+
   if (!localFallbackRoom) localFallbackRoom = getDefaultLocalRoom(onlineRoomId);
   const room = localFallbackRoom;
-  if (payload.type === "join") room.players[payload.playerId] = { playerId: payload.playerId, username: payload.username, faction: payload.faction, ready: Boolean(payload.ready) };
-  else if (payload.type === "chat") room.messages.push({ id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), playerId: payload.playerId, username: payload.username, faction: payload.faction, text: payload.text, ts: Date.now() });
-  else if (payload.type === "action") { room.actionSeq = (room.actionSeq || 0) + 1; room.actions.push({ seq: room.actionSeq, playerId: payload.playerId, username: payload.username, faction: payload.faction, action: payload.action }); }
-  else if (payload.type === "start") { room.started = true; room.format = payload.format || selectedFormat; if (Array.isArray(payload.turnOrder)) room.turnOrder = payload.turnOrder; }
+  if (payload.type === "join") {
+    room.players[payload.playerId] = {
+      playerId: payload.playerId,
+      username: payload.username,
+      faction: payload.faction,
+      ready: Boolean(payload.ready)
+    };
+  } else if (payload.type === "chat") {
+    room.messages.push({
+      id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+      playerId: payload.playerId,
+      username: payload.username,
+      faction: payload.faction,
+      text: payload.text,
+      ts: Date.now()
+    });
+  } else if (payload.type === "action") {
+    room.actionSeq = (room.actionSeq || 0) + 1;
+    room.actions.push({
+      seq: room.actionSeq,
+      playerId: payload.playerId,
+      username: payload.username,
+      faction: payload.faction,
+      action: payload.action
+    });
+  } else if (payload.type === "start") {
+    room.started = true;
+    room.format = payload.format || selectedFormat;
+    if (Array.isArray(payload.turnOrder)) room.turnOrder = payload.turnOrder;
+  }
   if (bc) bc.postMessage({ roomId: onlineRoomId, room });
   return room;
 }
+
 if (bc) bc.onmessage = (ev) => { if (!kvAvailable && ev.data && ev.data.roomId === onlineRoomId) { localFallbackRoom = ev.data.room; syncFromRoomSnapshot(localFallbackRoom); } };
 
 function escapeAttr(s) { return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
