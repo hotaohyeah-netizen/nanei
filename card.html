@@ -327,7 +327,7 @@
       </button>
       <button class="faction-btn" data-faction="soviet" onclick="selectFaction('soviet')">
         <h3 style="color:var(--accent-soviet)">ソ連陣営</h3>
-        <p>初動弱、最強防衛。第2時代のウラン解禁から重戦車と核で反撃。農民上限99の超物量内政。</p>
+        <p>第1時代は最弱級だが、農民上限150と第2時代以降の重戦車・核・農民物量で圧倒する大器晩成陣営。</p>
       </button>
     </div>
 
@@ -363,6 +363,7 @@
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <button class="btn-gold" id="btn-train-farmer" style="padding:5px 12px;font-size:0.8rem;" onclick="trainFarmer()">農民生産 食料3</button>
+      <button class="btn-secondary" id="btn-farmer-actions" style="padding:5px 12px;font-size:0.8rem;" onclick="openFarmerActionModal()">農民コマンド</button>
     </div>
   </div>
 
@@ -579,22 +580,22 @@ const FACTIONS = {
   },
   soviet: {
     id: "soviet", name: "ソ連陣営", color: "#f39c12",
-    farmerCap: 120,
-    startFarmers: 5,
-    income: { gold: 3, wood: 3, magic: 2, uranium: 2, food: 6 },
-    era1Monument: { era: 1, isEra1Monument: true, noArt: true, name: "赤き開拓のモニュメント", route: "第1時代専用", hp: 150, shortBuff: "時代上昇でHP+35 / 毎T材木+1", effect: { wood: 1 }, desc: "第1時代専用。時代上昇で最大HPプラス35、毎ターン材木プラス1。" },
+    farmerCap: 150,
+    startFarmers: 3,
+    income: { gold: 2, wood: 2, magic: 1, uranium: 3, food: 5 },
+    era1Monument: { era: 1, isEra1Monument: true, noArt: true, name: "赤き開拓のモニュメント", route: "第1時代専用", hp: 115, shortBuff: "時代上昇でHP+35 / 毎T材木+1", effect: { wood: 1 }, desc: "第1時代専用。序盤は脆いが、時代が上がるたびに最大HPが35増加し、毎ターン材木を1生産。" },
     units: {
-      infantry: { id: "infantry", name: "徴兵歩兵・防衛守備隊", role: "近距離堅守", range: "melee", era: 1, cost: { gold: 2, wood: 2, magic: 0, uranium: 0 }, hp: 62, atk: 16, img: "Gemini_Generated_Image_574zfh574zfh574z.jpeg" },
-      artillery: { id: "artillery", name: "カチューシャ・重砲支援中隊", role: "遠距離面制圧", range: "ranged", era: 2, cost: { gold: 4, wood: 3, magic: 1, uranium: 2 }, hp: 56, atk: 34, img: "Gemini_Generated_Image_467ktx467ktx467k.jpeg" },
-      tank: { id: "tank", name: "親衛歩兵・T系重戦車", role: "戦車主力", range: "melee", era: 2, cost: { gold: 6, wood: 4, magic: 2, uranium: 3 }, hp: 120, atk: 46, img: "雪原を進む赤星戦車部隊.png" }
+      infantry: { id: "infantry", name: "徴兵歩兵・防衛守備隊", role: "近距離堅守", range: "melee", era: 1, cost: { gold: 2, wood: 2, magic: 0, uranium: 0 }, hp: 48, atk: 12, img: "Gemini_Generated_Image_574zfh574zfh574z.jpeg" },
+      artillery: { id: "artillery", name: "カチューシャ・重砲支援中隊", role: "遠距離面制圧", range: "ranged", era: 2, cost: { gold: 4, wood: 3, magic: 1, uranium: 2 }, hp: 68, atk: 42, img: "Gemini_Generated_Image_467ktx467ktx467k.jpeg" },
+      tank: { id: "tank", name: "親衛歩兵・T系重戦車", role: "戦車主力", range: "melee", era: 2, cost: { gold: 6, wood: 4, magic: 2, uranium: 3 }, hp: 145, atk: 56, img: "雪原を進む赤星戦車部隊.png" }
     },
     buildings: [
-      { era: 1, name: "集団農場・動員センター", route: "基盤", hp: 135, img: "秋の農場での軍事点呼.png", shortBuff: "毎T回復+6 / 材木+2", effect: { regen: 6, wood: 2 }, desc: "毎ターン回復プラス6、材木プラス2" },
-      { era: 2, name: "前線塹壕網", route: "堅守", hp: 145, img: "雪原の塹壕と遠雷の爆発.png", shortBuff: "毎Tウラン+2 / 前衛攻+7", effect: { uranium: 2, meleeAtk: 7 }, desc: "毎ターンウランプラス2、前衛攻プラス7" },
-      { era: 3, name: "重戦車工廠", route: "重装", hp: 160, img: "Gemini_Generated_Image_yejmi7yejmi7yejm.jpeg", shortBuff: "全ユニット攻+10", effect: { allAtk: 10 }, desc: "全攻プラス10" },
-      { era: 3, name: "首都防空要塞", route: "防衛", hp: 165, img: "Gemini_Generated_Image_x7utnfx7utnfx7ut.jpeg", shortBuff: "毎T回復+10 / 後衛攻+8", effect: { regen: 10, rangedAtk: 8 }, desc: "毎ターン回復プラス10、後衛攻プラス8" },
-      { era: 4, name: "秘密原子力都市", route: "核開発", hp: 170, img: "Gemini_Generated_Image_o2jdd3o2jdd3o2jd.jpeg", shortBuff: "毎Tウラン+4 / 核威力+35", effect: { uranium: 4, nukeBonus: 35 }, desc: "毎ターンウランプラス4、核威力プラス35" },
-      { era: 4, name: "深部地下バンカー", route: "最終防衛", hp: 190, img: "Gemini_Generated_Image_fixcnjfixcnjfixc.jpeg", shortBuff: "被核60%減 / 全攻+8", effect: { nukeResist: 0.4, allAtk: 8 }, desc: "被核ダメージ60%減、全攻プラス8" }
+      { era: 1, name: "集団農場・動員センター", route: "基盤", hp: 105, img: "秋の農場での軍事点呼.png", shortBuff: "毎T回復+4 / 材木+1", effect: { regen: 4, wood: 1 }, desc: "毎ターン回復プラス4、材木プラス1" },
+      { era: 2, name: "前線塹壕網", route: "堅守", hp: 165, img: "雪原の塹壕と遠雷の爆発.png", shortBuff: "毎Tウラン+3 / 前衛攻+10", effect: { uranium: 3, meleeAtk: 10 }, desc: "毎ターンウランプラス3、前衛攻プラス10" },
+      { era: 3, name: "重戦車工廠", route: "重装", hp: 185, img: "Gemini_Generated_Image_yejmi7yejmi7yejm.jpeg", shortBuff: "全ユニット攻+14", effect: { allAtk: 14 }, desc: "全攻プラス14" },
+      { era: 3, name: "首都防空要塞", route: "防衛", hp: 190, img: "Gemini_Generated_Image_x7utnfx7utnfx7ut.jpeg", shortBuff: "毎T回復+14 / 後衛攻+12", effect: { regen: 14, rangedAtk: 12 }, desc: "毎ターン回復プラス14、後衛攻プラス12" },
+      { era: 4, name: "秘密原子力都市", route: "核開発", hp: 195, img: "Gemini_Generated_Image_o2jdd3o2jdd3o2jd.jpeg", shortBuff: "毎Tウラン+5 / 核威力+45", effect: { uranium: 5, nukeBonus: 45 }, desc: "毎ターンウランプラス5、核威力プラス45" },
+      { era: 4, name: "深部地下バンカー", route: "最終防衛", hp: 220, img: "Gemini_Generated_Image_fixcnjfixcnjfixc.jpeg", shortBuff: "被核65%減 / 全攻+12", effect: { nukeResist: 0.35, allAtk: 12 }, desc: "被核ダメージ65%減、全攻プラス12" }
     ]
   }
 };
@@ -682,7 +683,7 @@ function selectFaction(fid) {
 function openManualModal() {
   openModal("AGE OF NANZAN 説明書", `
     <div class="manual-section"><h3>1. 勝利と敗北条件</h3>ナンザン陣営は王が撃破されると敗北。他陣営は稼働中および工事中の歴史的建造物がすべて破壊されると敗北。チーム戦とレイド戦は所属チーム全体の生存状況で決着します。</div>
-    <div class="manual-section"><h3>2. 兵農分離と農民システム</h3>農民は食料を消費して生産します。相手のターン中や思考時間には一定量に加えて15秒ごとに農民が増えます。ソ連陣営は農民上限が120で圧倒的な内政物量を作れます。</div>
+    <div class="manual-section"><h3>2. 兵農分離と農民システム</h3>農民は食料を消費して生産します。相手のターン中や思考時間には一定量に加えて15秒ごとに農民が増えます。さらに「農民コマンド」から、緊急徴兵（農民2→民兵召喚）、現場修理（農民1→全建造物HP+30）、人海突貫工事（農民2→工期-1）、偵察・妨害（農民1＋金2→敵工期+1または資源奪取）が行えます。ソ連陣営は第1時代が最弱級になる代わりに、農民上限150と第2時代以降の重戦車・核・防衛建造物が大幅に強化されています。</div>
     <div class="manual-section"><h3>3. 初期建造物と工期制</h3>開戦時の歴史的建造物は各陣営1基のみ配置されます。時代が進むと最大HPが35増加し、工事中の建造物も攻撃対象になります。</div>
     <div class="manual-section"><h3>4. チーム貢物と個別チャット</h3>チーム戦では味方へ金、材木、魔導、ウラン、食料を貢物として送信できます。チャットは全体または相手を指定した個別送信に切り替えできます。</div>
     <div class="manual-section"><h3>5. AI対戦（ソロ）モード</h3>タイトル画面の「AI対戦（ソロ）」から、通信同期を行わないオフライン対戦が楽しめます。自由人数乱戦、2対2チーム戦、レイド戦から形式を選び、AI人数を1体から3体まで指定できます。</div>
@@ -1348,6 +1349,47 @@ function applyRemoteAction(item) {
       actor.farmers += 1;
       addLog(`${item.username} が農民を1人生産`);
     }
+  } else if (act.type === "farmer_draft") {
+    if (actor.farmers >= 2 && (actor.active.filter(isUnitAlive).length < 3 || actor.bench.filter(isUnitAlive).length < 4)) {
+      actor.farmers -= 2;
+      const militia = {
+        id: "militia", name: "緊急徴兵・民兵", role: "民兵", range: "melee", era: 1,
+        hp: 40, maxHp: 40, atk: 14, isDead: false, equips: [], queuedTargetId: null,
+        img: "Gemini_Generated_Image_574zfh574zfh574z.jpeg", uid: nextUid()
+      };
+      if (actor.active.filter(isUnitAlive).length < 3) actor.active.push(militia);
+      else actor.bench.push(militia);
+      addLog(`${item.username} が農民2人を緊急徴兵`);
+    }
+  } else if (act.type === "farmer_repair") {
+    if (actor.farmers >= 1) {
+      actor.farmers -= 1;
+      actor.buildings.filter(isBuildingAlive).forEach(b => healBuilding(b, 30));
+      addLog(`${item.username} が農民1人で全建造物をHP+30修理`);
+    }
+  } else if (act.type === "farmer_rush") {
+    const target = actor.buildings.find(b => isBuildingAlive(b) && b.underConstruction);
+    if (actor.farmers >= 2 && target) {
+      actor.farmers -= 2;
+      target.remainingTurns = Math.max(0, target.remainingTurns - 1);
+      addLog(`${item.username} が農民2人で突貫工事`);
+      if (target.remainingTurns <= 0) tickConstructions(actor);
+    }
+  } else if (act.type === "farmer_spy") {
+    const opp = state.players[act.targetId];
+    if (opp && actor.farmers >= 1 && actor.resources.gold >= 2) {
+      actor.farmers -= 1; actor.resources.gold -= 2;
+      const cBuilding = opp.buildings.find(b => isBuildingAlive(b) && b.underConstruction);
+      if (cBuilding) {
+        cBuilding.remainingTurns += 1;
+        addLog(`${item.username} のスパイ農民が ${opp.displayName || opp.name} の工期を+1遅延`);
+      } else {
+        const sg = Math.min(2, opp.resources.gold), sw = Math.min(2, opp.resources.wood);
+        opp.resources.gold -= sg; opp.resources.wood -= sw;
+        actor.resources.gold += sg; actor.resources.wood += sw;
+        addLog(`${item.username} のスパイ農民が ${opp.displayName || opp.name} から金${sg}・材${sw}を奪取`);
+      }
+    }
   } else if (act.type === "think_farmer_gain") {
     const cap = actor.farmerCap || 12;
     actor.farmers = Math.min(cap, actor.farmers + (Number(act.amount) || 1));
@@ -1658,6 +1700,108 @@ function stopEnemyThinkTimer() {
   }
   const lbl = document.getElementById("enemy-think-label");
   if (lbl) lbl.textContent = "自分のターン";
+}
+
+
+function openFarmerActionModal() {
+  const me = getMe();
+  if (!me || me.eliminated) return;
+  cleanupDeadEntities(me);
+  const spaceOk = me.active.filter(isUnitAlive).length < 3 || me.bench.filter(isUnitAlive).length < 4;
+  const hasConstructing = me.buildings.some(b => isBuildingAlive(b) && b.underConstruction);
+  const enemies = Object.values(state.players).filter(p => !p.eliminated && !isFriendly(me, p));
+
+  const html = `
+    <div class="domestic-card">
+      <h3>現在の農民 ${me.farmers} / ${me.farmerCap}</h3>
+      <p style="font-size:0.8rem;color:#cbd5e0;">農民を消費して即座に軍備・修理・工期操作・妨害を実行できます。</p>
+    </div>
+    <div class="domestic-card">
+      <h3>1. 緊急徴兵（農民2 → 民兵召喚）</h3>
+      <p style="font-size:0.78rem;color:#a0aec0;margin-bottom:8px;">農民を2人消費して、HP40・攻撃14の前衛歩兵（民兵）を即時召喚します。</p>
+      <button class="btn-gold" ${me.farmers >= 2 && spaceOk ? '' : 'disabled'} onclick="executeFarmerDraft()">${!spaceOk ? '場が満員' : '緊急徴兵を実行'}</button>
+    </div>
+    <div class="domestic-card">
+      <h3>2. 建造物の現場修理（農民1 → 全建造物HP+30）</h3>
+      <p style="font-size:0.78rem;color:#a0aec0;margin-bottom:8px;">農民を1人消費して、稼働中および工事中の全建造物HPを30回復します。</p>
+      <button class="btn-primary" ${me.farmers >= 1 && me.buildings.some(isBuildingAlive) ? '' : 'disabled'} onclick="executeFarmerRepair()">現場修理を実行</button>
+    </div>
+    <div class="domestic-card">
+      <h3>3. 人海突貫工事（農民2 → 工期-1）</h3>
+      <p style="font-size:0.78rem;color:#a0aec0;margin-bottom:8px;">農民を2人消費して、工事中建造物の残り工期を1ターン短縮します。</p>
+      <button class="btn-secondary" ${me.farmers >= 2 && hasConstructing ? '' : 'disabled'} onclick="executeFarmerRush()">人海突貫工事を実行</button>
+    </div>
+    <div class="domestic-card">
+      <h3>4. 偵察・妨害（農民1＋金2 → 敵妨害）</h3>
+      <p style="font-size:0.78rem;color:#a0aec0;margin-bottom:8px;">指定した敵に工事中建造物があれば残り工期を+1遅らせ、無ければ金2・材2を奪います。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${enemies.map(opp => `<button class="btn-danger" ${me.farmers >= 1 && me.resources.gold >= 2 ? '' : 'disabled'} onclick="executeFarmerSpy('${opp.id}')">${escapeAttr(opp.displayName || opp.name)} を妨害</button>`).join("") || '<span style="font-size:0.78rem;color:#718096;">対象なし</span>'}
+      </div>
+    </div>
+  `;
+  openModal("農民コマンド", html, false);
+}
+
+function executeFarmerDraft() {
+  const me = getMe();
+  if (!me || me.farmers < 2) return;
+  const spaceOk = me.active.filter(isUnitAlive).length < 3 || me.bench.filter(isUnitAlive).length < 4;
+  if (!spaceOk) return;
+  me.farmers -= 2;
+  const militia = {
+    id: "militia", name: "緊急徴兵・民兵", role: "民兵", range: "melee", era: 1,
+    hp: 40, maxHp: 40, atk: 14, isDead: false, equips: [], queuedTargetId: null,
+    img: "Gemini_Generated_Image_574zfh574zfh574z.jpeg", uid: nextUid()
+  };
+  if (me.active.filter(isUnitAlive).length < 3) me.active.push(militia);
+  else me.bench.push(militia);
+  addLog(`${me.displayName || me.name} が農民2人を緊急徴兵して民兵を召喚`);
+  publishAction({ type: "farmer_draft" });
+  closeModal(); renderAll();
+}
+
+function executeFarmerRepair() {
+  const me = getMe();
+  if (!me || me.farmers < 1) return;
+  me.farmers -= 1;
+  me.buildings.filter(isBuildingAlive).forEach(b => healBuilding(b, 30));
+  addLog(`${me.displayName || me.name} が農民1人を投入して全建造物をHP+30修理`);
+  publishAction({ type: "farmer_repair" });
+  closeModal(); renderAll();
+}
+
+function executeFarmerRush() {
+  const me = getMe();
+  if (!me || me.farmers < 2) return;
+  const target = me.buildings.find(b => isBuildingAlive(b) && b.underConstruction);
+  if (!target) return;
+  me.farmers -= 2;
+  target.remainingTurns = Math.max(0, target.remainingTurns - 1);
+  addLog(`${me.displayName || me.name} が農民2人を投入し ${target.name} の工期を1短縮`);
+  if (target.remainingTurns <= 0) tickConstructions(me);
+  publishAction({ type: "farmer_rush" });
+  closeModal(); renderAll();
+}
+
+function executeFarmerSpy(targetId) {
+  const me = getMe();
+  const opp = state.players[targetId];
+  if (!me || !opp || me.farmers < 1 || me.resources.gold < 2) return;
+  me.farmers -= 1;
+  me.resources.gold -= 2;
+  const cBuilding = opp.buildings.find(b => isBuildingAlive(b) && b.underConstruction);
+  if (cBuilding) {
+    cBuilding.remainingTurns += 1;
+    addLog(`${me.displayName || me.name} のスパイ農民が ${opp.displayName || opp.name} の ${cBuilding.name} を妨害（工期+1）`);
+  } else {
+    const sg = Math.min(2, opp.resources.gold);
+    const sw = Math.min(2, opp.resources.wood);
+    opp.resources.gold -= sg; opp.resources.wood -= sw;
+    me.resources.gold += sg; me.resources.wood += sw;
+    addLog(`${me.displayName || me.name} のスパイ農民が ${opp.displayName || opp.name} から金${sg}・材${sw}を奪取`);
+  }
+  publishAction({ type: "farmer_spy", targetId });
+  closeModal(); renderAll();
 }
 
 function trainFarmer() {
@@ -2102,6 +2246,8 @@ function renderAll() {
   document.getElementById("farmer-count-label").textContent = `農民 ${me.farmers} / ${me.farmerCap}`;
   document.getElementById("farmer-bonus-label").textContent = `農民収入 金+${fBonus.gold} 材+${fBonus.wood} 食+${fBonus.food} 魔+${fBonus.magic} 工期短縮${fBonus.speedUp ? "有効" : "無効"}`;
   document.getElementById("btn-train-farmer").disabled = me.eliminated || me.farmers >= me.farmerCap || me.resources.food < FARMER_FOOD_COST;
+  const fActBtn = document.getElementById("btn-farmer-actions");
+  if (fActBtn) fActBtn.disabled = !isMyTurn || me.farmers < 1;
 
   document.getElementById("turn-order-strip").innerHTML = `<span style="color:#a0aec0;">行動順</span>` + state.turnOrder.map((id, idx) => {
     const p = state.players[id];
